@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101c32">
+<title>TNC Maintenance Portal</title>
+<style>
+:root{--navy:#101c32;--blue:#2563eb;--bg:#f3f6fb;--text:#172033;--muted:#748198;--line:#e7ebf2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--text)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:var(--navy);color:white;padding:24px 16px;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:5px 8px 28px}
+.brand-icon{width:43px;height:43px;border-radius:12px;background:#2563eb;display:grid;place-items:center;font-size:23px}
+.brand h2{font-size:16px;margin:0}.brand small{display:block;color:#93a4c0;margin-top:5px;font-size:10px;letter-spacing:.7px}
+.nav-label{color:#7889a7;font-size:10px;font-weight:bold;letter-spacing:1.3px;padding:17px 12px 8px}
+.nav-item{border:0;color:#bdc9dc;background:transparent;width:100%;text-align:left;padding:12px;border-radius:9px;cursor:pointer;display:flex;gap:12px;align-items:center;font-size:13px;margin:2px 0}
+.nav-item:hover,.nav-item.active{color:white;background:#263c60}
+.nav-icon{width:22px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;padding:15px 10px;border-top:1px solid #293952;color:#8292ac;font-size:11px;line-height:1.7}
+.main{margin-left:248px;min-height:100vh}
+.topbar{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+.breadcrumb{font-size:13px;color:var(--muted)}
+.top-status{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.content{max-width:1280px;margin:auto;padding:30px 34px 45px}
+.welcome{background:linear-gradient(115deg,#142744,#1e4c91);border-radius:17px;padding:30px 32px;color:white;position:relative;overflow:hidden}
+.welcome:after{content:"TNC";position:absolute;right:25px;top:-30px;font-size:130px;font-weight:900;color:rgba(255,255,255,.055)}
+.welcome small{color:#b9d2ff;letter-spacing:1.5px;font-size:11px}
+.welcome h1{font-size:27px;margin:12px 0 8px}.welcome p{margin:0;color:#d1def2;font-size:13px}
+.search-wrap{margin-top:23px;position:relative}
+.search-wrap input{width:100%;padding:14px 16px 14px 43px;border:1px solid var(--line);border-radius:11px;background:white;outline:none;font-size:13px}
+.search-wrap input:focus{border-color:#7aa5f8}
+.search-icon{position:absolute;left:15px;top:12px;color:#94a3b8;font-size:20px}
+.category{margin-top:29px;scroll-margin-top:20px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
+.section-head h2{font-size:16px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.app-card{background:white;border:1px solid var(--line);border-radius:13px;padding:19px;text-decoration:none;color:inherit;min-height:158px;display:flex;flex-direction:column;transition:.2s}
+.app-card:hover{transform:translateY(-3px);border-color:#9bbcff;box-shadow:0 9px 22px rgba(30,60,110,.08)}
+.app-top{display:flex;justify-content:space-between;align-items:center}
+.app-icon{width:43px;height:43px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:#edf3ff}
+.app-arrow{color:#9aa7ba;font-size:18px}
+.app-card h4{font-size:14px;margin:15px 0 5px}
+.app-card p{font-size:11px;color:var(--muted);margin:0;line-height:1.6}
+.app-open{margin-top:auto;padding-top:13px;color:#2563eb;font-size:11px;font-weight:bold}
+.app-card.hidden{display:none}
+.no-result{display:none;text-align:center;padding:35px;color:var(--muted);font-size:13px}
+footer{margin-top:42px;padding:20px 0;border-top:1px solid var(--line);color:#9aa5b5;font-size:11px;display:flex;justify-content:space-between}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sidebar{display:none}.main{margin-left:0}.topbar{height:56px;padding:0 17px}.content{padding:19px 15px 32px}.welcome{padding:25px 21px}.welcome h1{font-size:22px}.welcome:after{font-size:85px;right:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.app-card{padding:14px;min-height:155px}.app-card h4{font-size:12px}.app-card p{font-size:10px}.app-icon{width:38px;height:38px}footer{font-size:10px;gap:10px;flex-wrap:wrap}}
+@media(max-width:380px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">🏭</div><div><h2>TNC MAINTENANCE</h2><small>APPLICATION PORTAL</small></div></div>
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-item active" onclick="showAll()"><span class="nav-icon">▦</span> ภาพรวมทั้งหมด</button>
+  <div class="nav-label">APPLICATIONS</div>
+  <button class="nav-item" onclick="goCategory('maintenance',1)"><span class="nav-icon">🛠️</span> Maintenance</button>
+  <button class="nav-item" onclick="goCategory('spare',2)"><span class="nav-icon">📦</span> Spare Parts</button>
+  <div class="sidebar-bottom">TNC Maintenance Department<br>Internal Management System<br>© 2026 TNC</div>
+</aside>
+<div class="main">
+  <div class="topbar"><div class="breadcrumb">TNC / Application Portal</div><div class="top-status"><span class="dot"></span> APPLICATION PORTAL</div></div>
+  <main class="content">
+    <section class="welcome"><small>MAINTENANCE DEPARTMENT</small><h1>Welcome to TNC System</h1><p>ศูนย์รวมโปรแกรมและระบบจัดการงานแผนกซ่อมบำรุง</p></section>
+    <div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="ค้นหาโปรแกรม เช่น Daily Report, PM Checklist, Spare Parts..." oninput="searchApps()"></div>
+
+    <section class="category" id="maintenance">
+      <div class="section-head"><h2>Maintenance</h2><span>ระบบงานซ่อมบำรุงและตรวจสอบแม่พิมพ์</span></div>
+      <div class="cards">
+        <a class="app-card" href="./Daily%20Report.html" data-name="daily report บันทึกงานซ่อม รายงานประจำวัน">
+          <div class="app-top"><div class="app-icon">📋</div><span class="app-arrow">↗</span></div><h4>Daily Report</h4><p>บันทึกและติดตามงานซ่อมบำรุงประจำวัน</p><div class="app-open">OPEN APPLICATION →</div>
+        </a>
+        <a class="app-card" href="./Daily%20Report%20History.html" data-name="daily report history ประวัติรายงานซ่อม">
+          <div class="app-top"><div class="app-icon">📚</div><span class="app-arrow">↗</span></div><h4>Daily Report History</h4><p>ค้นหาและตรวจสอบประวัติรายงานซ่อมย้อนหลัง</p><div class="app-open">OPEN APPLICATION →</div>
+        </a>
+        <a class="app-card" href="./Pm/PM%20Checklist.html" data-name="pm checklist die preventive check list ตรวจสอบแม่พิมพ์">
+          <div class="app-top"><div class="app-icon">📝</div><span class="app-arrow">↗</span></div><h4>PM Checklist</h4><p>ตรวจสอบสภาพแม่พิมพ์และบันทึกผล Preventive Maintenance</p><div class="app-open">OPEN APPLICATION →</div>
+        </a>
+        <a class="app-card" href="./Pm/PM%20History.html" data-name="pm history ประวัติ die preventive checklist dashboard">
+          <div class="app-top"><div class="app-icon">📊</div><span class="app-arrow">↗</span></div><h4>PM History & Dashboard</h4><p>ดูประวัติผลตรวจสอบและสรุปข้อมูล PM</p><div class="app-open">OPEN APPLICATION →</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="category" id="spare">
+      <div class="section-head"><h2>Spare Parts Management</h2><span>ระบบควบคุมอะไหล่และ QR</span></div>
+      <div class="cards">
+        <a class="app-card" href="./Spare-part/spare-parts.html" data-name="spare parts inventory dashboard stock history อะไหล่">
+          <div class="app-top"><div class="app-icon">📦</div><span class="app-arrow">↗</span></div><h4>Spare Parts System</h4><p>Dashboard, Inventory, IN/OUT และประวัติการเคลื่อนไหวอะไหล่ในระบบเดียว</p><div class="app-open">OPEN APPLICATION →</div>
+        </a>
+        <a class="app-card" href="./qr-generator.html" data-name="qr generator qr code part code process สร้างคิวอาร์">
+          <div class="app-top"><div class="app-icon">▦</div><span class="app-arrow">↗</span></div><h4>QR Generator</h4><p>จัดการ PART / CODE / PROCESS และสร้าง QR Code ประจำ PART</p><div class="app-open">OPEN APPLICATION →</div>
+        </a>
+      </div>
+    </section>
+
+    <div class="no-result" id="noResult">ไม่พบโปรแกรมที่ค้นหา</div>
+    <footer><span>TNC MAINTENANCE SYSTEM</span><span>Internal Application Portal · 2026</span></footer>
+  </main>
+</div>
+<script>
+function searchApps(){
+ const q=document.getElementById("searchInput").value.trim().toLowerCase();
+ let count=0;
+ document.querySelectorAll(".app-card").forEach(card=>{
+   const match=(card.dataset.name||card.innerText).toLowerCase().includes(q);
+   card.classList.toggle("hidden",!match); if(match)count++;
+ });
+ document.querySelectorAll(".category").forEach(section=>{
+   section.style.display=section.querySelectorAll(".app-card:not(.hidden)").length?"":"none";
+ });
+ document.getElementById("noResult").style.display=count?"none":"block";
+}
+function showAll(){
+ document.querySelectorAll(".category").forEach(s=>s.style.display="");
+ document.querySelectorAll(".app-card").forEach(c=>c.classList.remove("hidden"));
+ document.getElementById("searchInput").value="";
+ document.getElementById("noResult").style.display="none";
+ setActive(0);window.scrollTo({top:0,behavior:"smooth"});
+}
+function goCategory(id,index){
+ const s=document.getElementById(id);if(!s)return;
+ showSearchReset();setActive(index);s.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showSearchReset(){
+ document.getElementById("searchInput").value="";
+ document.querySelectorAll(".category").forEach(s=>s.style.display="");
+ document.querySelectorAll(".app-card").forEach(c=>c.classList.remove("hidden"));
+ document.getElementById("noResult").style.display="none";
+}
+function setActive(index){document.querySelectorAll(".nav-item").forEach((b,i)=>b.classList.toggle("active",i===index))}
+</script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14243a">
+<title>Daily Maintenance Report | TNC</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./assets/js/supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+    --navy:#14243a;
+    --blue:#2563eb;
+    --bg:#f3f5f9;
+    --border:#e2e8f0;
+    --text:#1e293b;
+    --muted:#64748b;
+}
+body{
+    margin:0;
+    background:var(--bg);
+    font-family:Arial,sans-serif;
+    color:var(--text);
+}
+header{
+    background:linear-gradient(120deg,#14243a,#203d60);
+    color:white;
+    padding:25px max(5%,calc((100% - 1100px)/2));
+}
+.header-inner{max-width:1100px;margin:auto}
+header h1{margin:0;font-size:23px;letter-spacing:.4px}
+header p{margin:7px 0 0;color:#bdc9d8;font-size:13px}
+.container{
+    max-width:1100px;
+    margin:25px auto 50px;
+    padding:0 18px;
+}
+.notice{
+    padding:14px 17px;
+    border-radius:10px;
+    background:#eff6ff;
+    border:1px solid #dbeafe;
+    color:#1d4ed8;
+    font-size:13px;
+    margin-bottom:18px;
+}
+.card{
+    background:white;
+    border:1px solid #edf0f5;
+    border-radius:14px;
+    padding:23px;
+    margin-bottom:18px;
+    box-shadow:0 3px 15px #00000008;
+}
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:16px;
+    font-weight:bold;
+    margin:0 0 20px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+}
+.section-number{
+    background:#eaf1ff;
+    color:var(--blue);
+    padding:7px 10px;
+    border-radius:7px;
+    font-size:12px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px 20px;
+}
+.field{min-width:0}
+label.field-label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+input,textarea,select{
+    width:100%;
+    min-height:44px;
+    padding:11px 13px;
+    border:1px solid #d7deea;
+    border-radius:9px;
+    font-size:14px;
+    background:white;
+    color:var(--text);
+    font-family:inherit;
+}
+input:focus,textarea:focus,select:focus{
+    outline:2px solid #bfdbfe;
+    border-color:var(--blue);
+}
+textarea{min-height:100px;resize:vertical}
+.options{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+}
+.option{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-height:46px;
+    background:#f8fafc;
+    border:1px solid #e5eaf1;
+    padding:10px 12px;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    transition:.15s;
+}
+.option:has(input:checked){
+    background:#eff6ff;
+    border-color:#93c5fd;
+    color:#1d4ed8;
+}
+.option input{
+    width:18px;
+    height:18px;
+    min-height:18px;
+    margin:0;
+    flex-shrink:0;
+    accent-color:var(--blue);
+}
+.completed-option{
+    margin-top:18px;
+    max-width:360px;
+    background:#f0fdf4;
+    border-color:#bbf7d0;
+}
+.actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+button{
+    border:0;
+    border-radius:9px;
+    min-height:46px;
+    padding:13px 22px;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:14px;
+    font-family:inherit;
+}
+.primary{background:#2563eb;color:white}
+.secondary{background:#e2e8f0;color:#334155}
+.success{background:#16a34a;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+#message{
+    margin-top:15px;
+    font-size:14px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+.duration-note{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:6px;
+}
+@media(max-width:800px){
+    .options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+    header{padding:21px 17px}
+    header h1{font-size:19px;line-height:1.4}
+    header p{font-size:11px}
+    .container{padding:0 12px;margin:15px auto 35px}
+    .card{
+        padding:17px 14px;
+        border-radius:12px;
+        margin-bottom:13px;
+    }
+    .section-title{font-size:14px;margin-bottom:16px}
+    .grid{grid-template-columns:1fr;gap:14px}
+    .options{grid-template-columns:1fr;gap:8px}
+    .option{
+        min-height:49px;
+        padding:12px;
+        font-size:14px;
+    }
+    .option input{width:20px;height:20px}
+    input,textarea,select{min-height:47px;font-size:16px}
+    textarea{min-height:100px}
+    .actions{display:grid;grid-template-columns:1fr;gap:9px}
+    .actions button{width:100%;min-height:49px}
+    .notice{font-size:12px;line-height:1.6}
+    .completed-option{max-width:none}
+}
+</style>
+<link rel="stylesheet" href="./assets/css/tnc-portal.css">
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>MOLD DAILY MAINTENANCE REPORT</h1>
+        <p>TNC | DIE MAINTENANCE DEPARTMENT</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="notice">
+        กรุณาตรวจสอบข้อมูล PART และ PROCESS ก่อนบันทึกรายงาน
+    </div>
+
+    <form id="reportForm">
+
+        <!-- PART INFORMATION -->
+        <div class="card">
+            <h2 class="section-title">
+                <span class="section-number">01</span>
+                ข้อมูล PART
+            </h2>
+
+            <div class="grid">
+                <div class="field">
+                    <label class="field-label">วันที่รายงาน</label>
+                    <input type="date" id="report_date" required>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Customer</label>
+                    <input type="text" id="customer" placeholder="Customer" required>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Part No.</label>
+                    <input type="text" id="part_no" placeholder="Part Number" required>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Process</label>
+                    <input type="text" id="process" placeholder="Process" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAUSE OF REPAIR -->
+        <div class="card">
+            <h2 class="section-title">
+                <span class="section-number">02</span>
+                สาเหตุการซ่อม
+            </h2>
+
+            <div class="options" id="repairTypes">
+                <label class="option"><input type="checkbox" value="เจาะ"> เจาะ</label>
+                <label class="option"><input type="checkbox" value="กรีลิ่ว"> กรีลิ่ว</label>
+                <label class="option"><input type="checkbox" value="เบี้ย"> เบี้ย</label>
+                <label class="option"><input type="checkbox" value="เปลี่ยนเม็ด"> เปลี่ยนเม็ด</label>
+                <label class="option"><input type="checkbox" value="เปลี่ยนเม็ด+ตัด"> เปลี่ยนเม็ด+ตัด</label>
+                <label class="option"><input type="checkbox" value="เปลี่ยนเม็ด+ล้าง"> เปลี่ยนเม็ด+ล้าง</label>
+                <label class="option"><input type="checkbox" value="ล้างแม่พิมพ์"> ล้างแม่พิมพ์</label>
+                <label class="option"><input type="checkbox" value="ปรับระดับ"> ปรับระดับ</label>
+                <label class="option"><input type="checkbox" value="อื่นๆ"> อื่นๆ</label>
+            </div>
+        </div>
+
+        <!-- PROBLEM CAUSE -->
+        <div class="card">
+            <h2 class="section-title">
+                <span class="section-number">03</span>
+                สาเหตุการเกิดปัญหา
+            </h2>
+
+            <div class="options" id="problemCauses">
+                <label class="option"><input type="checkbox" value="Punch แตก"> Punch แตก</label>
+                <label class="option"><input type="checkbox" value="Punch เบี้ย"> Punch เบี้ย</label>
+                <label class="option"><input type="checkbox" value="เม็ดสึกหรอ"> เม็ดสึกหรอ</label>
+                <label class="option"><input type="checkbox" value="น้ำมันรั่ว"> น้ำมันรั่ว</label>
+                <label class="option"><input type="checkbox" value="สิ่งสกปรก"> สิ่งสกปรก</label>
+                <label class="option"><input type="checkbox" value="รอยขีดข่วน"> รอยขีดข่วน</label>
+                <label class="option"><input type="checkbox" value="ไม่มี"> ไม่มี</label>
+                <label class="option"><input type="checkbox" value="อื่นๆ"> อื่นๆ</label>
+            </div>
+        </div>
+
+        <!-- REPAIR DETAIL -->
+        <div class="card">
+            <h2 class="section-title">
+                <span class="section-number">04</span>
+                รายละเอียดการซ่อม
+            </h2>
+
+            <div class="options" id="repairActions">
+                <label class="option"><input type="checkbox" value="เปลี่ยนของใหม่"> เปลี่ยนของใหม่</label>
+                <label class="option"><input type="checkbox" value="ถอดล้าง+ปรับระดับ"> ถอดล้าง+ปรับระดับ</label>
+                <label class="option"><input type="checkbox" value="เปลี่ยนเม็ด"> เปลี่ยนเม็ด</label>
+                <label class="option"><input type="checkbox" value="ล้างทำความสะอาด"> ล้างทำความสะอาด</label>
+                <label class="option"><input type="checkbox" value="เปลี่ยนแหวนรอง"> เปลี่ยนแหวนรอง</label>
+                <label class="option"><input type="checkbox" value="เปลี่ยนขอบพลาสติก"> เปลี่ยนขอบพลาสติก</label>
+                <label class="option"><input type="checkbox" value="ปรับแรงดัน"> ปรับแรงดัน</label>
+                <label class="option"><input type="checkbox" value="ตรวจสอบ+ทดลองเดินเครื่อง"> ตรวจสอบ+ทดลองเดินเครื่อง</label>
+                <label class="option"><input type="checkbox" value="อื่นๆ - ระบุ"> อื่นๆ - ระบุ</label>
+            </div>
+        </div>
+
+        <!-- WORK INFORMATION -->
+        <div class="card">
+            <h2 class="section-title">
+                <span class="section-number">05</span>
+                ข้อมูลการซ่อม
+            </h2>
+
+            <div class="grid">
+                <div class="field">
+                    <label class="field-label">ผู้ซ่อม</label>
+                    <input type="text" id="technician" placeholder="ชื่อผู้ซ่อม">
+                </div>
+
+                <div class="field">
+                    <label class="field-label">เวลาเริ่ม</label>
+                    <input type="time" id="start_time">
+                </div>
+
+                <div class="field">
+                    <label class="field-label">เวลาเสร็จ</label>
+                    <input type="time" id="end_time">
+                </div>
+
+                <div class="field">
+                    <label class="field-label">รวมเวลา (นาที)</label>
+                    <input type="number" id="duration_minutes" min="0" placeholder="คำนวณอัตโนมัติ">
+                    <div class="duration-note">
+                        คำนวณอัตโนมัติจากเวลาเริ่มและเวลาเสร็จ สามารถแก้ไขได้
+                    </div>
+                </div>
+            </div>
+
+            <label class="option completed-option">
+                <input type="checkbox" id="is_completed">
+                เสร็จ
+            </label>
+
+            <div class="field" style="margin-top:17px">
+                <label class="field-label">หมายเหตุ</label>
+                <textarea id="remarks" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+            </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="card">
+            <div class="actions">
+                <button type="submit" class="primary" id="saveButton">SAVE REPORT</button>
+                <button type="reset" class="secondary">CLEAR FORM</button>
+                <button type="button" class="success" onclick="location.href='./Daily%20Report%20History.html'">
+                    VIEW HISTORY
+                </button>
+            </div>
+
+            <div id="message" role="status" aria-live="polite"></div>
+        </div>
+
+    </form>
+</div>
+
+<script>
+const db = window.TNC?.db;
+const $ = id => document.getElementById(id);
+
+function localDate(){
+    const d = new Date();
+    const offset = d.getTimezoneOffset();
+    return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+}
+
+$("report_date").value = localDate();
+
+// รับค่าจาก QR URL
+const params = new URLSearchParams(location.search);
+
+function restorePartInfo(){
+    $("customer").value = params.get("customer") || "";
+    $("part_no").value = params.get("part") || "";
+    $("process").value = params.get("process") || "";
+}
+
+restorePartInfo();
+
+function getChecked(containerId){
+    return [...$(containerId).querySelectorAll("input:checked")]
+        .map(input => input.value);
+}
+
+function calculateDuration(){
+    const start = $("start_time").value;
+    const end = $("end_time").value;
+
+    if(!start || !end) return;
+
+    const [sh,sm] = start.split(":").map(Number);
+    const [eh,em] = end.split(":").map(Number);
+
+    let startMinutes = sh * 60 + sm;
+    let endMinutes = eh * 60 + em;
+
+    // รองรับการทำงานข้ามวัน
+    if(endMinutes < startMinutes){
+        endMinutes += 1440;
+    }
+
+    $("duration_minutes").value = endMinutes - startMinutes;
+}
+
+$("start_time").addEventListener("change", calculateDuration);
+$("end_time").addEventListener("change", calculateDuration);
+
+$("reportForm").addEventListener("reset", function(){
+    setTimeout(() => {
+        $("report_date").value = localDate();
+        restorePartInfo();
+        $("message").textContent = "";
+    }, 0);
+});
+
+$("reportForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const button = $("saveButton");
+    const message = $("message");
+
+    if(!db){
+        message.style.color = "#dc2626";
+        message.textContent =
+            "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ assets/js/supabase.js";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "SAVING...";
+    message.textContent = "";
+
+    try{
+        const payload = {
+            report_date: $("report_date").value,
+            customer: $("customer").value.trim(),
+            part_no: $("part_no").value.trim(),
+            process: $("process").value.trim(),
+
+            repair_types: getChecked("repairTypes"),
+            problem_causes: getChecked("problemCauses"),
+            repair_actions: getChecked("repairActions"),
+
+            technician: $("technician").value.trim() || null,
+            start_time: $("start_time").value || null,
+            end_time: $("end_time").value || null,
+
+            duration_minutes: Number($("duration_minutes").value || 0),
+            is_completed: $("is_completed").checked,
+            remarks: $("remarks").value.trim() || null
+        };
+
+        const {error} = await db
+            .from("die_maintenance_reports")
+            .insert(payload);
+
+        if(error) throw error;
+
+        message.style.color = "#15803d";
+        message.textContent = "บันทึกรายงานเรียบร้อยแล้ว";
+
+        $("reportForm").reset();
+
+    }catch(error){
+        console.error(error);
+        message.style.color = "#dc2626";
+        message.textContent = "บันทึกไม่สำเร็จ: " + error.message;
+    }finally{
+        button.disabled = false;
+        button.textContent = "SAVE REPORT";
+    }
+});
+</script>
+
+<script src="./assets/js/tnc-portal.js"></script>
+</body>
+</html>

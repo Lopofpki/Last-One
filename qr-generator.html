@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TNC | QR Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="./assets/js/supabase.js"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#172033;--muted:#788399;--line:#e5e9f0;--primary:#2563eb;--primary-dark:#1d4ed8;--green:#16a34a;--red:#dc2626;--shadow:0 8px 28px rgba(20,35,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.header{background:#101b32;color:white;padding:22px 28px}.header-inner{max-width:1450px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand-title{font-size:23px;font-weight:800;letter-spacing:.4px}.brand-sub{font-size:12px;color:#aab8d0;margin-top:6px}.container{max-width:1450px;margin:25px auto;padding:0 22px}
+.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;transition:.15s}.btn-primary{background:var(--primary);color:white}.btn-primary:hover{background:var(--primary-dark)}.btn-light{background:#eef2f8;color:#26334a}.btn-danger{background:#fee2e2;color:#b91c1c}.btn-dark{background:#172033;color:white}.btn-small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}.stat{background:var(--card);padding:20px;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.stat-label{font-size:12px;color:var(--muted)}.stat-number{font-size:28px;font-weight:800;margin-top:8px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.panel-title{font-size:17px;font-weight:800}
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:15px 20px}.field-control{border:1px solid #dce2ec;border-radius:8px;padding:10px 12px;background:white;color:var(--text);outline:none;min-width:150px}.field-control:focus{border-color:var(--primary)}.search{flex:1;min-width:220px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th{background:#f8fafc;color:#64748b;font-size:12px;text-align:left;padding:13px 15px;white-space:nowrap}td{padding:13px 15px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}tr:hover td{background:#fbfdff}.part-no{font-weight:800;color:#1d4ed8}.muted{color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{text-align:center;padding:45px;color:var(--muted)}
+.overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(10,20,40,.58);padding:20px;overflow:auto}.overlay.show{display:block}.modal{background:white;width:min(950px,100%);margin:25px auto;border-radius:15px;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden}.modal.small{width:min(650px,100%)}
+.modal-head{padding:18px 22px;background:#101b32;color:white;display:flex;justify-content:space-between;align-items:center;gap:10px}.modal-head h2{font-size:17px;margin:0}.close{border:0;background:transparent;color:white;font-size:25px}.modal-body{padding:22px}.modal-foot{padding:15px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+.section{border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:16px}.section-title{font-weight:800;font-size:14px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.form-group{display:flex;flex-direction:column;gap:6px}.form-group label{font-size:12px;color:#64748b;font-weight:700}.form-group input{width:100%;border:1px solid #dce2ec;border-radius:8px;padding:10px 11px;outline:none}.form-group input:focus{border-color:var(--primary)}
+.code-card{border:1px solid #dce4ef;border-radius:10px;padding:14px;margin-top:12px;background:#fbfcfe}.code-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.code-card-title{font-size:13px;font-weight:800}
+.process-list{display:flex;flex-direction:column;gap:7px}.process-row{display:flex;gap:7px;align-items:center}.process-row input{flex:1;min-width:0}.process-row button{flex-shrink:0}.process-label{font-size:12px;color:#64748b;font-weight:700;margin:12px 0 7px}.process-empty{font-size:12px;color:#94a3b8;padding:5px 0}
+.detail-section{margin-bottom:18px}.detail-section h3{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:9px}.detail-code{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0}.tag{display:inline-block;background:#eaf1ff;color:#1d4ed8;border-radius:6px;padding:5px 8px;font-size:12px;margin:3px}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}.qr-card{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center;break-inside:avoid}.qr-box{display:flex;justify-content:center;margin:12px auto}.qr-card strong{display:block;font-size:14px}.qr-card small{color:var(--muted)}
+.toast{position:fixed;bottom:22px;right:22px;z-index:300;background:#172033;color:white;padding:13px 18px;border-radius:9px;box-shadow:var(--shadow);display:none;max-width:calc(100vw - 44px);font-size:13px}.toast.show{display:block}.loading{text-align:center;padding:35px;color:var(--muted)}
+@media(max-width:650px){.header{padding:18px}.header-inner{align-items:flex-start;flex-direction:column}.container{padding:0 12px;margin:15px auto}.stats{gap:8px}.stat{padding:13px}.stat-number{font-size:22px}.stat-label{font-size:10px}.form-grid{grid-template-columns:1fr}.modal-body{padding:15px}.overlay{padding:8px}.modal{margin:10px auto}}
+@media print{body{background:white}body.printing-qr *{visibility:hidden!important}body.printing-qr #printArea,body.printing-qr #printArea *{visibility:visible!important}body.printing-qr #printArea{position:absolute;left:0;top:0;width:100%;display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px;padding:10px}body.printing-qr .qr-card{border:1px solid #bbb}}
+</style>
+<link rel="stylesheet" href="./assets/css/tnc-portal.css">
+</head>
+<body>
+<header class="header"><div class="header-inner"><div><div class="brand-title">TNC | QR GENERATOR</div><div class="brand-sub">ระบบจัดการ PART / CODE / PROCESS และ QR CODE</div></div><button class="btn btn-primary" onclick="openNewPart()">+ เพิ่มข้อมูลใหม่</button></div></header>
+<main class="container">
+<div class="stats">
+<div class="stat"><div class="stat-label">TOTAL PART</div><div class="stat-number" id="statParts">0</div></div>
+<div class="stat"><div class="stat-label">TOTAL CODE</div><div class="stat-number" id="statCodes">0</div></div>
+<div class="stat"><div class="stat-label">TOTAL PROCESS</div><div class="stat-number" id="statProcesses">0</div></div>
+</div>
+<section class="panel">
+<div class="panel-head"><div class="panel-title">รายการ PART ทั้งหมด</div><div class="actions"><button class="btn btn-light" onclick="loadAll()">⟳ รีเฟรช</button><button class="btn btn-dark" onclick="createAllQR()">สร้าง QR ทั้งหมด</button></div></div>
+<div class="filters"><input class="field-control search" id="searchInput" placeholder="ค้นหา PART NO / CUSTOMER / CODE / PART NAME..." oninput="renderTable()"><select class="field-control" id="customerFilter" onchange="renderTable()"><option value="">ทุก Customer</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Process</th><th>QR</th><th>จัดการ</th></tr></thead><tbody id="partTable"><tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
+</section>
+<section class="panel" style="margin-top:20px;display:none" id="qrPanel"><div class="panel-head"><div class="panel-title">QR CODE</div><div class="actions"><button class="btn btn-light" onclick="printQR()">พิมพ์ QR</button><button class="btn btn-light" onclick="downloadAllQR()">ดาวน์โหลด QR</button><button class="btn btn-danger" onclick="closeQR()">ปิด</button></div></div><div style="padding:18px" id="printArea" class="qr-grid"></div></section>
+</main>
+
+<div class="overlay" id="editOverlay"><div class="modal">
+<div class="modal-head"><h2 id="editTitle">เพิ่มข้อมูล PART ใหม่</h2><button class="close" onclick="closeEdit()">×</button></div>
+<div class="modal-body">
+<div class="section"><div class="section-title">PART INFORMATION</div><div class="form-grid"><div class="form-group"><label>Customer</label><input id="partCustomer" placeholder="เช่น ATH"></div><div class="form-group"><label>Part No</label><input id="partNo" placeholder="เช่น 606402600C"></div></div></div>
+<div class="section"><div class="section-title"><span>PART PROCESS</span><button class="btn btn-light btn-small" onclick="addPartProcess()">+ เพิ่ม Process</button></div><div id="partProcessList" class="process-list"></div></div>
+<div class="section"><div class="section-title"><span>CODE INFORMATION</span><button class="btn btn-primary btn-small" onclick="addCode()">+ เพิ่ม CODE</button></div><div id="codeList"></div></div>
+</div><div class="modal-foot"><button class="btn btn-light" onclick="closeEdit()">ยกเลิก</button><button class="btn btn-primary" id="saveButton" onclick="savePart()">บันทึกข้อมูลทั้งหมด</button></div>
+</div></div>
+
+<div class="overlay" id="detailOverlay"><div class="modal small"><div class="modal-head"><h2>รายละเอียด PART</h2><button class="close" onclick="closeDetail()">×</button></div><div class="modal-body" id="detailContent"></div><div class="modal-foot"><button class="btn btn-light" onclick="closeDetail()">ปิด</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ตารางเดิมของระบบ Spare Parts */
+const PART_TABLE = "tnc_spare_parts";
+const CODE_TABLE = "tnc_spare_part_codes";
+const PROCESS_TABLE = "tnc_spare_part_processes";
+
+/* QR Generator อยู่โฟลเดอร์หลัก ส่วนหน้า Spare Parts อยู่ใน Spare-part */
+const QR_TARGET = "./Spare-part/spare-parts.html?p=";
+
+let db=null,parts=[],codes=[],processes=[],editPartId=null,formCodes=[],formPartProcesses=[],busy=false;
+
+function getDB(){
+    if(window.TNC?.db) return window.TNC.db;
+    if(window.supabaseClient) return window.supabaseClient;
+    if(window.supabase && typeof window.supabase.from==="function") return window.supabase;
+    if(window.TNC?.supabase) return window.TNC.supabase;
+    return null;
+}
+function byId(id){return document.getElementById(id)}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function toast(message){const el=byId("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
+function getPartCodes(partId){return codes.filter(c=>String(c.part_id)===String(partId))}
+function getPartProcesses(partId){return processes.filter(p=>String(p.part_id)===String(partId)&&!p.code_id)}
+function getCodeProcesses(codeId){return processes.filter(p=>String(p.code_id||"")===String(codeId))}
+
+async function loadAll(){
+    if(!db) db=getDB();
+    if(!db){byId("partTable").innerHTML='<tr><td colspan="7" class="empty">ไม่พบ Supabase Client ตรวจสอบ ./assets/js/supabase.js</td></tr>';return}
+    byId("partTable").innerHTML='<tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr>';
+    try{
+        const [pr,cr,xr]=await Promise.all([
+            db.from(PART_TABLE).select("*").order("created_at",{ascending:true}),
+            db.from(CODE_TABLE).select("*").order("created_at",{ascending:true}),
+            db.from(PROCESS_TABLE).select("*").order("created_at",{ascending:true})
+        ]);
+        if(pr.error) throw new Error("PART: "+pr.error.message);
+        if(cr.error) throw new Error("CODE: "+cr.error.message);
+        if(xr.error) throw new Error("PROCESS: "+xr.error.message+" (ตรวจสอบว่าตารางมีคอลัมน์ code_id แล้วหรือยัง)");
+        parts=pr.data||[];codes=cr.data||[];processes=xr.data||[];
+        updateStats();updateCustomerFilter();renderTable();
+    }catch(e){console.error(e);byId("partTable").innerHTML=`<tr><td colspan="7" class="empty">${escapeHTML(e.message)}</td></tr>`;toast("โหลดข้อมูลไม่สำเร็จ: "+e.message)}
+}
+function updateStats(){byId("statParts").textContent=parts.length;byId("statCodes").textContent=codes.length;byId("statProcesses").textContent=processes.length}
+function updateCustomerFilter(){
+    const s=byId("customerFilter"),old=s.value,values=[...new Set(parts.map(p=>p.customer).filter(Boolean))].sort();
+    s.innerHTML='<option value="">ทุก Customer</option>'+values.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+    if(values.includes(old))s.value=old;
+}
+function renderTable(){
+    const q=byId("searchInput").value.trim().toLowerCase(),customer=byId("customerFilter").value;
+    const list=parts.filter(part=>{
+        if(customer&&part.customer!==customer)return false;
+        const pc=getPartCodes(part.id),pp=getPartProcesses(part.id);
+        const hay=[part.customer,part.part_no,...pc.flatMap(c=>[c.code,c.part_name,c.standard]),...pp.map(p=>p.process_name),...pc.flatMap(c=>getCodeProcesses(c.id).map(p=>p.process_name))].join(" ").toLowerCase();
+        return !q||hay.includes(q);
+    });
+    if(!list.length){byId("partTable").innerHTML='<tr><td colspan="7" class="empty">ไม่พบข้อมูล</td></tr>';return}
+    byId("partTable").innerHTML=list.map((p,i)=>{
+        const pc=getPartCodes(p.id),proc=getPartProcesses(p.id).length+pc.reduce((n,c)=>n+getCodeProcesses(c.id).length,0);
+        return `<tr><td>${i+1}</td><td>${escapeHTML(p.customer||"-")}</td><td class="part-no">${escapeHTML(p.part_no||"-")}</td><td>${pc.length} CODE</td><td>${proc} Process</td><td><button class="btn btn-light btn-small" data-action="qr" data-id="${escapeHTML(p.id)}">QR</button></td><td><div class="actions"><button class="btn btn-light btn-small" data-action="view" data-id="${escapeHTML(p.id)}">ดู</button><button class="btn btn-primary btn-small" data-action="edit" data-id="${escapeHTML(p.id)}">แก้ไข</button><button class="btn btn-danger btn-small" data-action="delete" data-id="${escapeHTML(p.id)}">ลบ</button></div></td></tr>`;
+    }).join("");
+}
+byId("partTable").addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-action]");if(!b)return;
+    const id=b.dataset.id,act=b.dataset.action;
+    if(act==="view")showDetail(id);else if(act==="edit")await openEditPart(id);else if(act==="delete")await deletePart(id);else if(act==="qr")createPartQR(id);
+});
+
+/* Form state */
+function openNewPart(){editPartId=null;formCodes=[];formPartProcesses=[];byId("editTitle").textContent="เพิ่มข้อมูล PART ใหม่";byId("partCustomer").value="";byId("partNo").value="";renderPartProcesses();renderCodeForm();byId("editOverlay").classList.add("show")}
+function closeEdit(){if(!busy)byId("editOverlay").classList.remove("show")}
+function addPartProcess(){formPartProcesses.push({id:null,process_name:""});renderPartProcesses()}
+function removePartProcess(i){formPartProcesses.splice(i,1);renderPartProcesses()}
+function renderPartProcesses(){
+    const box=byId("partProcessList");
+    box.innerHTML=formPartProcesses.length?formPartProcesses.map((p,i)=>`<div class="process-row"><input class="field-control" placeholder="ชื่อ PART Process" value="${escapeHTML(p.process_name)}" data-part-process="${i}"><button class="btn btn-danger btn-small" onclick="removePartProcess(${i})">ลบ</button></div>`).join(""):'<div class="process-empty">ยังไม่มี PART Process</div>';
+}
+function addCode(){formCodes.push({id:null,code:"",part_name:"",standard:"",min_qty:"",processes:[]});renderCodeForm()}
+function removeCode(i){formCodes.splice(i,1);renderCodeForm()}
+function addCodeProcess(i){formCodes[i].processes.push({id:null,process_name:""});renderCodeForm()}
+function removeCodeProcess(i,j){formCodes[i].processes.splice(j,1);renderCodeForm()}
+function renderCodeForm(){
+    const box=byId("codeList");
+    if(!formCodes.length){box.innerHTML='<div class="process-empty">ยังไม่มี CODE กด + เพิ่ม CODE เพื่อเริ่มต้น</div>';return}
+    box.innerHTML=formCodes.map((c,i)=>`<div class="code-card">
+    <div class="code-card-head"><div class="code-card-title">CODE #${i+1}</div><button class="btn btn-danger btn-small" onclick="removeCode(${i})">ลบ CODE</button></div>
+    <div class="form-grid">
+    <div class="form-group"><label>CODE</label><input placeholder="เช่น AT-01-01" value="${escapeHTML(c.code)}" data-code-field="${i}" data-field="code"></div>
+    <div class="form-group"><label>Part Name</label><input placeholder="ชื่ออะไหล่" value="${escapeHTML(c.part_name)}" data-code-field="${i}" data-field="part_name"></div>
+    <div class="form-group"><label>Standard</label><input placeholder="Standard (เว้นว่างได้)" value="${escapeHTML(c.standard)}" data-code-field="${i}" data-field="standard"></div>
+    <div class="form-group"><label>Min Qty</label><input type="number" min="0" step="1" placeholder="Min" value="${escapeHTML(c.min_qty)}" data-code-field="${i}" data-field="min_qty"></div>
+    </div>
+    <div class="process-label">CODE PROCESS</div><div class="process-list">${c.processes.length?c.processes.map((p,j)=>`<div class="process-row"><input class="field-control" placeholder="ชื่อ CODE Process" value="${escapeHTML(p.process_name)}" data-code-process="${i}" data-process-index="${j}"><button class="btn btn-danger btn-small" onclick="removeCodeProcess(${i},${j})">ลบ</button></div>`).join(""):'<div class="process-empty">ยังไม่มี CODE Process</div>'}</div>
+    <button class="btn btn-light btn-small" style="margin-top:10px" onclick="addCodeProcess(${i})">+ เพิ่ม CODE Process</button></div>`).join("");
+}
+document.addEventListener("input",e=>{
+    const el=e.target;
+    if(el.dataset.partProcess!==undefined){const i=+el.dataset.partProcess;if(formPartProcesses[i])formPartProcesses[i].process_name=el.value}
+    if(el.dataset.codeField!==undefined){const i=+el.dataset.codeField,f=el.dataset.field;if(formCodes[i])formCodes[i][f]=el.value}
+    if(el.dataset.codeProcess!==undefined){const i=+el.dataset.codeProcess,j=+el.dataset.processIndex;if(formCodes[i]?.processes[j])formCodes[i].processes[j].process_name=el.value}
+});
+async function openEditPart(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    editPartId=p.id;byId("editTitle").textContent="แก้ไข PART";byId("partCustomer").value=p.customer||"";byId("partNo").value=p.part_no||"";
+    formPartProcesses=getPartProcesses(id).map(x=>({id:x.id,process_name:x.process_name||""}));
+    formCodes=getPartCodes(id).map(c=>({id:c.id,code:c.code||"",part_name:c.part_name||"",standard:c.standard||"",min_qty:c.min_qty??"",processes:getCodeProcesses(c.id).map(x=>({id:x.id,process_name:x.process_name||""}))}));
+    renderPartProcesses();renderCodeForm();byId("editOverlay").classList.add("show");
+}
+
+/* Save processes: retain IDs, update existing, insert new, delete removed rows in this exact scope */
+async function saveProcessList(list,partId,codeId=null){
+    const existing=codeId?getCodeProcesses(codeId):getPartProcesses(partId);
+    const keepIds=list.filter(x=>x.id).map(x=>String(x.id));
+    for(const old of existing){
+        if(!keepIds.includes(String(old.id))){
+            const {error}=await db.from(PROCESS_TABLE).delete().eq("id",old.id);
+            if(error)throw error;
+        }
+    }
+    for(const item of list){
+        const name=String(item.process_name||"").trim();
+        if(!name){
+            if(item.id){const {error}=await db.from(PROCESS_TABLE).delete().eq("id",item.id);if(error)throw error}
+            continue;
+        }
+        const payload={part_id:String(partId),code_id:codeId||null,process_name:name};
+        if(item.id){const {error}=await db.from(PROCESS_TABLE).update(payload).eq("id",item.id);if(error)throw error}
+        else{const {error}=await db.from(PROCESS_TABLE).insert(payload);if(error)throw error}
+    }
+}
+async function savePart(){
+    if(busy)return;if(!db)db=getDB();if(!db){toast("ไม่พบ Supabase Client");return}
+    const customer=byId("partCustomer").value.trim(),partNo=byId("partNo").value.trim();
+    if(!customer||!partNo){toast("กรุณากรอก Customer และ Part No");return}
+    const seen=new Set();
+    for(const c of formCodes){const code=String(c.code||"").trim();if(!code){toast("กรุณากรอก CODE ให้ครบ หรือ ลบรายการ CODE ที่ไม่ใช้");return}const k=code.toLowerCase();if(seen.has(k)){toast("พบ CODE ซ้ำใน PART เดียวกัน: "+code);return}seen.add(k)}
+    busy=true;byId("saveButton").disabled=true;byId("saveButton").textContent="กำลังบันทึก...";
+    try{
+        let partId=editPartId;
+        if(partId){const {error}=await db.from(PART_TABLE).update({customer,part_no:partNo}).eq("id",partId);if(error)throw error}
+        else{const {data,error}=await db.from(PART_TABLE).insert({customer,part_no:partNo}).select("id").single();if(error)throw error;partId=data.id}
+        await saveProcessList(formPartProcesses,partId,null);
+        const originalCodes=getPartCodes(partId),kept=[];
+        for(const c of formCodes){
+            const payload={part_id:partId,code:String(c.code||"").trim(),part_name:String(c.part_name||"").trim()||null,standard:String(c.standard||"").trim()||null,min_qty:c.min_qty===""||c.min_qty===null?null:Number(c.min_qty)};
+            let codeId=c.id;
+            if(codeId){const {error}=await db.from(CODE_TABLE).update(payload).eq("id",codeId);if(error)throw error}
+            else{const {data,error}=await db.from(CODE_TABLE).insert(payload).select("id").single();if(error)throw error;codeId=data.id}
+            kept.push(String(codeId));
+            await saveProcessList(c.processes||[],partId,codeId);
+        }
+        for(const old of originalCodes){
+            if(!kept.includes(String(old.id))){
+                const {error:pe}=await db.from(PROCESS_TABLE).delete().eq("code_id",old.id);if(pe)throw pe;
+                const {error:ce}=await db.from(CODE_TABLE).delete().eq("id",old.id);if(ce)throw ce;
+            }
+        }
+        toast("บันทึกข้อมูลเรียบร้อย");byId("editOverlay").classList.remove("show");await loadAll();
+    }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message)}
+    finally{busy=false;byId("saveButton").disabled=false;byId("saveButton").textContent="บันทึกข้อมูลทั้งหมด"}
+}
+async function deletePart(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    if(!confirm(`ยืนยันลบ PART ${p.part_no} ?\nข้อมูล CODE และ Process ที่อยู่ภายใต้ PART นี้จะถูกลบด้วย`))return;
+    try{
+        const {error:pe}=await db.from(PROCESS_TABLE).delete().eq("part_id",String(id));if(pe)throw pe;
+        const {error:ce}=await db.from(CODE_TABLE).delete().eq("part_id",id);if(ce)throw ce;
+        const {error:de}=await db.from(PART_TABLE).delete().eq("id",id);if(de)throw de;
+        toast("ลบข้อมูลเรียบร้อย");await loadAll();
+    }catch(e){console.error(e);toast("ลบไม่สำเร็จ: "+e.message)}
+}
+
+/* Detail */
+function showDetail(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    const pc=getPartCodes(id),pp=getPartProcesses(id);
+    let out=`<div class="detail-section"><h3>PART INFORMATION</h3><p><b>Customer:</b> ${escapeHTML(p.customer||"-")}</p><p><b>Part No:</b> <span class="part-no">${escapeHTML(p.part_no||"-")}</span></p></div>
+    <div class="detail-section"><h3>PART PROCESS</h3>${pp.length?pp.map(x=>`<span class="tag">${escapeHTML(x.process_name)}</span>`).join(""):'<span class="muted">ไม่มี PART Process</span>'}</div><div class="detail-section"><h3>CODE INFORMATION (${pc.length})</h3>`;
+    pc.forEach((c,i)=>{const cp=getCodeProcesses(c.id);out+=`<div class="detail-code"><b>CODE ${i+1}: ${escapeHTML(c.code||"-")}</b><p><b>Part Name:</b> ${escapeHTML(c.part_name||"-")}</p>${c.standard?`<p><b>Standard:</b> ${escapeHTML(c.standard)}</p>`:""}${c.min_qty!==null&&c.min_qty!==undefined?`<p><b>Min Qty:</b> ${escapeHTML(c.min_qty)}</p>`:""}<div style="margin-top:10px"><b style="font-size:12px">CODE PROCESS</b><br>${cp.length?cp.map(x=>`<span class="tag">${escapeHTML(x.process_name)}</span>`).join(""):'<span class="muted" style="font-size:12px">ไม่มี CODE Process</span>'}</div></div>`});
+    out+="</div>";byId("detailContent").innerHTML=out;byId("detailOverlay").classList.add("show");
+}
+function closeDetail(){byId("detailOverlay").classList.remove("show")}
+
+/* QR: exactly one QR per PART */
+function makeQRUrl(partNo){return new URL(QR_TARGET+encodeURIComponent(partNo),window.location.href).href}
+function createPartQR(id){const p=parts.find(x=>String(x.id)===String(id));if(p)showQRList([p])}
+function createAllQR(){if(!parts.length){toast("ยังไม่มี PART");return}showQRList(parts)}
+function showQRList(list){
+    const panel=byId("qrPanel"),area=byId("printArea");area.innerHTML="";panel.style.display="block";
+    list.forEach(p=>{
+        const card=document.createElement("div"),qr=document.createElement("div"),title=document.createElement("strong"),customer=document.createElement("small");
+        card.className="qr-card";qr.className="qr-box";title.textContent=p.part_no||"-";customer.textContent=p.customer||"";
+        card.append(title,qr,customer);area.appendChild(card);
+        new QRCode(qr,{text:makeQRUrl(p.part_no),width:145,height:145,correctLevel:QRCode.CorrectLevel.H});
+    });
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeQR(){byId("qrPanel").style.display="none";byId("printArea").innerHTML=""}
+function printQR(){if(!byId("printArea").children.length){toast("กรุณาสร้าง QR ก่อน");return}document.body.classList.add("printing-qr");window.print();setTimeout(()=>document.body.classList.remove("printing-qr"),700)}
+function downloadAllQR(){
+    const cards=[...byId("printArea").querySelectorAll(".qr-card")];if(!cards.length){toast("กรุณาสร้าง QR ก่อน");return}
+    cards.forEach(card=>{const canvas=card.querySelector("canvas"),img=card.querySelector("img"),src=canvas?canvas.toDataURL("image/png"):img?.src;if(!src)return;const a=document.createElement("a"),no=card.querySelector("strong")?.textContent||"PART";a.href=src;a.download=`QR-${no}.png`;document.body.appendChild(a);a.click();a.remove()});
+    toast("เริ่มดาวน์โหลด QR แล้ว");
+}
+window.addEventListener("DOMContentLoaded",()=>{db=getDB();loadAll()});
+</script>
+<script src="./assets/js/tnc-portal.js"></script>
+</body>
+</html>

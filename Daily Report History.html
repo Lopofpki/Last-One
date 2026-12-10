@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14243a">
+<title>Maintenance History | TNC</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./assets/js/supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+    --navy:#14243a;
+    --blue:#2563eb;
+    --bg:#f3f5f9;
+    --border:#e2e8f0;
+    --text:#1e293b;
+    --muted:#64748b;
+}
+body{
+    margin:0;
+    background:var(--bg);
+    font-family:Arial,sans-serif;
+    color:var(--text);
+}
+header{
+    background:linear-gradient(120deg,#14243a,#203d60);
+    color:white;
+    padding:22px 5%;
+}
+.header-inner{max-width:1200px;margin:auto}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#bdc9d8;font-size:13px}
+.container{max-width:1400px;margin:25px auto;padding:0 15px}
+.card{
+    background:white;
+    border:1px solid #edf0f5;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 3px 15px #0000000a;
+}
+.filters{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:12px;
+}
+input{
+    width:100%;
+    min-height:44px;
+    padding:12px;
+    border:1px solid #d7deea;
+    border-radius:8px;
+    font-size:14px;
+    font-family:inherit;
+}
+button{
+    border:0;
+    min-height:42px;
+    padding:11px 17px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    font-family:inherit;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#2563eb;color:white}
+.secondary{background:#e2e8f0;color:#334155}
+.table-wrap{overflow-x:auto}
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1250px;
+}
+th,td{
+    text-align:left;
+    padding:13px 12px;
+    border-bottom:1px solid #e5eaf1;
+    font-size:13px;
+    vertical-align:top;
+}
+th{
+    background:#f8fafc;
+    color:#475569;
+    white-space:nowrap;
+}
+td{line-height:1.6}
+.status{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+.done{background:#dcfce7;color:#166534}
+.pending{background:#fef3c7;color:#92400e}
+.detail-button{
+    background:#eff6ff;
+    color:#1d4ed8;
+    white-space:nowrap;
+}
+.detail-row{display:none}
+.detail-row.show{display:table-row}
+.detail-content{
+    background:#f8fafc;
+    padding:17px;
+    border-radius:9px;
+    line-height:1.9;
+    white-space:normal;
+    min-width:400px;
+}
+.detail-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px 25px;
+}
+.detail-item{
+    overflow-wrap:anywhere;
+}
+.detail-item strong{
+    color:#475569;
+}
+.empty{text-align:center;padding:35px;color:#64748b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.total-text{font-size:15px;font-weight:bold}
+@media(max-width:700px){
+    .filters{grid-template-columns:1fr}
+    header{padding:20px 17px}
+    header h1{font-size:19px}
+    .container{margin:15px auto}
+    .card{padding:14px}
+    .actions{display:grid;grid-template-columns:1fr 1fr}
+    .actions button{width:100%}
+    .detail-grid{grid-template-columns:1fr}
+}
+</style>
+<link rel="stylesheet" href="./assets/css/tnc-portal.css">
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>MAINTENANCE HISTORY</h1>
+        <p>TNC | DIE MAINTENANCE DEPARTMENT</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <div class="filters">
+            <input id="search" placeholder="ค้นหา PART NO / CUSTOMER / PROCESS / ผู้ซ่อม">
+            <input type="date" id="dateFrom">
+            <input type="date" id="dateTo">
+        </div>
+
+        <div class="actions">
+            <button class="primary" id="searchButton" onclick="applyFilters()">ค้นหา</button>
+            <button class="secondary" onclick="clearFilters()">ล้างตัวกรอง</button>
+            <button class="secondary" onclick="location.href='./Daily%20Report.html'">เพิ่มรายงาน</button>
+            <button class="secondary" onclick="loadHistory()">รีเฟรช</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="total-text" id="total">กำลังโหลดข้อมูล...</div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>Customer</th>
+                        <th>Part No.</th>
+                        <th>Process</th>
+                        <th>สาเหตุการซ่อม</th>
+                        <th>สาเหตุการเกิดปัญหา</th>
+                        <th>รายละเอียดการซ่อม</th>
+                        <th>ผู้ซ่อม</th>
+                        <th>เวลาเริ่ม</th>
+                        <th>เวลาเสร็จ</th>
+                        <th>รวมเวลา</th>
+                        <th>เสร็จ</th>
+                        <th>หมายเหตุ</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="13" class="empty">กำลังโหลด...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const db = window.TNC?.db;
+let allRecords = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function formatDate(value){
+    if(!value) return "-";
+    const [y,m,d] = value.split("-");
+    return `${d}/${m}/${y}`;
+}
+
+function arrayText(arr){
+    return Array.isArray(arr) && arr.length
+        ? arr.map(escapeHTML).join(", ")
+        : "-";
+}
+
+function formatTime(value){
+    if(!value) return "-";
+    return escapeHTML(String(value).slice(0,5));
+}
+
+function render(records){
+    const body = $("historyBody");
+
+    $("total").textContent =
+        `พบข้อมูลทั้งหมด ${records.length} รายการ`;
+
+    if(!records.length){
+        body.innerHTML =
+            '<tr><td colspan="13" class="empty">ไม่พบข้อมูล</td></tr>';
+        return;
+    }
+
+    body.innerHTML = records.map((r,index) => `
+        <tr>
+            <td>${formatDate(r.report_date)}</td>
+            <td>${escapeHTML(r.customer || "-")}</td>
+            <td><strong>${escapeHTML(r.part_no || "-")}</strong></td>
+            <td>${escapeHTML(r.process || "-")}</td>
+
+            <td>${arrayText(r.repair_types)}</td>
+            <td>${arrayText(r.problem_causes)}</td>
+            <td>${arrayText(r.repair_actions)}</td>
+
+            <td>${escapeHTML(r.technician || "-")}</td>
+            <td>${formatTime(r.start_time)}</td>
+            <td>${formatTime(r.end_time)}</td>
+            <td>${Number(r.duration_minutes || 0)} นาที</td>
+
+            <td>
+                <span class="status ${r.is_completed ? "done" : "pending"}">
+                    ${r.is_completed ? "เสร็จ" : "ยังไม่เสร็จ"}
+                </span>
+            </td>
+
+            <td>${escapeHTML(r.remarks || "-")}</td>
+        </tr>
+    `).join("");
+}
+
+function applyFilters(){
+    const keyword = $("search").value.trim().toLowerCase();
+    const from = $("dateFrom").value;
+    const to = $("dateTo").value;
+
+    const filtered = allRecords.filter(r => {
+        const searchable = [
+            r.customer,
+            r.part_no,
+            r.process,
+            r.technician,
+            r.remarks,
+            ...(Array.isArray(r.repair_types) ? r.repair_types : []),
+            ...(Array.isArray(r.problem_causes) ? r.problem_causes : []),
+            ...(Array.isArray(r.repair_actions) ? r.repair_actions : [])
+        ].join(" ").toLowerCase();
+
+        if(keyword && !searchable.includes(keyword)) return false;
+        if(from && r.report_date < from) return false;
+        if(to && r.report_date > to) return false;
+
+        return true;
+    });
+
+    render(filtered);
+}
+
+async function loadHistory(){
+    const body = $("historyBody");
+
+    if(!db){
+        body.innerHTML = `
+            <tr>
+                <td colspan="13" class="empty">
+                    ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js
+                </td>
+            </tr>
+        `;
+        $("total").textContent = "ไม่สามารถเชื่อมต่อฐานข้อมูล";
+        return;
+    }
+
+    body.innerHTML =
+        '<tr><td colspan="13" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+
+    try{
+        const {data,error} = await db
+            .from("die_maintenance_reports")
+            .select("*")
+            .order("report_date",{ascending:false})
+            .order("created_at",{ascending:false})
+            .limit(1000);
+
+        if(error) throw error;
+
+        allRecords = data || [];
+        applyFilters();
+
+    }catch(error){
+        console.error(error);
+
+        body.innerHTML = `
+            <tr>
+                <td colspan="13" class="empty">
+                    โหลดข้อมูลไม่สำเร็จ: ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        $("total").textContent = "เกิดข้อผิดพลาด";
+    }
+}
+
+function clearFilters(){
+    $("search").value = "";
+    $("dateFrom").value = "";
+    $("dateTo").value = "";
+    render(allRecords);
+}
+
+$("search").addEventListener("input",applyFilters);
+$("dateFrom").addEventListener("change",applyFilters);
+$("dateTo").addEventListener("change",applyFilters);
+
+loadHistory();
+</script>
+
+<script src="./assets/js/tnc-portal.js"></script>
+</body>
+</html>
