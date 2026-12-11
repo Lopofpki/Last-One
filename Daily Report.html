@@ -100,6 +100,11 @@ input:focus,textarea:focus,select:focus{
     outline:2px solid #bfdbfe;
     border-color:var(--blue);
 }
+input[readonly]{
+    background:#f1f5f9;
+    color:#475569;
+    cursor:not-allowed;
+}
 textarea{min-height:100px;resize:vertical}
 .options{
     display:grid;
@@ -169,6 +174,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     font-size:11px;
     margin-top:6px;
 }
+.field-note{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:6px;
+}
 @media(max-width:800px){
     .options{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -199,6 +209,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     .completed-option{max-width:none}
 }
 </style>
+
 <link rel="stylesheet" href="./assets/css/tnc-portal.css">
 </head>
 
@@ -213,7 +224,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="container">
 
-    <div class="notice">
+    <div class="notice" id="partNotice">
         กรุณาตรวจสอบข้อมูล PART และ PROCESS ก่อนบันทึกรายงาน
     </div>
 
@@ -227,6 +238,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
             </h2>
 
             <div class="grid">
+
                 <div class="field">
                     <label class="field-label">วันที่รายงาน</label>
                     <input type="date" id="report_date" required>
@@ -234,18 +246,32 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
                 <div class="field">
                     <label class="field-label">Customer</label>
-                    <input type="text" id="customer" placeholder="Customer" required>
+                    <input type="text" id="customer"
+                           placeholder="Customer"
+                           readonly required>
                 </div>
 
                 <div class="field">
                     <label class="field-label">Part No.</label>
-                    <input type="text" id="part_no" placeholder="Part Number" required>
+                    <input type="text" id="part_no"
+                           placeholder="Part Number"
+                           autocomplete="off"
+                           required>
+                    <div class="field-note">
+                        สามารถกรอก Part No. เพื่อค้นหาได้ หากไม่ได้เปิดจาก QR
+                    </div>
                 </div>
 
                 <div class="field">
                     <label class="field-label">Process</label>
-                    <input type="text" id="process" placeholder="Process" required>
+                    <select id="process" required disabled>
+                        <option value="">กรุณาเลือก PART ก่อน</option>
+                    </select>
+                    <div class="field-note" id="processNote">
+                        ระบบจะโหลด Process จากฐานข้อมูลอัตโนมัติ
+                    </div>
                 </div>
+
             </div>
         </div>
 
@@ -333,7 +359,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
                 <div class="field">
                     <label class="field-label">รวมเวลา (นาที)</label>
-                    <input type="number" id="duration_minutes" min="0" placeholder="คำนวณอัตโนมัติ">
+                    <input type="number" id="duration_minutes" min="0"
+                           placeholder="คำนวณอัตโนมัติ">
                     <div class="duration-note">
                         คำนวณอัตโนมัติจากเวลาเริ่มและเวลาเสร็จ สามารถแก้ไขได้
                     </div>
@@ -354,9 +381,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <!-- ACTIONS -->
         <div class="card">
             <div class="actions">
-                <button type="submit" class="primary" id="saveButton">SAVE REPORT</button>
-                <button type="reset" class="secondary">CLEAR FORM</button>
-                <button type="button" class="success" onclick="location.href='./Daily%20Report%20History.html'">
+                <button type="submit" class="primary" id="saveButton">
+                    SAVE REPORT
+                </button>
+
+                <button type="reset" class="secondary">
+                    CLEAR FORM
+                </button>
+
+                <button type="button" class="success"
+                    onclick="location.href='./Daily%20Report%20History.html'">
                     VIEW HISTORY
                 </button>
             </div>
@@ -371,28 +405,237 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const db = window.TNC?.db;
 const $ = id => document.getElementById(id);
 
+const params = new URLSearchParams(location.search);
+const qrPartNo = (params.get("part") || "").trim();
+
+let currentPartId = null;
+let currentProcesses = [];
+let isPartLoading = false;
+let partLoadVersion = 0;
+
 function localDate(){
     const d = new Date();
     const offset = d.getTimezoneOffset();
-    return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+    return new Date(d.getTime() - offset * 60000)
+        .toISOString().slice(0,10);
 }
 
 $("report_date").value = localDate();
 
-// รับค่าจาก QR URL
-const params = new URLSearchParams(location.search);
+function showMessage(message, type = "info"){
+    const el = $("message");
 
-function restorePartInfo(){
-    $("customer").value = params.get("customer") || "";
-    $("part_no").value = params.get("part") || "";
-    $("process").value = params.get("process") || "";
+    const colors = {
+        info: "#1d4ed8",
+        success: "#15803d",
+        error: "#dc2626"
+    };
+
+    el.style.color = colors[type] || colors.info;
+    el.textContent = message;
 }
 
-restorePartInfo();
+function setNotice(message, type = "info"){
+    const el = $("partNotice");
+
+    const styles = {
+        info: ["#eff6ff", "#dbeafe", "#1d4ed8"],
+        success: ["#f0fdf4", "#bbf7d0", "#15803d"],
+        error: ["#fef2f2", "#fecaca", "#dc2626"]
+    };
+
+    const s = styles[type] || styles.info;
+
+    el.style.background = s[0];
+    el.style.borderColor = s[1];
+    el.style.color = s[2];
+    el.textContent = message;
+}
 
 function getChecked(containerId){
     return [...$(containerId).querySelectorAll("input:checked")]
         .map(input => input.value);
+}
+
+function clearPartData(){
+    currentPartId = null;
+    currentProcesses = [];
+
+    $("customer").value = "";
+    $("process").innerHTML =
+        '<option value="">กรุณาเลือก PART ก่อน</option>';
+    $("process").disabled = true;
+    $("processNote").textContent =
+        "ระบบจะโหลด Process จากฐานข้อมูลอัตโนมัติ";
+}
+
+function renderProcesses(processes){
+    currentProcesses = processes;
+
+    const select = $("process");
+    select.innerHTML = "";
+
+    if(!processes.length){
+        select.innerHTML =
+            '<option value="">ไม่พบ Process ของ PART นี้</option>';
+        select.disabled = true;
+
+        $("processNote").textContent =
+            "กรุณาเพิ่ม Process ให้ PART นี้ในระบบฐานข้อมูลกลาง";
+
+        return;
+    }
+
+    select.disabled = false;
+
+    if(processes.length > 1){
+        select.innerHTML =
+            '<option value="">-- เลือก Process --</option>';
+    }
+
+    processes.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.process_name;
+        option.textContent = item.process_name;
+        select.appendChild(option);
+    });
+
+    if(processes.length === 1){
+        select.value = processes[0].process_name;
+        $("processNote").textContent =
+            "พบ Process 1 รายการ ระบบเลือกให้อัตโนมัติ";
+    }else{
+        select.value = "";
+        $("processNote").textContent =
+            "พบหลาย Process กรุณาเลือก Process ที่ต้องการ";
+    }
+}
+
+async function loadPartInfo(partNo){
+    const searchPart = (partNo || "").trim();
+
+    if(!searchPart){
+        clearPartData();
+        setNotice("กรุณากรอก Part No. หรือเปิดหน้านี้ผ่าน QR Code");
+        return;
+    }
+
+    if(!db){
+        clearPartData();
+        setNotice(
+            "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบ assets/js/supabase.js",
+            "error"
+        );
+        return;
+    }
+
+    const version = ++partLoadVersion;
+
+    isPartLoading = true;
+    clearPartData();
+
+    $("part_no").value = searchPart;
+    $("part_no").readOnly = true;
+
+    $("process").innerHTML =
+        '<option value="">กำลังโหลดข้อมูล...</option>';
+
+    setNotice("กำลังค้นหาข้อมูล PART และ PROCESS...");
+    showMessage("");
+
+    try{
+        // 1. ค้นหา PART หลัก
+        const {data: part, error: partError} = await db
+            .from("tnc_spare_parts")
+            .select("id, customer, part_no")
+            .eq("part_no", searchPart)
+            .maybeSingle();
+
+        if(version !== partLoadVersion) return;
+
+        if(partError) throw partError;
+
+        if(!part){
+            clearPartData();
+            $("part_no").value = searchPart;
+            $("part_no").readOnly = false;
+
+            setNotice(
+                "ไม่พบ PART NO. " + searchPart +
+                " ในฐานข้อมูล กรุณาตรวจสอบ Part No.",
+                "error"
+            );
+            return;
+        }
+
+        // 2. ดึง Process กลางจาก part_id
+        const {data: processes, error: processError} = await db
+            .from("tnc_part_processes")
+            .select("id, process_name")
+            .eq("part_id", part.id)
+            .order("process_name", {ascending:true});
+
+        if(version !== partLoadVersion) return;
+
+        if(processError) throw processError;
+
+        currentPartId = part.id;
+
+        $("customer").value = part.customer || "";
+        $("part_no").value = part.part_no || searchPart;
+        $("part_no").readOnly = true;
+
+        renderProcesses(processes || []);
+
+        if(!processes || processes.length === 0){
+            setNotice(
+                "พบ PART แล้ว แต่ยังไม่มี Process ในฐานข้อมูลกลาง",
+                "error"
+            );
+        }else{
+            setNotice(
+                "โหลดข้อมูล PART สำเร็จ: " +
+                part.customer + " | " + part.part_no,
+                "success"
+            );
+        }
+
+    }catch(error){
+        console.error("Load PART error:", error);
+
+        clearPartData();
+        $("part_no").value = searchPart;
+        $("part_no").readOnly = false;
+
+        setNotice(
+            "โหลดข้อมูลไม่สำเร็จ: " + error.message,
+            "error"
+        );
+    }finally{
+        if(version === partLoadVersion){
+            isPartLoading = false;
+        }
+    }
+}
+
+// กรณีไม่ได้เปิดจาก QR สามารถกรอก Part No. แล้วค้นหาได้
+$("part_no").addEventListener("change", function(){
+    loadPartInfo(this.value);
+});
+
+$("part_no").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+        e.preventDefault();
+        loadPartInfo(this.value);
+    }
+});
+
+// รับค่าจาก QR
+if(qrPartNo){
+    loadPartInfo(qrPartNo);
+}else{
+    $("part_no").readOnly = false;
+    setNotice("กรุณากรอก Part No. เพื่อโหลดข้อมูลจากฐานข้อมูล");
 }
 
 function calculateDuration(){
@@ -418,37 +661,87 @@ function calculateDuration(){
 $("start_time").addEventListener("change", calculateDuration);
 $("end_time").addEventListener("change", calculateDuration);
 
+// CLEAR FORM
 $("reportForm").addEventListener("reset", function(){
     setTimeout(() => {
         $("report_date").value = localDate();
-        restorePartInfo();
-        $("message").textContent = "";
+
+        $("technician").value = "";
+        $("start_time").value = "";
+        $("end_time").value = "";
+        $("duration_minutes").value = "";
+        $("is_completed").checked = false;
+        $("remarks").value = "";
+
+        document.querySelectorAll(
+            "#repairTypes input, #problemCauses input, #repairActions input"
+        ).forEach(input => input.checked = false);
+
+        showMessage("");
+
+        // คืนข้อมูล PART จาก QR หรือค้นหาใหม่
+        if(qrPartNo){
+            loadPartInfo(qrPartNo);
+        }else{
+            const existingPart = $("part_no").value.trim();
+
+            if(existingPart){
+                loadPartInfo(existingPart);
+            }else{
+                clearPartData();
+                $("part_no").readOnly = false;
+                setNotice("กรุณากรอก Part No. เพื่อโหลดข้อมูลจากฐานข้อมูล");
+            }
+        }
     }, 0);
 });
 
+// SAVE REPORT
 $("reportForm").addEventListener("submit", async function(e){
     e.preventDefault();
 
     const button = $("saveButton");
-    const message = $("message");
 
     if(!db){
-        message.style.color = "#dc2626";
-        message.textContent =
-            "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ assets/js/supabase.js";
+        showMessage(
+            "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ assets/js/supabase.js",
+            "error"
+        );
+        return;
+    }
+
+    if(isPartLoading){
+        showMessage("กรุณารอให้ระบบโหลดข้อมูล PART เสร็จก่อน", "error");
+        return;
+    }
+
+    if(!currentPartId){
+        showMessage("ไม่พบข้อมูล PART ในฐานข้อมูล กรุณาตรวจสอบ Part No.", "error");
+        return;
+    }
+
+    if(!$("process").value){
+        showMessage("กรุณาเลือก Process ก่อนบันทึกรายงาน", "error");
+        return;
+    }
+
+    if(!currentProcesses.some(
+        item => item.process_name === $("process").value
+    )){
+        showMessage("Process ที่เลือกไม่ตรงกับข้อมูล PART กรุณาโหลดข้อมูลใหม่", "error");
         return;
     }
 
     button.disabled = true;
     button.textContent = "SAVING...";
-    message.textContent = "";
+    showMessage("");
 
     try{
         const payload = {
             report_date: $("report_date").value,
             customer: $("customer").value.trim(),
             part_no: $("part_no").value.trim(),
-            process: $("process").value.trim(),
+            process: $("process").value,
 
             repair_types: getChecked("repairTypes"),
             problem_causes: getChecked("problemCauses"),
@@ -469,15 +762,25 @@ $("reportForm").addEventListener("submit", async function(e){
 
         if(error) throw error;
 
-        message.style.color = "#15803d";
-        message.textContent = "บันทึกรายงานเรียบร้อยแล้ว";
+        showMessage("บันทึกรายงานเรียบร้อยแล้ว", "success");
 
-        $("reportForm").reset();
+        // ล้างเฉพาะข้อมูลการซ่อม โดยคง PART และ PROCESS ไว้
+        $("technician").value = "";
+        $("start_time").value = "";
+        $("end_time").value = "";
+        $("duration_minutes").value = "";
+        $("is_completed").checked = false;
+        $("remarks").value = "";
+
+        document.querySelectorAll(
+            "#repairTypes input, #problemCauses input, #repairActions input"
+        ).forEach(input => input.checked = false);
+
+        $("report_date").value = localDate();
 
     }catch(error){
-        console.error(error);
-        message.style.color = "#dc2626";
-        message.textContent = "บันทึกไม่สำเร็จ: " + error.message;
+        console.error("Save report error:", error);
+        showMessage("บันทึกไม่สำเร็จ: " + error.message, "error");
     }finally{
         button.disabled = false;
         button.textContent = "SAVE REPORT";
