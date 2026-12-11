@@ -11,110 +11,53 @@
 
 <style>
 :root{
-    --navy:#17324d;
-    --navy-dark:#10263b;
-    --blue:#2469a6;
-    --blue-light:#eaf2fa;
-    --green:#168253;
-    --green-light:#eaf6ef;
-    --red:#c43d48;
-    --red-light:#fff0f1;
-    --orange:#b7791f;
-    --orange-light:#fff7e8;
-    --gray:#64748b;
-    --bg:#f2f5f9;
-    --text:#263648;
-    --muted:#718096;
-    --line:#dce4ed;
+    --navy:#17324d;--navy-dark:#10263b;--blue:#2469a6;
+    --blue-light:#eaf2fa;--green:#168253;--green-light:#eaf6ef;
+    --red:#c43d48;--red-light:#fff0f1;--orange:#b7791f;
+    --orange-light:#fff7e8;--gray:#64748b;--bg:#f2f5f9;
+    --text:#263648;--muted:#718096;--line:#dce4ed;
     --shadow:0 3px 14px rgba(20,42,65,.055);
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,"Tahoma",sans-serif}
 body{background:var(--bg);color:var(--text);padding:25px 18px 45px}
 .container{max-width:1250px;margin:auto}
-.header{
-    background:linear-gradient(115deg,#10263b 0%,#1b4265 65%,#285d85 100%);
-    color:white;padding:26px 30px;border-radius:12px;margin-bottom:20px;
-    box-shadow:0 6px 20px rgba(16,38,59,.13)
-}
+.header{background:linear-gradient(115deg,#10263b 0%,#1b4265 65%,#285d85 100%);color:white;padding:26px 30px;border-radius:12px;margin-bottom:20px;box-shadow:0 6px 20px rgba(16,38,59,.13)}
 .header-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:15px}
-.brand-mark{
-    width:49px;height:49px;display:flex;align-items:center;justify-content:center;
-    border:1px solid #ffffff47;background:#ffffff1f;border-radius:10px;font-size:24px
-}
+.brand-mark{width:49px;height:49px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff47;background:#ffffff1f;border-radius:10px;font-size:24px}
 .header h1{font-size:23px;font-weight:700;letter-spacing:.2px;margin-bottom:6px}
 .header p{color:#d4e1ee;font-size:12px;letter-spacing:.5px}
 .header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.header-actions button{
-    background:#ffffff1f;color:white;border:1px solid #ffffff40;
-    padding:10px 15px;border-radius:7px;font-size:12px;cursor:pointer
-}
+.header-actions button{background:#ffffff1f;color:white;border:1px solid #ffffff40;padding:10px 15px;border-radius:7px;font-size:12px;cursor:pointer}
 .header-actions button:hover{background:#ffffff38}
-.header-tag{
-    font-size:10px;font-weight:bold;letter-spacing:1px;padding:9px 12px;
-    border:1px solid #ffffff33;border-radius:6px;background:#ffffff14
-}
-.connection-status{
-    display:flex;align-items:center;gap:8px;margin-top:20px;padding:10px 13px;
-    border-radius:6px;font-size:12px;color:#eaf2fa;background:#ffffff1c
-}
+.header-tag{font-size:10px;font-weight:bold;letter-spacing:1px;padding:9px 12px;border:1px solid #ffffff33;border-radius:6px;background:#ffffff14}
+.connection-status{display:flex;align-items:center;gap:8px;margin-top:20px;padding:10px 13px;border-radius:6px;font-size:12px;color:#eaf2fa;background:#ffffff1c}
 .connection-dot{width:8px;height:8px;border-radius:50%;background:#f6c453;flex-shrink:0}
 .connection-status.success .connection-dot{background:#55d69b}
 .connection-status.error .connection-dot{background:#ff7d85}
-.card{
-    background:white;border:1px solid var(--line);border-radius:10px;
-    padding:23px;margin-bottom:18px;box-shadow:var(--shadow)
-}
-.card-heading{
-    display:flex;justify-content:space-between;align-items:center;gap:10px;
-    margin-bottom:19px;padding-bottom:14px;border-bottom:1px solid #e8edf3
-}
-.card-title{
-    color:var(--navy);font-size:15px;font-weight:700;
-    display:flex;align-items:center;gap:10px
-}
-.heading-icon{
-    width:30px;height:30px;display:flex;justify-content:center;align-items:center;
-    background:var(--blue-light);border-radius:7px;font-size:15px
-}
+.card{background:white;border:1px solid var(--line);border-radius:10px;padding:23px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:19px;padding-bottom:14px;border-bottom:1px solid #e8edf3}
+.card-title{color:var(--navy);font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px}
+.heading-icon{width:30px;height:30px;display:flex;justify-content:center;align-items:center;background:var(--blue-light);border-radius:7px;font-size:15px}
 .section-subtitle{font-size:10px;color:#94a3b8;font-weight:normal;letter-spacing:.6px}
 .form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
-.form-group label{
-    display:block;font-size:11px;font-weight:bold;color:#607184;
-    margin-bottom:8px;letter-spacing:.2px
-}
-.form-group input,textarea{
-    width:100%;padding:12px 13px;border:1px solid #d5dee8;border-radius:7px;
-    font-size:13px;color:var(--text);background:#fff;outline:none;transition:.18s
-}
-.form-group input:focus,textarea:focus{
-    border-color:var(--blue);box-shadow:0 0 0 3px #2469a617
-}
+.form-group label{display:block;font-size:11px;font-weight:bold;color:#607184;margin-bottom:8px;letter-spacing:.2px}
+.form-group input,textarea{width:100%;padding:12px 13px;border:1px solid #d5dee8;border-radius:7px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:.18s}
+.form-group input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2469a617}
 .form-group input[readonly]{background:#f2f5f9;color:var(--navy);font-weight:bold;border-color:#e0e6ed}
 .form-group input.time-result{background:#eaf2fa;color:var(--blue);font-size:17px;font-weight:bold}
 .section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.section-box{
-    border:1px solid var(--line);border-radius:8px;padding:18px;
-    background:#fff;position:relative;overflow:hidden
-}
+.section-box{border:1px solid var(--line);border-radius:8px;padding:18px;background:#fff;position:relative;overflow:hidden}
 .section-box:before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
 .section-box.pm:before{background:#3279b7}
 .section-box.die:before{background:#168253}
 .section-box.plate:before{background:#c58b32}
 .section-box h3{font-size:13px;margin-bottom:15px;color:var(--navy)}
-.check-option{
-    display:flex;align-items:center;gap:10px;margin:12px 0;
-    font-size:12px;color:#425466;cursor:pointer
-}
+.check-option{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:12px;color:#425466;cursor:pointer}
 .check-option input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
 .summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.summary-box{
-    background:#fff;border:1px solid var(--line);border-radius:8px;
-    padding:17px 14px;position:relative;overflow:hidden
-}
-.summary-box:before{
-    content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:#94a3b8
-}
+.summary-box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:17px 14px;position:relative;overflow:hidden}
+.summary-box:before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:#94a3b8}
 .summary-box.normal:before{background:var(--green)}
 .summary-box.defect:before{background:var(--red)}
 .summary-box.na:before{background:#8291a3}
@@ -129,39 +72,22 @@ body{background:var(--bg);color:var(--text);padding:25px 18px 45px}
 .progress-label{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:9px}
 .progress-label strong{color:var(--blue);font-size:12px}
 .progress-track{height:9px;background:#e9eef4;border-radius:20px;overflow:hidden}
-.progress-fill{
-    height:100%;width:0%;background:linear-gradient(90deg,#2469a6,#4b94cb);
-    border-radius:20px;transition:.25s
-}
-.note{
-    font-size:12px;color:#718096;margin-bottom:15px;line-height:1.8;
-    background:#f6f8fb;border-left:3px solid #7da6c9;
-    padding:11px 13px;border-radius:0 6px 6px 0
-}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#2469a6,#4b94cb);border-radius:20px;transition:.25s}
+.note{font-size:12px;color:#718096;margin-bottom:15px;line-height:1.8;background:#f6f8fb;border-left:3px solid #7da6c9;padding:11px 13px;border-radius:0 6px 6px 0}
 .legend{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:17px}
-.legend span{
-    display:inline-flex;align-items:center;gap:6px;padding:7px 11px;
-    border-radius:5px;font-size:11px;font-weight:bold
-}
+.legend span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:5px;font-size:11px;font-weight:bold}
 .legend-normal{background:var(--green-light);color:var(--green)}
 .legend-defect{background:var(--red-light);color:var(--red)}
 .legend-na{background:#edf1f5;color:#475569}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:7px}
 table{width:100%;border-collapse:collapse;min-width:820px}
-thead th{
-    background:#edf2f7;color:#334b63;font-size:11px;font-weight:bold;
-    padding:13px 10px;text-align:left;border-bottom:1px solid #dce4ed;white-space:nowrap
-}
+thead th{background:#edf2f7;color:#334b63;font-size:11px;font-weight:bold;padding:13px 10px;text-align:left;border-bottom:1px solid #dce4ed;white-space:nowrap}
 tbody td{padding:11px 10px;font-size:12px;border-bottom:1px solid #edf1f5;color:#435467}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:#f7faff}
 .col-no{width:55px;text-align:center;color:#8492a3;font-weight:bold}
 .col-result{width:105px;text-align:center}
-.result-check{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    min-width:76px;padding:7px 9px;border-radius:5px;font-size:11px;
-    font-weight:bold;cursor:pointer;user-select:none;white-space:nowrap
-}
+.result-check{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:76px;padding:7px 9px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;user-select:none;white-space:nowrap}
 .result-check input{width:14px;height:14px;cursor:pointer}
 .result-normal{background:var(--green-light);color:#167344}
 .result-normal input{accent-color:var(--green)}
@@ -186,30 +112,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .btn-reset{background:#edf1f5;color:#475569;border:1px solid #dce4ed}
 .btn-reset:hover{background:#e1e8ef}
 .footer-note{text-align:center;font-size:10px;color:#94a3b8;padding:7px 0 0;letter-spacing:.3px}
-@media(max-width:850px){
-    .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .section-grid{grid-template-columns:1fr}
-    .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:550px){
-    body{padding:12px 9px 25px}
-    .header{padding:19px 16px}
-    .header h1{font-size:18px}
-    .brand-mark{width:40px;height:40px;font-size:20px}
-    .card{padding:16px 12px}
-    .form-grid{grid-template-columns:1fr 1fr;gap:12px}
-    .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .footer-grid,.action-area{grid-template-columns:1fr}
-    .header-tag,.section-subtitle{display:none}
-    .summary-box strong{font-size:24px}
-}
+@media(max-width:850px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){body{padding:12px 9px 25px}.header{padding:19px 16px}.header h1{font-size:18px}.brand-mark{width:40px;height:40px;font-size:20px}.card{padding:16px 12px}.form-grid{grid-template-columns:1fr 1fr;gap:12px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-grid,.action-area{grid-template-columns:1fr}.header-tag,.section-subtitle{display:none}.summary-box strong{font-size:24px}}
 </style>
 <link rel="stylesheet" href="../assets/css/tnc-portal.css">
 </head>
 
 <body>
 <div class="container">
-
 <header class="header">
     <div class="header-top">
         <div class="brand">
@@ -219,13 +129,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
                 <p>MAINTENANCE DEPARTMENT · TNC</p>
             </div>
         </div>
-
         <div class="header-actions">
             <button onclick="goToHistory()">▤ ประวัติการตรวจสอบ</button>
             <div class="header-tag">TNC · ENGINEERING</div>
         </div>
     </div>
-
     <div class="connection-status" id="connectionStatus">
         <span class="connection-dot"></span>
         <span id="connectionText">กำลังเชื่อมต่อฐานข้อมูล...</span>
@@ -234,60 +142,35 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <section class="card">
     <div class="card-heading">
-        <h2 class="card-title">
-            <span class="heading-icon">▤</span>
-            ข้อมูลทั่วไป / GENERAL INFORMATION
-        </h2>
+        <h2 class="card-title"><span class="heading-icon">▤</span>ข้อมูลทั่วไป / GENERAL INFORMATION</h2>
         <span class="section-subtitle">PART INFORMATION</span>
     </div>
-
     <div class="form-grid">
-        <div class="form-group">
-            <label>PART NUMBER</label>
-            <input id="partNo" readonly>
-        </div>
-        <div class="form-group">
-            <label>CUSTOMER</label>
-            <input id="customer" readonly>
-        </div>
-        <div class="form-group">
-            <label>DATE</label>
-            <input id="checkDate" readonly>
-        </div>
-        <div class="form-group">
-            <label>PROCESS</label>
-            <input id="process" readonly>
-        </div>
-        <div class="form-group">
-            <label>PASSED SHOTS</label>
-            <input id="passedShots" type="number" min="0" placeholder="จำนวนชิ้นงาน">
-        </div>
+        <div class="form-group"><label>PART NUMBER</label><input id="partNo" readonly></div>
+        <div class="form-group"><label>CUSTOMER</label><input id="customer" readonly></div>
+        <div class="form-group"><label>DATE</label><input id="checkDate" readonly></div>
+        <div class="form-group"><label>PROCESS</label><input id="process" readonly></div>
+        <div class="form-group"><label>PASSED SHOTS</label><input id="passedShots" type="number" min="0" placeholder="จำนวนชิ้นงาน"></div>
     </div>
 </section>
 
 <section class="card">
     <div class="card-heading">
-        <h2 class="card-title">
-            <span class="heading-icon">⚙</span>
-            ประเภทการตรวจสอบ / INSPECTION TYPE
-        </h2>
+        <h2 class="card-title"><span class="heading-icon">⚙</span>ประเภทการตรวจสอบ / INSPECTION TYPE</h2>
         <span class="section-subtitle">INSPECTION CLASSIFICATION</span>
     </div>
-
     <div class="section-grid">
         <div class="section-box pm">
             <h3>01 · ประเภท PM</h3>
             <label class="check-option"><input type="checkbox" id="pmPlan"> PM ตาม Plan</label>
             <label class="check-option"><input type="checkbox" id="pmTool"> PM ตาม Tool Life</label>
         </div>
-
         <div class="section-box die">
             <h3>02 · TYPE DIE</h3>
             <label class="check-option"><input type="checkbox" id="dieProg"> Progressive Die</label>
             <label class="check-option"><input type="checkbox" id="dieSingle"> Single Die</label>
             <label class="check-option"><input type="checkbox" id="dieComp"> Compound Die</label>
         </div>
-
         <div class="section-box plate">
             <h3>03 · สภาพ / อายุแม่พิมพ์</h3>
             <label class="check-option"><input type="checkbox" id="plateNew"> แม่พิมพ์ใหม่</label>
@@ -298,80 +181,43 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <section class="card">
     <div class="card-heading">
-        <h2 class="card-title">
-            <span class="heading-icon">▥</span>
-            สรุปผลการตรวจสอบ / INSPECTION SUMMARY
-        </h2>
+        <h2 class="card-title"><span class="heading-icon">▥</span>สรุปผลการตรวจสอบ / INSPECTION SUMMARY</h2>
         <span class="section-subtitle">LIVE INSPECTION STATUS</span>
     </div>
-
     <div class="summary-grid">
-        <div class="summary-box">
-            <span>รายการทั้งหมด / TOTAL</span>
-            <strong id="totalCount">32</strong>
-        </div>
-        <div class="summary-box normal">
-            <span>ปกติ / NORMAL</span>
-            <strong id="normalCount">0</strong>
-        </div>
-        <div class="summary-box defect">
-            <span>ผิดปกติ / DEFECT</span>
-            <strong id="defectCount">0</strong>
-        </div>
-        <div class="summary-box na">
-            <span>N/A</span>
-            <strong id="naCount">0</strong>
-        </div>
-        <div class="summary-box pending">
-            <span>ยังไม่ตรวจ / PENDING</span>
-            <strong id="pendingCount">32</strong>
-        </div>
+        <div class="summary-box"><span>รายการทั้งหมด / TOTAL</span><strong id="totalCount">32</strong></div>
+        <div class="summary-box normal"><span>ปกติ / NORMAL</span><strong id="normalCount">0</strong></div>
+        <div class="summary-box defect"><span>ผิดปกติ / DEFECT</span><strong id="defectCount">0</strong></div>
+        <div class="summary-box na"><span>N/A</span><strong id="naCount">0</strong></div>
+        <div class="summary-box pending"><span>ยังไม่ตรวจ / PENDING</span><strong id="pendingCount">32</strong></div>
     </div>
-
     <div class="progress-area">
-        <div class="progress-label">
-            <span>ความคืบหน้าการตรวจสอบ / INSPECTION PROGRESS</span>
-            <strong id="progressText">0%</strong>
-        </div>
-        <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
+        <div class="progress-label"><span>ความคืบหน้าการตรวจสอบ / INSPECTION PROGRESS</span><strong id="progressText">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
 </section>
 
 <section class="card">
     <div class="card-heading">
-        <h2 class="card-title">
-            <span class="heading-icon">☷</span>
-            รายการตรวจสอบสภาพแม่พิมพ์ / MOLD INSPECTION CHECKLIST
-        </h2>
+        <h2 class="card-title"><span class="heading-icon">☷</span>รายการตรวจสอบสภาพแม่พิมพ์ / MOLD INSPECTION CHECKLIST</h2>
         <span class="section-subtitle">32 INSPECTION ITEMS</span>
     </div>
-
-    <p class="note">
-        วิธีตรวจสอบ: เลือกผลตรวจแต่ละรายการเพียง 1 สถานะ
-        หากไม่เกี่ยวข้องกับแม่พิมพ์รุ่นนี้ ให้เลือก N/A
-        หากยังไม่ได้ตรวจสอบ ให้เว้นว่างไว้
-    </p>
-
+    <p class="note">วิธีตรวจสอบ: เลือกผลตรวจแต่ละรายการเพียง 1 สถานะ หากไม่เกี่ยวข้องกับแม่พิมพ์รุ่นนี้ ให้เลือก N/A หากยังไม่ได้ตรวจสอบ ให้เว้นว่างไว้</p>
     <div class="legend">
         <span class="legend-normal">✓ ปกติ / NORMAL</span>
         <span class="legend-defect">✕ ผิดปกติ / DEFECT</span>
         <span class="legend-na">— N/A / ไม่เกี่ยวข้อง</span>
     </div>
-
     <div class="table-wrap">
         <table>
-            <thead>
-                <tr>
-                    <th style="width:55px;text-align:center;">NO.</th>
-                    <th>รายการตรวจสอบ / INSPECTION ITEM</th>
-                    <th style="text-align:center;width:105px;">ปกติ</th>
-                    <th style="text-align:center;width:105px;">ผิดปกติ</th>
-                    <th style="text-align:center;width:85px;">N/A</th>
-                    <th style="text-align:center;width:105px;">สถานะ</th>
-                </tr>
-            </thead>
+            <thead><tr>
+                <th style="width:55px;text-align:center;">NO.</th>
+                <th>รายการตรวจสอบ / INSPECTION ITEM</th>
+                <th style="text-align:center;width:105px;">ปกติ</th>
+                <th style="text-align:center;width:105px;">ผิดปกติ</th>
+                <th style="text-align:center;width:85px;">N/A</th>
+                <th style="text-align:center;width:105px;">สถานะ</th>
+            </tr></thead>
             <tbody id="checklistBody"></tbody>
         </table>
     </div>
@@ -379,116 +225,58 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <section class="card">
     <div class="card-heading">
-        <h2 class="card-title">
-            <span class="heading-icon">✎</span>
-            หมายเหตุและการอนุมัติ / REMARKS & APPROVAL
-        </h2>
+        <h2 class="card-title"><span class="heading-icon">✎</span>หมายเหตุและการอนุมัติ / REMARKS & APPROVAL</h2>
         <span class="section-subtitle">INSPECTION REMARKS</span>
     </div>
-
     <div class="form-group">
         <label>REMARKS / COMMENTS — รายละเอียดจุดที่ผิดปกติหรือสิ่งที่ต้องดำเนินการ</label>
         <textarea id="remarks" placeholder="ระบุหมายเลขรายการ ปัญหาที่พบ รายละเอียดความเสียหาย และแนวทางแก้ไข..."></textarea>
     </div>
-
     <div class="footer-grid">
-        <div class="form-group">
-            <label>TECHNICIAN / CHECKED BY</label>
-            <input type="text" id="checkedBy" placeholder="ชื่อผู้ตรวจสอบ">
-        </div>
-        <div class="form-group">
-            <label>LEADER / APPROVED BY</label>
-            <input type="text" id="approvedBy" placeholder="ชื่อหัวหน้างาน">
-        </div>
+        <div class="form-group"><label>TECHNICIAN / CHECKED BY</label><input type="text" id="checkedBy" placeholder="ชื่อผู้ตรวจสอบ"></div>
+        <div class="form-group"><label>LEADER / APPROVED BY</label><input type="text" id="approvedBy" placeholder="ชื่อหัวหน้างาน"></div>
     </div>
 </section>
 
 <section class="card time-card">
     <div class="card-heading">
-        <h2 class="card-title">
-            <span class="heading-icon">◷</span>
-            ระยะเวลาการตรวจสอบ / INSPECTION TIME
-        </h2>
+        <h2 class="card-title"><span class="heading-icon">◷</span>ระยะเวลาการตรวจสอบ / INSPECTION TIME</h2>
         <span class="section-subtitle">TIME RECORD</span>
     </div>
-
-    <p class="time-info">
-        กรอกเวลาเริ่มต้นและเวลาสิ้นสุดในรูปแบบ 24 ชั่วโมง เช่น 08:30
-        ระบบจะคำนวณระยะเวลารวมเป็นนาทีให้อัตโนมัติ และรองรับการทำงานข้ามเที่ยงคืน
-    </p>
-
+    <p class="time-info">กรอกเวลาเริ่มต้นและเวลาสิ้นสุดในรูปแบบ 24 ชั่วโมง เช่น 08:30 ระบบจะคำนวณระยะเวลารวมเป็นนาทีให้อัตโนมัติ และรองรับการทำงานข้ามเที่ยงคืน</p>
     <div class="form-grid">
-        <div class="form-group">
-            <label>START TIME / เวลาเริ่มต้น</label>
-            <input type="text" id="startTime" placeholder="HH:MM" maxlength="5" inputmode="numeric" autocomplete="off">
-        </div>
-        <div class="form-group">
-            <label>END TIME / เวลาสิ้นสุด</label>
-            <input type="text" id="endTime" placeholder="HH:MM" maxlength="5" inputmode="numeric" autocomplete="off">
-        </div>
-        <div class="form-group">
-            <label>TOTAL TIME / ระยะเวลารวม</label>
-            <input type="text" id="totalMinutes" class="time-result" value="" placeholder="คำนวณอัตโนมัติ" readonly>
-        </div>
+        <div class="form-group"><label>START TIME / เวลาเริ่มต้น</label><input type="text" id="startTime" placeholder="HH:MM" maxlength="5" inputmode="numeric" autocomplete="off"></div>
+        <div class="form-group"><label>END TIME / เวลาสิ้นสุด</label><input type="text" id="endTime" placeholder="HH:MM" maxlength="5" inputmode="numeric" autocomplete="off"></div>
+        <div class="form-group"><label>TOTAL TIME / ระยะเวลารวม</label><input type="text" id="totalMinutes" class="time-result" value="" placeholder="คำนวณอัตโนมัติ" readonly></div>
     </div>
-
     <div class="action-area">
-        <button class="btn-save" id="saveButton" onclick="saveChecklist()">
-            💾 บันทึกผลการตรวจสอบ
-        </button>
-        <button class="btn-reset" id="resetButton" onclick="resetChecklist()">
-            ↻ ล้างข้อมูลในแบบฟอร์ม
-        </button>
+        <button class="btn-save" id="saveButton" onclick="saveChecklist()">💾 บันทึกผลการตรวจสอบ</button>
+        <button class="btn-reset" id="resetButton" onclick="resetChecklist()">↻ ล้างข้อมูลในแบบฟอร์ม</button>
     </div>
 </section>
 
-<div class="footer-note">
-    TNC · MAINTENANCE DEPARTMENT · DIE PREVENTIVE INSPECTION SYSTEM
-</div>
-
+<div class="footer-note">TNC · MAINTENANCE DEPARTMENT · DIE PREVENTIVE INSPECTION SYSTEM</div>
 </div>
 
 <script>
-const db = window.TNC?.db;
+const db = window.TNC?.db || window.supabaseClient || window.supabase || null;
 
-let databaseReady = false;
-let partLoaded = false;
-let saving = false;
-let currentProcessId = null;
+let databaseReady=false;
+let partLoaded=false;
+let saving=false;
+let currentProcessId=null;
+let currentProcessRow=null;
+let currentMoldRow=null;
 
-const checklistItems = [
-    "Bolt, Stripper Bolt",
-    "Balance Blocks",
-    "Tag",
-    "Pilot",
-    "Stopper",
-    "Locater",
-    "Guide Mat, Guide Lifters",
-    "Ball Guide Set, Guide Pin/Bush",
-    "Holder, Backing Plate",
-    "Backing Plate",
-    "Forming Bending Plate",
-    "Forming, Bending Die",
-    "Button Die, Insert Die",
-    "Check Dimension - Vernier Caliper",
-    "Backing Die Plate",
-    "Trim Edge",
-    "Galvanize Build-Up",
-    "Punch M-Boss",
-    "Die M-Boss",
-    "Air Blow",
-    "Nitrogen",
-    "Coil Spring",
-    "Punch, Insert Punch (Micrometer)",
-    "Check Punch Final / Timing",
-    "Flatness & Depth Check",
-    "Backing Punch Plate",
-    "Punch Marking",
-    "Wear Plates",
-    "Returns & Stops",
-    "Scrap",
-    "Slug",
-    "Start Coil / Feed Start"
+const checklistItems=[
+"Bolt, Stripper Bolt","Balance Blocks","Tag","Pilot","Stopper","Locater",
+"Guide Mat, Guide Lifters","Ball Guide Set, Guide Pin/Bush","Holder, Backing Plate",
+"Backing Plate","Forming Bending Plate","Forming, Bending Die","Button Die, Insert Die",
+"Check Dimension - Vernier Caliper","Backing Die Plate","Trim Edge","Galvanize Build-Up",
+"Punch M-Boss","Die M-Boss","Air Blow","Nitrogen","Coil Spring",
+"Punch, Insert Punch (Micrometer)","Check Punch Final / Timing","Flatness & Depth Check",
+"Backing Punch Plate","Punch Marking","Wear Plates","Returns & Stops","Scrap","Slug",
+"Start Coil / Feed Start"
 ];
 
 function setConnectionStatus(message,type="info"){
@@ -502,70 +290,156 @@ function goToHistory(){
 
 function localISODate(){
     const d=new Date();
-    const year=d.getFullYear();
-    const month=String(d.getMonth()+1).padStart(2,"0");
-    const day=String(d.getDate()).padStart(2,"0");
-    return `${year}-${month}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 function displayThaiDate(){
     const d=new Date();
-    const day=String(d.getDate()).padStart(2,"0");
-    const month=String(d.getMonth()+1).padStart(2,"0");
-    const year=String(d.getFullYear()).slice(-2);
-    document.getElementById("checkDate").value=`${day}/${month}/${year}`;
+    document.getElementById("checkDate").value=
+        `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(-2)}`;
+}
+
+function isUUID(value){
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||""));
+}
+
+/*
+ * รองรับ QR 3 รูปแบบ:
+ * 1) ?process_id=UUID
+ * 2) ?id=UUID
+ * 3) ?part=PARTNO&process=PROCESS_NO
+ *    หรือ ?id=PARTNO&process=PROCESS_NO
+ */
+async function resolveProcessFromURL(){
+    const params=new URLSearchParams(window.location.search);
+
+    const processId=params.get("process_id");
+    const idParam=params.get("id");
+    const partParam=params.get("part") || params.get("part_no") || params.get("partNo");
+    const processParam=params.get("process") || params.get("process_no");
+
+    // รูปแบบหลัก: PROCESS UUID
+    if(processId){
+        if(!isUUID(processId)){
+            throw new Error("ค่า process_id ใน QR ไม่ใช่ UUID ที่ถูกต้อง");
+        }
+        return await getProcessById(processId);
+    }
+
+    // id อาจเป็น UUID ของ PROCESS หรือ PART NO
+    if(idParam && isUUID(idParam)){
+        return await getProcessById(idParam);
+    }
+
+    const partNo=partParam || idParam;
+
+    if(!partNo){
+        throw new Error("ไม่พบ PROCESS ID หรือ PART NO ใน URL กรุณาเปิดผ่าน QR Code ของ PM");
+    }
+
+    return await getProcessByPart(partNo,processParam);
+}
+
+async function getProcessById(id){
+    const {data,error}=await db
+        .from("die_mold_process")
+        .select("id,process_no,process_type,mold_id,is_active")
+        .eq("id",id)
+        .eq("is_active",true)
+        .maybeSingle();
+
+    if(error)throw error;
+    if(!data)throw new Error("ไม่พบ PROCESS นี้ หรือ PROCESS ถูกปิดใช้งาน");
+    return data;
+}
+
+async function getProcessByPart(partNo,processNo){
+    const {data:mold,error:moldError}=await db
+        .from("die_mold_master")
+        .select("id,customer,part_no,part_name,is_active")
+        .eq("part_no",partNo)
+        .eq("is_active",true)
+        .maybeSingle();
+
+    if(moldError)throw moldError;
+    if(!mold)throw new Error(`ไม่พบ PART ${partNo} ใน die_mold_master หรือ PART ถูกปิดใช้งาน`);
+
+    let query=db
+        .from("die_mold_process")
+        .select("id,process_no,process_type,mold_id,is_active")
+        .eq("mold_id",mold.id)
+        .eq("is_active",true)
+        .order("process_no",{ascending:true});
+
+    const {data:processRows,error:processError}=await query;
+    if(processError)throw processError;
+
+    let available=processRows||[];
+
+    if(processNo){
+        const wanted=String(processNo).trim().toLowerCase();
+        available=available.filter(row=>
+            String(row.process_no??"").trim().toLowerCase()===wanted ||
+            String(row.process_type??"").trim().toLowerCase()===wanted ||
+            `${row.process_no} - ${row.process_type}`.trim().toLowerCase()===wanted
+        );
+
+        if(available.length===0){
+            throw new Error(`พบ PART ${partNo} แต่ไม่พบ PROCESS "${processNo}" ที่เปิดใช้งาน`);
+        }
+    }
+
+    if(available.length===0){
+        throw new Error(`พบ PART ${partNo} แต่ยังไม่มี PROCESS ที่เปิดใช้งานใน die_mold_process`);
+    }
+
+    if(available.length>1){
+        const list=available.map(row=>
+            `Process ${row.process_no} - ${row.process_type}`
+        ).join("\n");
+
+        throw new Error(
+            `PART ${partNo} มีหลาย PROCESS กรุณาสร้าง QR แยกตาม PROCESS โดยใช้ process_id\n\n`+
+            list+
+            `\n\nตัวอย่าง URL:\n?process_id=${available[0].id}`
+        );
+    }
+
+    return available[0];
 }
 
 async function loadProcessData(){
-    const params=new URLSearchParams(window.location.search);
-    const processId=params.get("process_id") || params.get("id");
-
-    if(!processId){
-        setConnectionStatus("ไม่พบ PROCESS ID ใน URL","error");
-        alert("ไม่พบ PROCESS ID กรุณาเปิดผ่าน QR Code ประจำ PROCESS");
-        return;
-    }
-
-    if(!databaseReady || !db){
+    if(!databaseReady||!db){
         setConnectionStatus("ไม่สามารถเชื่อมต่อ Supabase ได้","error");
-        alert("ไม่พบ Supabase Client กรุณาตรวจสอบไฟล์ assets/js/supabase.js");
         return;
     }
 
-    currentProcessId=processId;
     partLoaded=false;
+    currentProcessId=null;
+    currentProcessRow=null;
+    currentMoldRow=null;
 
-    setConnectionStatus("กำลังโหลดข้อมูล PROCESS...");
+    setConnectionStatus("กำลังตรวจสอบ QR และโหลดข้อมูล PROCESS...");
 
     try{
-        const {data:processRow,error:processError}=await db
-            .from("die_mold_process")
-            .select("id, process_no, process_type, mold_id, is_active")
-            .eq("id",processId)
-            .eq("is_active",true)
-            .single();
-
-        if(processError) throw processError;
-
-        if(!processRow){
-            throw new Error("ไม่พบ PROCESS นี้ หรือ PROCESS ถูกปิดใช้งาน");
-        }
+        const processRow=await resolveProcessFromURL();
 
         const {data:mold,error:moldError}=await db
             .from("die_mold_master")
-            .select("id, customer, part_no, part_name, is_active")
+            .select("id,customer,part_no,part_name,is_active")
             .eq("id",processRow.mold_id)
             .eq("is_active",true)
-            .single();
+            .maybeSingle();
 
-        if(moldError) throw moldError;
+        if(moldError)throw moldError;
+        if(!mold)throw new Error("ไม่พบข้อมูลแม่พิมพ์ หรือแม่พิมพ์ถูกปิดใช้งาน");
 
-        if(!mold){
-            throw new Error("ไม่พบข้อมูลแม่พิมพ์ หรือแม่พิมพ์ถูกปิดใช้งาน");
-        }
+        currentProcessId=processRow.id;
+        currentProcessRow=processRow;
+        currentMoldRow=mold;
 
-        document.getElementById("partNo").value=mold.part_no || "";
-        document.getElementById("customer").value=mold.customer || "";
+        document.getElementById("partNo").value=mold.part_no||"";
+        document.getElementById("customer").value=mold.customer||"";
         document.getElementById("process").value=
             `Process ${processRow.process_no} - ${processRow.process_type}`;
 
@@ -584,12 +458,8 @@ async function loadProcessData(){
 }
 
 function escapeHTML(value){
-    return String(value).replace(/[&<>"']/g,char=>({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#39;"
+    return String(value??"").replace(/[&<>"']/g,char=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     })[char]);
 }
 
@@ -598,30 +468,23 @@ function createChecklist(){
 
     tbody.innerHTML=checklistItems.map((item,index)=>{
         const no=index+1;
-
         return `
         <tr id="row${no}">
             <td class="col-no">${no}</td>
             <td>${escapeHTML(item)}</td>
             <td class="col-result">
                 <label class="result-check result-normal">
-                    <input type="checkbox" id="normal${no}"
-                        onchange="setResult(${no},'normal')">
-                    ปกติ
+                    <input type="checkbox" id="normal${no}" onchange="setResult(${no},'normal')"> ปกติ
                 </label>
             </td>
             <td class="col-result">
                 <label class="result-check result-defect">
-                    <input type="checkbox" id="defect${no}"
-                        onchange="setResult(${no},'defect')">
-                    เสีย
+                    <input type="checkbox" id="defect${no}" onchange="setResult(${no},'defect')"> เสีย
                 </label>
             </td>
             <td class="col-result">
                 <label class="result-check result-na">
-                    <input type="checkbox" id="na${no}"
-                        onchange="setResult(${no},'na')">
-                    N/A
+                    <input type="checkbox" id="na${no}" onchange="setResult(${no},'na')"> N/A
                 </label>
             </td>
             <td style="text-align:center" id="status${no}">
@@ -634,9 +497,7 @@ function createChecklist(){
 }
 
 function setResult(no,selected){
-    const options=["normal","defect","na"];
-
-    options.forEach(option=>{
+    ["normal","defect","na"].forEach(option=>{
         if(option!==selected){
             document.getElementById(option+no).checked=false;
         }
@@ -654,7 +515,6 @@ function setResult(no,selected){
     }else{
         status.innerHTML='<span class="status-pill status-na">N/A</span>';
     }
-
     updateSummary();
 }
 
@@ -692,15 +552,11 @@ function calculateDuration(){
 
     if(!valid24Hour(start)||!valid24Hour(end))return null;
 
-    const [startHour,startMinute]=start.split(":").map(Number);
-    const [endHour,endMinute]=end.split(":").map(Number);
+    const [sh,sm]=start.split(":").map(Number);
+    const [eh,em]=end.split(":").map(Number);
 
-    const startTotal=startHour*60+startMinute;
-    const endTotal=endHour*60+endMinute;
-
-    let duration=endTotal-startTotal;
-    if(duration<0)duration+=24*60;
-
+    let duration=(eh*60+em)-(sh*60+sm);
+    if(duration<0)duration+=1440;
     return duration;
 }
 
@@ -712,13 +568,7 @@ function updateDurationDisplay(){
 
 function format24Hour(input){
     let digits=input.value.replace(/[^0-9]/g,"").slice(0,4);
-
-    if(digits.length>2){
-        input.value=digits.slice(0,2)+":"+digits.slice(2);
-    }else{
-        input.value=digits;
-    }
-
+    input.value=digits.length>2?digits.slice(0,2)+":"+digits.slice(2):digits;
     updateDurationDisplay();
 }
 
@@ -727,13 +577,9 @@ function getChecklistResults(){
         const no=index+1;
         let result="ยังไม่ตรวจ";
 
-        if(document.getElementById("normal"+no).checked){
-            result="ปกติ";
-        }else if(document.getElementById("defect"+no).checked){
-            result="ผิดปกติ";
-        }else if(document.getElementById("na"+no).checked){
-            result="N/A";
-        }
+        if(document.getElementById("normal"+no).checked)result="ปกติ";
+        else if(document.getElementById("defect"+no).checked)result="ผิดปกติ";
+        else if(document.getElementById("na"+no).checked)result="N/A";
 
         return {no,item,result};
     });
@@ -742,12 +588,12 @@ function getChecklistResults(){
 async function saveChecklist(){
     if(saving)return;
 
-    if(!databaseReady || !db){
+    if(!databaseReady||!db){
         alert("ยังไม่ได้เชื่อมต่อ Supabase กรุณาตรวจสอบการตั้งค่า");
         return;
     }
 
-    if(!partLoaded || !currentProcessId){
+    if(!partLoaded||!currentProcessId){
         alert("ยังโหลดข้อมูล PROCESS ไม่สำเร็จ กรุณาตรวจสอบ QR Code");
         return;
     }
@@ -757,7 +603,6 @@ async function saveChecklist(){
 
     const startTime=document.getElementById("startTime").value.trim();
     const endTime=document.getElementById("endTime").value.trim();
-
     let durationMinutes=null;
 
     if(startTime||endTime){
@@ -765,9 +610,7 @@ async function saveChecklist(){
             alert("กรุณากรอกเวลาเริ่มต้นและเวลาสิ้นสุดให้ครบ");
             return;
         }
-
         durationMinutes=calculateDuration();
-
         if(durationMinutes===null){
             alert("รูปแบบเวลาไม่ถูกต้อง กรุณากรอกเวลาแบบ 24 ชั่วโมง เช่น 08:30");
             return;
@@ -775,47 +618,35 @@ async function saveChecklist(){
     }
 
     const results=getChecklistResults();
-
     const normalCount=results.filter(x=>x.result==="ปกติ").length;
     const defectCount=results.filter(x=>x.result==="ผิดปกติ").length;
     const naCount=results.filter(x=>x.result==="N/A").length;
     const pendingCount=results.filter(x=>x.result==="ยังไม่ตรวจ").length;
 
     if(pendingCount>0){
-        const confirmSave=confirm(
-            `ยังมีรายการที่ไม่ได้ตรวจ ${pendingCount} รายการ\n\nต้องการบันทึกข้อมูลต่อหรือไม่?`
-        );
-        if(!confirmSave)return;
+        if(!confirm(`ยังมีรายการที่ไม่ได้ตรวจ ${pendingCount} รายการ\n\nต้องการบันทึกข้อมูลต่อหรือไม่?`))return;
     }
 
     const remarks=document.getElementById("remarks").value.trim();
 
     if(defectCount>0&&!remarks){
-        const confirmNoRemark=confirm(
-            `พบรายการผิดปกติ ${defectCount} รายการ แต่ยังไม่ได้กรอกรายละเอียดใน Remarks\n\nต้องการบันทึกต่อหรือไม่?`
-        );
-        if(!confirmNoRemark)return;
+        if(!confirm(`พบรายการผิดปกติ ${defectCount} รายการ แต่ยังไม่ได้กรอกรายละเอียดใน Remarks\n\nต้องการบันทึกต่อหรือไม่?`))return;
     }
 
     const passedShotsValue=document.getElementById("passedShots").value.trim();
 
-    if(
-        passedShotsValue!=="" &&
-        (!Number.isFinite(Number(passedShotsValue)) || Number(passedShotsValue)<0)
-    ){
+    if(passedShotsValue!==""&&
+       (!Number.isFinite(Number(passedShotsValue))||Number(passedShotsValue)<0)){
         alert("กรุณากรอก Passed Shots เป็นตัวเลขตั้งแต่ 0 ขึ้นไป");
         return;
     }
 
     const record={
         process_id:currentProcessId,
-
         part_no:document.getElementById("partNo").value.trim(),
         customer:document.getElementById("customer").value.trim(),
         process:document.getElementById("process").value.trim(),
-
         check_date:localISODate(),
-
         passed_shots:passedShotsValue===""?null:Number(passedShotsValue),
 
         pm_plan:document.getElementById("pmPlan").checked,
@@ -828,7 +659,7 @@ async function saveChecklist(){
         plate_new:document.getElementById("plateNew").checked,
         plate_old:document.getElementById("plateOld").checked,
 
-        results:results,
+        results,
         normal_count:normalCount,
         defect_count:defectCount,
         na_count:naCount,
@@ -849,14 +680,11 @@ async function saveChecklist(){
         resetButton.disabled=true;
         saveButton.textContent="กำลังบันทึกข้อมูล...";
 
-        const {data,error}=await db
+        const {error}=await db
             .from("die_pm_checklists")
-            .insert([record])
-            .select();
+            .insert([record]);
 
         if(error)throw error;
-
-        console.log("Saved PM Checklist:",data);
 
         alert(
             "บันทึกผลการตรวจสอบเรียบร้อยแล้ว\n\n"+
@@ -866,18 +694,16 @@ async function saveChecklist(){
             "ผิดปกติ: "+defectCount+" รายการ\n"+
             "N/A: "+naCount+" รายการ\n"+
             "ยังไม่ตรวจ: "+pendingCount+" รายการ\n"+
-            "ระยะเวลา: "+
-            (durationMinutes===null?"ไม่ได้ระบุ":durationMinutes+" นาที")
+            "ระยะเวลา: "+(durationMinutes===null?"ไม่ได้ระบุ":durationMinutes+" นาที")
         );
 
         window.location.href="./PM%20History.html";
 
     }catch(error){
         console.error("Save checklist error:",error);
-
         alert(
             "บันทึกข้อมูลไม่สำเร็จ\n\n"+
-            error.message+
+            (error.message||"เกิดข้อผิดพลาด")+
             "\n\nกรุณาตรวจสอบตาราง die_pm_checklists และสิทธิ์การบันทึกข้อมูล"
         );
 
@@ -890,47 +716,32 @@ async function saveChecklist(){
 
 function resetChecklist(){
     if(saving)return;
-
     if(!confirm("ต้องการล้างข้อมูลที่กรอกทั้งหมดหรือไม่?"))return;
-
     clearChecklistForm();
 }
 
 function clearChecklistForm(){
-    document.querySelectorAll('input[type="checkbox"]').forEach(input=>{
-        input.checked=false;
-    });
+    document.querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=false);
 
     document.querySelectorAll(
         'input:not([readonly]):not([type="checkbox"]),textarea'
-    ).forEach(input=>{
-        input.value="";
-    });
+    ).forEach(input=>input.value="");
 
     checklistItems.forEach((item,index)=>{
-        const no=index+1;
-        const status=document.getElementById("status"+no);
-
-        if(status){
-            status.innerHTML=
-                '<span class="status-pill status-pending">ยังไม่ตรวจ</span>';
-        }
+        const status=document.getElementById("status"+(index+1));
+        if(status)status.innerHTML='<span class="status-pill status-pending">ยังไม่ตรวจ</span>';
     });
 
     updateDurationDisplay();
     updateSummary();
 
     saving=false;
-
-    const saveButton=document.getElementById("saveButton");
-    const resetButton=document.getElementById("resetButton");
-
-    saveButton.disabled=false;
-    saveButton.textContent="💾 บันทึกผลการตรวจสอบ";
-    resetButton.disabled=false;
+    document.getElementById("saveButton").disabled=false;
+    document.getElementById("saveButton").textContent="💾 บันทึกผลการตรวจสอบ";
+    document.getElementById("resetButton").disabled=false;
 }
 
-document.addEventListener("DOMContentLoaded",async function(){
+document.addEventListener("DOMContentLoaded",async()=>{
     createChecklist();
     displayThaiDate();
 
@@ -943,29 +754,19 @@ document.addEventListener("DOMContentLoaded",async function(){
     });
 
     if(!db){
-        setConnectionStatus(
-            "ไม่พบ Supabase Client กรุณาตรวจสอบตำแหน่งไฟล์ supabase.js",
-            "error"
-        );
+        setConnectionStatus("ไม่พบ Supabase Client กรุณาตรวจสอบตำแหน่งไฟล์ supabase.js","error");
         return;
     }
 
     databaseReady=true;
     setConnectionStatus("เชื่อมต่อ Supabase Client สำเร็จ","success");
-
     await loadProcessData();
 });
 
-window.addEventListener("pageshow",function(event){
+window.addEventListener("pageshow",event=>{
     const navigation=performance.getEntriesByType("navigation")[0];
-
-    const cameBack=
-        event.persisted ||
-        (navigation&&navigation.type==="back_forward");
-
-    if(!cameBack)return;
-
-    clearChecklistForm();
+    const cameBack=event.persisted||(navigation&&navigation.type==="back_forward");
+    if(cameBack)clearChecklistForm();
 });
 </script>
 
