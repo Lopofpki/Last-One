@@ -35,6 +35,7 @@ body{background:var(--bg);color:var(--text);padding:25px 18px 45px}
 .connection-dot{width:8px;height:8px;border-radius:50%;background:#f6c453;flex-shrink:0}
 .connection-status.success .connection-dot{background:#55d69b}
 .connection-status.error .connection-dot{background:#ff7d85}
+.connection-status.warning .connection-dot{background:#f6c453}
 .card{background:white;border:1px solid var(--line);border-radius:10px;padding:23px;margin-bottom:18px;box-shadow:var(--shadow)}
 .card-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:19px;padding-bottom:14px;border-bottom:1px solid #e8edf3}
 .card-title{color:var(--navy);font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px}
@@ -42,8 +43,8 @@ body{background:var(--bg);color:var(--text);padding:25px 18px 45px}
 .section-subtitle{font-size:10px;color:#94a3b8;font-weight:normal;letter-spacing:.6px}
 .form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .form-group label{display:block;font-size:11px;font-weight:bold;color:#607184;margin-bottom:8px;letter-spacing:.2px}
-.form-group input,textarea{width:100%;padding:12px 13px;border:1px solid #d5dee8;border-radius:7px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:.18s}
-.form-group input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2469a617}
+.form-group input,.form-group select,textarea{width:100%;padding:12px 13px;border:1px solid #d5dee8;border-radius:7px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:.18s}
+.form-group input:focus,.form-group select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2469a617}
 .form-group input[readonly]{background:#f2f5f9;color:var(--navy);font-weight:bold;border-color:#e0e6ed}
 .form-group input.time-result{background:#eaf2fa;color:var(--blue);font-size:17px;font-weight:bold}
 .section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
@@ -149,7 +150,13 @@ button:disabled{opacity:.6;cursor:not-allowed}
         <div class="form-group"><label>PART NUMBER</label><input id="partNo" readonly></div>
         <div class="form-group"><label>CUSTOMER</label><input id="customer" readonly></div>
         <div class="form-group"><label>DATE</label><input id="checkDate" readonly></div>
-        <div class="form-group"><label>PROCESS</label><input id="process" readonly></div>
+        <div class="form-group">
+            <label>PROCESS</label>
+            <input id="process" readonly>
+            <select id="processSelect" hidden>
+                <option value="">-- เลือก PROCESS --</option>
+            </select>
+        </div>
         <div class="form-group"><label>PASSED SHOTS</label><input id="passedShots" type="number" min="0" placeholder="จำนวนชิ้นงาน"></div>
     </div>
 </section>
@@ -261,14 +268,16 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <script>
 const db = window.TNC?.db || window.supabaseClient || window.supabase || null;
 
-let databaseReady=false;
-let partLoaded=false;
-let saving=false;
-let currentProcessId=null;
-let currentProcessRow=null;
-let currentMoldRow=null;
+let databaseReady = false;
+let partLoaded = false;
+let saving = false;
 
-const checklistItems=[
+let currentPart = null;
+let currentProcessId = null;
+let currentProcessRow = null;
+let availableProcesses = [];
+
+const checklistItems = [
 "Bolt, Stripper Bolt","Balance Blocks","Tag","Pilot","Stopper","Locater",
 "Guide Mat, Guide Lifters","Ball Guide Set, Guide Pin/Bush","Holder, Backing Plate",
 "Backing Plate","Forming Bending Plate","Forming, Bending Die","Button Die, Insert Die",
@@ -279,195 +288,274 @@ const checklistItems=[
 "Start Coil / Feed Start"
 ];
 
-function setConnectionStatus(message,type="info"){
-    document.getElementById("connectionText").textContent=message;
-    document.getElementById("connectionStatus").className="connection-status "+type;
+function setConnectionStatus(message, type = "info") {
+    document.getElementById("connectionText").textContent = message;
+    document.getElementById("connectionStatus").className = "connection-status " + type;
 }
 
-function goToHistory(){
-    window.location.href="./PM%20History.html";
+function goToHistory() {
+    window.location.href = "./PM%20History.html";
 }
 
-function localISODate(){
-    const d=new Date();
+function localISODate() {
+    const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
-function displayThaiDate(){
-    const d=new Date();
-    document.getElementById("checkDate").value=
+function displayThaiDate() {
+    const d = new Date();
+    document.getElementById("checkDate").value =
         `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(-2)}`;
 }
 
-function isUUID(value){
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||""));
-}
-
-/*
- * รองรับ QR 3 รูปแบบ:
- * 1) ?process_id=UUID
- * 2) ?id=UUID
- * 3) ?part=PARTNO&process=PROCESS_NO
- *    หรือ ?id=PARTNO&process=PROCESS_NO
- */
-async function resolveProcessFromURL(){
-    const params=new URLSearchParams(window.location.search);
-
-    const processId=params.get("process_id");
-    const idParam=params.get("id");
-    const partParam=params.get("part") || params.get("part_no") || params.get("partNo");
-    const processParam=params.get("process") || params.get("process_no");
-
-    // รูปแบบหลัก: PROCESS UUID
-    if(processId){
-        if(!isUUID(processId)){
-            throw new Error("ค่า process_id ใน QR ไม่ใช่ UUID ที่ถูกต้อง");
-        }
-        return await getProcessById(processId);
-    }
-
-    // id อาจเป็น UUID ของ PROCESS หรือ PART NO
-    if(idParam && isUUID(idParam)){
-        return await getProcessById(idParam);
-    }
-
-    const partNo=partParam || idParam;
-
-    if(!partNo){
-        throw new Error("ไม่พบ PROCESS ID หรือ PART NO ใน URL กรุณาเปิดผ่าน QR Code ของ PM");
-    }
-
-    return await getProcessByPart(partNo,processParam);
-}
-
-async function getProcessById(id){
-    const {data,error}=await db
-        .from("die_mold_process")
-        .select("id,process_no,process_type,mold_id,is_active")
-        .eq("id",id)
-        .eq("is_active",true)
-        .maybeSingle();
-
-    if(error)throw error;
-    if(!data)throw new Error("ไม่พบ PROCESS นี้ หรือ PROCESS ถูกปิดใช้งาน");
-    return data;
-}
-
-async function getProcessByPart(partNo,processNo){
-    const {data:mold,error:moldError}=await db
-        .from("die_mold_master")
-        .select("id,customer,part_no,part_name,is_active")
-        .eq("part_no",partNo)
-        .eq("is_active",true)
-        .maybeSingle();
-
-    if(moldError)throw moldError;
-    if(!mold)throw new Error(`ไม่พบ PART ${partNo} ใน die_mold_master หรือ PART ถูกปิดใช้งาน`);
-
-    let query=db
-        .from("die_mold_process")
-        .select("id,process_no,process_type,mold_id,is_active")
-        .eq("mold_id",mold.id)
-        .eq("is_active",true)
-        .order("process_no",{ascending:true});
-
-    const {data:processRows,error:processError}=await query;
-    if(processError)throw processError;
-
-    let available=processRows||[];
-
-    if(processNo){
-        const wanted=String(processNo).trim().toLowerCase();
-        available=available.filter(row=>
-            String(row.process_no??"").trim().toLowerCase()===wanted ||
-            String(row.process_type??"").trim().toLowerCase()===wanted ||
-            `${row.process_no} - ${row.process_type}`.trim().toLowerCase()===wanted
-        );
-
-        if(available.length===0){
-            throw new Error(`พบ PART ${partNo} แต่ไม่พบ PROCESS "${processNo}" ที่เปิดใช้งาน`);
-        }
-    }
-
-    if(available.length===0){
-        throw new Error(`พบ PART ${partNo} แต่ยังไม่มี PROCESS ที่เปิดใช้งานใน die_mold_process`);
-    }
-
-    if(available.length>1){
-        const list=available.map(row=>
-            `Process ${row.process_no} - ${row.process_type}`
-        ).join("\n");
-
-        throw new Error(
-            `PART ${partNo} มีหลาย PROCESS กรุณาสร้าง QR แยกตาม PROCESS โดยใช้ process_id\n\n`+
-            list+
-            `\n\nตัวอย่าง URL:\n?process_id=${available[0].id}`
-        );
-    }
-
-    return available[0];
-}
-
-async function loadProcessData(){
-    if(!databaseReady||!db){
-        setConnectionStatus("ไม่สามารถเชื่อมต่อ Supabase ได้","error");
-        return;
-    }
-
-    partLoaded=false;
-    currentProcessId=null;
-    currentProcessRow=null;
-    currentMoldRow=null;
-
-    setConnectionStatus("กำลังตรวจสอบ QR และโหลดข้อมูล PROCESS...");
-
-    try{
-        const processRow=await resolveProcessFromURL();
-
-        const {data:mold,error:moldError}=await db
-            .from("die_mold_master")
-            .select("id,customer,part_no,part_name,is_active")
-            .eq("id",processRow.mold_id)
-            .eq("is_active",true)
-            .maybeSingle();
-
-        if(moldError)throw moldError;
-        if(!mold)throw new Error("ไม่พบข้อมูลแม่พิมพ์ หรือแม่พิมพ์ถูกปิดใช้งาน");
-
-        currentProcessId=processRow.id;
-        currentProcessRow=processRow;
-        currentMoldRow=mold;
-
-        document.getElementById("partNo").value=mold.part_no||"";
-        document.getElementById("customer").value=mold.customer||"";
-        document.getElementById("process").value=
-            `Process ${processRow.process_no} - ${processRow.process_type}`;
-
-        partLoaded=true;
-
-        setConnectionStatus(
-            `เชื่อมต่อสำเร็จ | ${mold.part_no} | Process ${processRow.process_no}`,
-            "success"
-        );
-
-    }catch(error){
-        console.error("Load PROCESS error:",error);
-        setConnectionStatus("โหลดข้อมูล PROCESS ไม่สำเร็จ","error");
-        alert("โหลดข้อมูล PROCESS ไม่สำเร็จ\n\n"+error.message);
-    }
-}
-
-function escapeHTML(value){
-    return String(value??"").replace(/[&<>"']/g,char=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
     })[char]);
 }
 
-function createChecklist(){
-    const tbody=document.getElementById("checklistBody");
+function getURLParams() {
+    return new URLSearchParams(window.location.search);
+}
 
-    tbody.innerHTML=checklistItems.map((item,index)=>{
-        const no=index+1;
+function getPartNumberFromURL(params) {
+    return params.get("part") ||
+           params.get("part_no") ||
+           params.get("partNo") ||
+           params.get("id") ||
+           "";
+}
+
+async function getPartById(partId) {
+    const { data, error } = await db
+        .from("tnc_spare_parts")
+        .select("id,customer,part_no")
+        .eq("id", partId)
+        .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("ไม่พบ PART ID " + partId + " ใน tnc_spare_parts");
+
+    return data;
+}
+
+async function getPartByNumber(partNo) {
+    const { data, error } = await db
+        .from("tnc_spare_parts")
+        .select("id,customer,part_no")
+        .eq("part_no", partNo)
+        .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error(`ไม่พบ PART NO "${partNo}" ใน tnc_spare_parts`);
+
+    return data;
+}
+
+async function getProcessesByPartId(partId) {
+    const { data, error } = await db
+        .from("tnc_part_processes")
+        .select("id,part_id,process_name")
+        .eq("part_id", partId)
+        .order("id", { ascending: true });
+
+    if (error) throw error;
+
+    return data || [];
+}
+
+async function getProcessById(processId) {
+    if (!/^\d+$/.test(String(processId))) {
+        throw new Error("PROCESS ID ต้องเป็นตัวเลขตามโครงสร้างฐานข้อมูล");
+    }
+
+    const { data, error } = await db
+        .from("tnc_part_processes")
+        .select("id,part_id,process_name")
+        .eq("id", Number(processId))
+        .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("ไม่พบ PROCESS ID " + processId);
+
+    return data;
+}
+
+function applySelectedProcess(processRow) {
+    if (!processRow) return;
+
+    currentProcessRow = processRow;
+    currentProcessId = processRow.id;
+    partLoaded = true;
+
+    const processInput = document.getElementById("process");
+    const processSelect = document.getElementById("processSelect");
+
+    processInput.value = processRow.process_name || "";
+    processInput.hidden = false;
+    processSelect.hidden = true;
+
+    setConnectionStatus(
+        `เชื่อมต่อสำเร็จ | ${currentPart.part_no} | ${processRow.process_name}`,
+        "success"
+    );
+}
+
+function showProcessSelector(processRows, selectedId = "") {
+    const processInput = document.getElementById("process");
+    const processSelect = document.getElementById("processSelect");
+
+    processInput.hidden = true;
+    processSelect.hidden = false;
+
+    processSelect.innerHTML =
+        '<option value="">-- เลือก PROCESS --</option>' +
+        processRows.map(row =>
+            `<option value="${row.id}">${escapeHTML(row.process_name)}</option>`
+        ).join("");
+
+    processSelect.value = selectedId || "";
+
+    processSelect.onchange = () => {
+        const selected = availableProcesses.find(
+            row => String(row.id) === processSelect.value
+        );
+
+        if (!selected) {
+            currentProcessId = null;
+            currentProcessRow = null;
+            partLoaded = false;
+            setConnectionStatus("กรุณาเลือก PROCESS ก่อนบันทึก", "warning");
+            return;
+        }
+
+        applySelectedProcess(selected);
+    };
+
+    if (selectedId) {
+        const selected = processRows.find(row => String(row.id) === String(selectedId));
+        if (selected) {
+            applySelectedProcess(selected);
+            return;
+        }
+    }
+
+    currentProcessId = null;
+    currentProcessRow = null;
+    partLoaded = false;
+
+    setConnectionStatus(
+        `พบ PART ${currentPart.part_no} แต่มีหลาย PROCESS กรุณาเลือก PROCESS`,
+        "warning"
+    );
+}
+
+async function loadByProcessId(processId) {
+    const processRow = await getProcessById(processId);
+    const part = await getPartById(processRow.part_id);
+
+    currentPart = part;
+    availableProcesses = [processRow];
+
+    document.getElementById("partNo").value = part.part_no || "";
+    document.getElementById("customer").value = part.customer || "";
+
+    applySelectedProcess(processRow);
+}
+
+async function loadByPartNumber(partNo, processName = "") {
+    const part = await getPartByNumber(partNo);
+
+    currentPart = part;
+
+    document.getElementById("partNo").value = part.part_no || "";
+    document.getElementById("customer").value = part.customer || "";
+
+    const processes = await getProcessesByPartId(part.id);
+    availableProcesses = processes;
+
+    if (processes.length === 0) {
+        throw new Error(
+            `พบ PART ${partNo} แล้ว แต่ยังไม่มี PROCESS ใน tnc_part_processes`
+        );
+    }
+
+    if (processName) {
+        const wanted = String(processName).trim().toLowerCase();
+
+        const matched = processes.filter(row =>
+            String(row.process_name || "").trim().toLowerCase() === wanted
+        );
+
+        if (matched.length === 0) {
+            throw new Error(
+                `พบ PART ${partNo} แต่ไม่พบ PROCESS "${processName}"`
+            );
+        }
+
+        if (matched.length > 1) {
+            showProcessSelector(matched);
+            return;
+        }
+
+        applySelectedProcess(matched[0]);
+        return;
+    }
+
+    if (processes.length === 1) {
+        applySelectedProcess(processes[0]);
+        return;
+    }
+
+    showProcessSelector(processes);
+}
+
+async function loadProcessData() {
+    if (!databaseReady || !db) {
+        setConnectionStatus("ไม่สามารถเชื่อมต่อ Supabase ได้", "error");
+        return;
+    }
+
+    partLoaded = false;
+    currentPart = null;
+    currentProcessId = null;
+    currentProcessRow = null;
+    availableProcesses = [];
+
+    setConnectionStatus("กำลังตรวจสอบ QR และโหลดข้อมูล PART / PROCESS...");
+
+    try {
+        const params = getURLParams();
+        const processId = params.get("process_id");
+        const partNo = getPartNumberFromURL(params);
+        const processName = params.get("process") || params.get("process_name") || "";
+
+        if (processId) {
+            await loadByProcessId(processId);
+            return;
+        }
+
+        if (!partNo) {
+            throw new Error(
+                "ไม่พบ PART NO ใน URL กรุณาเปิดหน้านี้ผ่าน QR Code ของ PM"
+            );
+        }
+
+        await loadByPartNumber(partNo, processName);
+
+    } catch (error) {
+        console.error("Load PART / PROCESS error:", error);
+        setConnectionStatus("โหลดข้อมูล PART / PROCESS ไม่สำเร็จ", "error");
+        alert("โหลดข้อมูลไม่สำเร็จ\n\n" + (error.message || error));
+    }
+}
+
+function createChecklist() {
+    const tbody = document.getElementById("checklistBody");
+
+    tbody.innerHTML = checklistItems.map((item, index) => {
+        const no = index + 1;
+
         return `
         <tr id="row${no}">
             <td class="col-no">${no}</td>
@@ -496,277 +584,316 @@ function createChecklist(){
     updateSummary();
 }
 
-function setResult(no,selected){
-    ["normal","defect","na"].forEach(option=>{
-        if(option!==selected){
-            document.getElementById(option+no).checked=false;
+function setResult(no, selected) {
+    ["normal", "defect", "na"].forEach(option => {
+        if (option !== selected) {
+            document.getElementById(option + no).checked = false;
         }
     });
 
-    const checked=document.getElementById(selected+no).checked;
-    const status=document.getElementById("status"+no);
+    const checked = document.getElementById(selected + no).checked;
+    const status = document.getElementById("status" + no);
 
-    if(!checked){
-        status.innerHTML='<span class="status-pill status-pending">ยังไม่ตรวจ</span>';
-    }else if(selected==="normal"){
-        status.innerHTML='<span class="status-pill status-normal">ปกติ</span>';
-    }else if(selected==="defect"){
-        status.innerHTML='<span class="status-pill status-defect">ผิดปกติ</span>';
-    }else{
-        status.innerHTML='<span class="status-pill status-na">N/A</span>';
+    if (!checked) {
+        status.innerHTML = '<span class="status-pill status-pending">ยังไม่ตรวจ</span>';
+    } else if (selected === "normal") {
+        status.innerHTML = '<span class="status-pill status-normal">ปกติ</span>';
+    } else if (selected === "defect") {
+        status.innerHTML = '<span class="status-pill status-defect">ผิดปกติ</span>';
+    } else {
+        status.innerHTML = '<span class="status-pill status-na">N/A</span>';
     }
+
     updateSummary();
 }
 
-function updateSummary(){
-    let normal=0,defect=0,na=0;
+function updateSummary() {
+    let normal = 0, defect = 0, na = 0;
 
-    checklistItems.forEach((item,index)=>{
-        const no=index+1;
-        if(document.getElementById("normal"+no)?.checked)normal++;
-        if(document.getElementById("defect"+no)?.checked)defect++;
-        if(document.getElementById("na"+no)?.checked)na++;
+    checklistItems.forEach((item, index) => {
+        const no = index + 1;
+        if (document.getElementById("normal" + no)?.checked) normal++;
+        if (document.getElementById("defect" + no)?.checked) defect++;
+        if (document.getElementById("na" + no)?.checked) na++;
     });
 
-    const total=checklistItems.length;
-    const checked=normal+defect+na;
-    const pending=total-checked;
-    const percent=Math.round((checked/total)*100);
+    const total = checklistItems.length;
+    const checked = normal + defect + na;
+    const pending = total - checked;
+    const percent = Math.round((checked / total) * 100);
 
-    document.getElementById("totalCount").textContent=total;
-    document.getElementById("normalCount").textContent=normal;
-    document.getElementById("defectCount").textContent=defect;
-    document.getElementById("naCount").textContent=na;
-    document.getElementById("pendingCount").textContent=pending;
-    document.getElementById("progressText").textContent=percent+"%";
-    document.getElementById("progressFill").style.width=percent+"%";
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("normalCount").textContent = normal;
+    document.getElementById("defectCount").textContent = defect;
+    document.getElementById("naCount").textContent = na;
+    document.getElementById("pendingCount").textContent = pending;
+    document.getElementById("progressText").textContent = percent + "%";
+    document.getElementById("progressFill").style.width = percent + "%";
 }
 
-function valid24Hour(time){
+function valid24Hour(time) {
     return /^([01]\d|2[0-3]):([0-5]\d)$/.test(time);
 }
 
-function calculateDuration(){
-    const start=document.getElementById("startTime").value.trim();
-    const end=document.getElementById("endTime").value.trim();
+function calculateDuration() {
+    const start = document.getElementById("startTime").value.trim();
+    const end = document.getElementById("endTime").value.trim();
 
-    if(!valid24Hour(start)||!valid24Hour(end))return null;
+    if (!valid24Hour(start) || !valid24Hour(end)) return null;
 
-    const [sh,sm]=start.split(":").map(Number);
-    const [eh,em]=end.split(":").map(Number);
+    const [sh, sm] = start.split(":").map(Number);
+    const [eh, em] = end.split(":").map(Number);
 
-    let duration=(eh*60+em)-(sh*60+sm);
-    if(duration<0)duration+=1440;
+    let duration = (eh * 60 + em) - (sh * 60 + sm);
+    if (duration < 0) duration += 1440;
+
     return duration;
 }
 
-function updateDurationDisplay(){
-    const duration=calculateDuration();
-    document.getElementById("totalMinutes").value=
-        duration===null?"":duration+" นาที";
+function updateDurationDisplay() {
+    const duration = calculateDuration();
+    document.getElementById("totalMinutes").value =
+        duration === null ? "" : duration + " นาที";
 }
 
-function format24Hour(input){
-    let digits=input.value.replace(/[^0-9]/g,"").slice(0,4);
-    input.value=digits.length>2?digits.slice(0,2)+":"+digits.slice(2):digits;
+function format24Hour(input) {
+    let digits = input.value.replace(/[^0-9]/g, "").slice(0, 4);
+    input.value = digits.length > 2
+        ? digits.slice(0, 2) + ":" + digits.slice(2)
+        : digits;
+
     updateDurationDisplay();
 }
 
-function getChecklistResults(){
-    return checklistItems.map((item,index)=>{
-        const no=index+1;
-        let result="ยังไม่ตรวจ";
+function getChecklistResults() {
+    return checklistItems.map((item, index) => {
+        const no = index + 1;
+        let result = "ยังไม่ตรวจ";
 
-        if(document.getElementById("normal"+no).checked)result="ปกติ";
-        else if(document.getElementById("defect"+no).checked)result="ผิดปกติ";
-        else if(document.getElementById("na"+no).checked)result="N/A";
+        if (document.getElementById("normal" + no).checked) result = "ปกติ";
+        else if (document.getElementById("defect" + no).checked) result = "ผิดปกติ";
+        else if (document.getElementById("na" + no).checked) result = "N/A";
 
-        return {no,item,result};
+        return { no, item, result };
     });
 }
 
-async function saveChecklist(){
-    if(saving)return;
+function getCheckedText(id, label) {
+    return document.getElementById(id).checked ? label : null;
+}
 
-    if(!databaseReady||!db){
+async function saveChecklist() {
+    if (saving) return;
+
+    if (!databaseReady || !db) {
         alert("ยังไม่ได้เชื่อมต่อ Supabase กรุณาตรวจสอบการตั้งค่า");
         return;
     }
 
-    if(!partLoaded||!currentProcessId){
-        alert("ยังโหลดข้อมูล PROCESS ไม่สำเร็จ กรุณาตรวจสอบ QR Code");
+    if (!partLoaded || !currentProcessId || !currentPart) {
+        alert("กรุณาเลือก PROCESS ให้เรียบร้อยก่อนบันทึก");
         return;
     }
 
-    const saveButton=document.getElementById("saveButton");
-    const resetButton=document.getElementById("resetButton");
+    const saveButton = document.getElementById("saveButton");
+    const resetButton = document.getElementById("resetButton");
 
-    const startTime=document.getElementById("startTime").value.trim();
-    const endTime=document.getElementById("endTime").value.trim();
-    let durationMinutes=null;
+    const startTime = document.getElementById("startTime").value.trim();
+    const endTime = document.getElementById("endTime").value.trim();
 
-    if(startTime||endTime){
-        if(!startTime||!endTime){
+    let durationMinutes = null;
+
+    if (startTime || endTime) {
+        if (!startTime || !endTime) {
             alert("กรุณากรอกเวลาเริ่มต้นและเวลาสิ้นสุดให้ครบ");
             return;
         }
-        durationMinutes=calculateDuration();
-        if(durationMinutes===null){
+
+        durationMinutes = calculateDuration();
+
+        if (durationMinutes === null) {
             alert("รูปแบบเวลาไม่ถูกต้อง กรุณากรอกเวลาแบบ 24 ชั่วโมง เช่น 08:30");
             return;
         }
     }
 
-    const results=getChecklistResults();
-    const normalCount=results.filter(x=>x.result==="ปกติ").length;
-    const defectCount=results.filter(x=>x.result==="ผิดปกติ").length;
-    const naCount=results.filter(x=>x.result==="N/A").length;
-    const pendingCount=results.filter(x=>x.result==="ยังไม่ตรวจ").length;
+    const results = getChecklistResults();
 
-    if(pendingCount>0){
-        if(!confirm(`ยังมีรายการที่ไม่ได้ตรวจ ${pendingCount} รายการ\n\nต้องการบันทึกข้อมูลต่อหรือไม่?`))return;
+    const normalCount = results.filter(x => x.result === "ปกติ").length;
+    const defectCount = results.filter(x => x.result === "ผิดปกติ").length;
+    const naCount = results.filter(x => x.result === "N/A").length;
+    const pendingCount = results.filter(x => x.result === "ยังไม่ตรวจ").length;
+
+    if (pendingCount > 0) {
+        if (!confirm(`ยังมีรายการที่ไม่ได้ตรวจ ${pendingCount} รายการ\n\nต้องการบันทึกข้อมูลต่อหรือไม่?`)) return;
     }
 
-    const remarks=document.getElementById("remarks").value.trim();
+    const remarks = document.getElementById("remarks").value.trim();
 
-    if(defectCount>0&&!remarks){
-        if(!confirm(`พบรายการผิดปกติ ${defectCount} รายการ แต่ยังไม่ได้กรอกรายละเอียดใน Remarks\n\nต้องการบันทึกต่อหรือไม่?`))return;
+    if (defectCount > 0 && !remarks) {
+        if (!confirm(`พบรายการผิดปกติ ${defectCount} รายการ แต่ยังไม่ได้กรอกรายละเอียดใน Remarks\n\nต้องการบันทึกต่อหรือไม่?`)) return;
     }
 
-    const passedShotsValue=document.getElementById("passedShots").value.trim();
+    const passedShotsValue = document.getElementById("passedShots").value.trim();
 
-    if(passedShotsValue!==""&&
-       (!Number.isFinite(Number(passedShotsValue))||Number(passedShotsValue)<0)){
+    if (passedShotsValue !== "" &&
+        (!Number.isFinite(Number(passedShotsValue)) || Number(passedShotsValue) < 0)) {
         alert("กรุณากรอก Passed Shots เป็นตัวเลขตั้งแต่ 0 ขึ้นไป");
         return;
     }
 
-    const record={
-        process_id:currentProcessId,
-        part_no:document.getElementById("partNo").value.trim(),
-        customer:document.getElementById("customer").value.trim(),
-        process:document.getElementById("process").value.trim(),
-        check_date:localISODate(),
-        passed_shots:passedShotsValue===""?null:Number(passedShotsValue),
+    /*
+      โครงสร้างตรงกับ tnc_pm_checklists:
+      process_id, part_no, customer, process_name,
+      pm_plan, pm_tool, die_prog, die_single, die_comp,
+      plate_new, plate_old, results และข้อมูลสรุป
+    */
 
-        pm_plan:document.getElementById("pmPlan").checked,
-        pm_tool:document.getElementById("pmTool").checked,
+    const record = {
+        process_id: currentProcessId,
+        part_no: currentPart.part_no,
+        customer: currentPart.customer,
+        process_name: currentProcessRow.process_name,
 
-        die_prog:document.getElementById("dieProg").checked,
-        die_single:document.getElementById("dieSingle").checked,
-        die_comp:document.getElementById("dieComp").checked,
+        check_date: localISODate(),
+        passed_shots: passedShotsValue === "" ? null : passedShotsValue,
 
-        plate_new:document.getElementById("plateNew").checked,
-        plate_old:document.getElementById("plateOld").checked,
+        pm_plan: getCheckedText("pmPlan", "PM ตาม Plan"),
+        pm_tool: getCheckedText("pmTool", "PM ตาม Tool Life"),
 
-        results,
-        normal_count:normalCount,
-        defect_count:defectCount,
-        na_count:naCount,
-        pending_count:pendingCount,
+        die_prog: getCheckedText("dieProg", "Progressive Die"),
+        die_single: getCheckedText("dieSingle", "Single Die"),
+        die_comp: getCheckedText("dieComp", "Compound Die"),
 
-        remarks:remarks||null,
-        checked_by:document.getElementById("checkedBy").value.trim()||null,
-        approved_by:document.getElementById("approvedBy").value.trim()||null,
+        plate_new: getCheckedText("plateNew", "แม่พิมพ์ใหม่"),
+        plate_old: getCheckedText("plateOld", "แม่พิมพ์เก่า"),
 
-        start_time:startTime||null,
-        end_time:endTime||null,
-        duration_minutes:durationMinutes
+        results: results,
+        normal_count: normalCount,
+        defect_count: defectCount,
+        na_count: naCount,
+        pending_count: pendingCount,
+
+        remarks: remarks || null,
+        checked_by: document.getElementById("checkedBy").value.trim() || null,
+        approved_by: document.getElementById("approvedBy").value.trim() || null,
+
+        start_time: startTime || null,
+        end_time: endTime || null,
+        duration_minutes: durationMinutes
     };
 
-    try{
-        saving=true;
-        saveButton.disabled=true;
-        resetButton.disabled=true;
-        saveButton.textContent="กำลังบันทึกข้อมูล...";
+    try {
+        saving = true;
+        saveButton.disabled = true;
+        resetButton.disabled = true;
+        saveButton.textContent = "กำลังบันทึกข้อมูล...";
 
-        const {error}=await db
-            .from("die_pm_checklists")
-            .insert([record]);
+        const { data, error } = await db
+            .from("tnc_pm_checklists")
+            .insert([record])
+            .select("id")
+            .single();
 
-        if(error)throw error;
+        if (error) throw error;
 
         alert(
-            "บันทึกผลการตรวจสอบเรียบร้อยแล้ว\n\n"+
-            "PART: "+record.part_no+"\n"+
-            "PROCESS: "+record.process+"\n"+
-            "ปกติ: "+normalCount+" รายการ\n"+
-            "ผิดปกติ: "+defectCount+" รายการ\n"+
-            "N/A: "+naCount+" รายการ\n"+
-            "ยังไม่ตรวจ: "+pendingCount+" รายการ\n"+
-            "ระยะเวลา: "+(durationMinutes===null?"ไม่ได้ระบุ":durationMinutes+" นาที")
+            "บันทึกผลการตรวจสอบเรียบร้อยแล้ว\n\n" +
+            "PART: " + record.part_no + "\n" +
+            "PROCESS: " + record.process_name + "\n" +
+            "ปกติ: " + normalCount + " รายการ\n" +
+            "ผิดปกติ: " + defectCount + " รายการ\n" +
+            "N/A: " + naCount + " รายการ\n" +
+            "ยังไม่ตรวจ: " + pendingCount + " รายการ\n" +
+            "ระยะเวลา: " + (durationMinutes === null ? "ไม่ได้ระบุ" : durationMinutes + " นาที")
         );
 
-        window.location.href="./PM%20History.html";
+        window.location.href = "./PM%20History.html";
 
-    }catch(error){
-        console.error("Save checklist error:",error);
-        alert(
-            "บันทึกข้อมูลไม่สำเร็จ\n\n"+
-            (error.message||"เกิดข้อผิดพลาด")+
-            "\n\nกรุณาตรวจสอบตาราง die_pm_checklists และสิทธิ์การบันทึกข้อมูล"
-        );
+    } catch (error) {
+        console.error("Save checklist error:", error);
 
-        saving=false;
-        saveButton.disabled=false;
-        resetButton.disabled=false;
-        saveButton.textContent="💾 บันทึกผลการตรวจสอบ";
+        let message = error.message || "เกิดข้อผิดพลาด";
+
+        if (error.code === "42501") {
+            message += "\n\nสิทธิ์ RLS ไม่อนุญาตให้บันทึกข้อมูลใน tnc_pm_checklists";
+        }
+
+        alert("บันทึกข้อมูลไม่สำเร็จ\n\n" + message);
+
+        saving = false;
+        saveButton.disabled = false;
+        resetButton.disabled = false;
+        saveButton.textContent = "💾 บันทึกผลการตรวจสอบ";
     }
 }
 
-function resetChecklist(){
-    if(saving)return;
-    if(!confirm("ต้องการล้างข้อมูลที่กรอกทั้งหมดหรือไม่?"))return;
+function resetChecklist() {
+    if (saving) return;
+
+    if (!confirm("ต้องการล้างข้อมูลที่กรอกทั้งหมดหรือไม่?")) return;
+
     clearChecklistForm();
 }
 
-function clearChecklistForm(){
-    document.querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=false);
+function clearChecklistForm() {
+    document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+        input.checked = false;
+    });
 
     document.querySelectorAll(
         'input:not([readonly]):not([type="checkbox"]),textarea'
-    ).forEach(input=>input.value="");
+    ).forEach(input => {
+        input.value = "";
+    });
 
-    checklistItems.forEach((item,index)=>{
-        const status=document.getElementById("status"+(index+1));
-        if(status)status.innerHTML='<span class="status-pill status-pending">ยังไม่ตรวจ</span>';
+    checklistItems.forEach((item, index) => {
+        const status = document.getElementById("status" + (index + 1));
+        if (status) {
+            status.innerHTML = '<span class="status-pill status-pending">ยังไม่ตรวจ</span>';
+        }
     });
 
     updateDurationDisplay();
     updateSummary();
 
-    saving=false;
-    document.getElementById("saveButton").disabled=false;
-    document.getElementById("saveButton").textContent="💾 บันทึกผลการตรวจสอบ";
-    document.getElementById("resetButton").disabled=false;
+    saving = false;
+    document.getElementById("saveButton").disabled = false;
+    document.getElementById("saveButton").textContent = "💾 บันทึกผลการตรวจสอบ";
+    document.getElementById("resetButton").disabled = false;
 }
 
-document.addEventListener("DOMContentLoaded",async()=>{
+document.addEventListener("DOMContentLoaded", async () => {
     createChecklist();
     displayThaiDate();
 
-    document.getElementById("startTime").addEventListener("input",function(){
+    document.getElementById("startTime").addEventListener("input", function () {
         format24Hour(this);
     });
 
-    document.getElementById("endTime").addEventListener("input",function(){
+    document.getElementById("endTime").addEventListener("input", function () {
         format24Hour(this);
     });
 
-    if(!db){
-        setConnectionStatus("ไม่พบ Supabase Client กรุณาตรวจสอบตำแหน่งไฟล์ supabase.js","error");
+    if (!db) {
+        setConnectionStatus(
+            "ไม่พบ Supabase Client กรุณาตรวจสอบตำแหน่งไฟล์ supabase.js",
+            "error"
+        );
         return;
     }
 
-    databaseReady=true;
-    setConnectionStatus("เชื่อมต่อ Supabase Client สำเร็จ","success");
+    databaseReady = true;
+    setConnectionStatus("เชื่อมต่อ Supabase Client สำเร็จ", "success");
+
     await loadProcessData();
 });
 
-window.addEventListener("pageshow",event=>{
-    const navigation=performance.getEntriesByType("navigation")[0];
-    const cameBack=event.persisted||(navigation&&navigation.type==="back_forward");
-    if(cameBack)clearChecklistForm();
+window.addEventListener("pageshow", event => {
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const cameBack = event.persisted || (navigation && navigation.type === "back_forward");
+
+    if (cameBack) clearChecklistForm();
 });
 </script>
 
