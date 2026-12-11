@@ -995,13 +995,10 @@ tbody tr:hover {background:#f8fbff}
 </div>
 
 <div id="toast" class="toast"></div>
-
-
 <script>
 /* =====================================================
    SUPABASE CONFIGURATION
 ===================================================== */
-
 const SUPABASE_URL = "https://enmzfxdswzhatvcenrds.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DkoWB0IDDgodellT5vgcLQ_YdqIhKdI";
 
@@ -1021,7 +1018,6 @@ const TABLES = {
 /* =====================================================
    APP DATA
 ===================================================== */
-
 let parts = [];
 let codes = [];
 let inventory = [];
@@ -1088,9 +1084,10 @@ function openModal(id) {
 /* =====================================================
    STOCK CALCULATION
 ===================================================== */
-
 function calculateStock(codeId) {
-    const rows = movements.filter(m => String(m.code_id) === String(codeId));
+    const rows = movements.filter(m =>
+        String(m.code_id) === String(codeId)
+    );
 
     const inQty = rows
         .filter(m => String(m.movement_type).toUpperCase() === "IN")
@@ -1122,7 +1119,6 @@ function statusClass(status) {
 /* =====================================================
    LOAD DATABASE
 ===================================================== */
-
 async function refreshAll() {
     if (busy) return;
 
@@ -1180,11 +1176,7 @@ async function refreshAll() {
             }
         });
 
-        /*
-          สร้าง Inventory จาก CODE ก่อน
-          ถ้า View ไม่มีข้อมูล ให้คำนวณจาก Movement
-        */
-
+        /* สร้างรายการจาก CODE */
         const codeInventory = codes.map(code => {
             const part = parts.find(p =>
                 String(p.id) === String(code.part_id)
@@ -1220,17 +1212,13 @@ async function refreshAll() {
                 standard: code.standard || "",
                 in_qty: inQty,
                 out_qty: outQty,
-                balance: balance,
+                balance,
                 min_qty: minQty,
-                status: stock.status || getStockStatus(balance, minQty)
+                status: getStockStatus(balance, minQty)
             };
         });
 
-        /*
-          เพิ่ม PART ที่ไม่มี CODE ลง Inventory ด้วย
-          ไม่สร้าง CODE ปลอม และไม่สร้าง ID ปลอม
-        */
-
+        /* เพิ่ม PART ที่ยังไม่มี CODE */
         const partsWithoutCode = parts
             .filter(part => !codes.some(code =>
                 String(code.part_id) === String(part.id)
@@ -1259,7 +1247,7 @@ async function refreshAll() {
         renderInventory();
         renderHistory();
 
-        // รองรับ QR ?p= และลิงก์เก่า ?part=
+        /* รองรับ QR ?p= และลิงก์เก่า ?part= */
         const params = new URLSearchParams(window.location.search);
         const partParam = (
             params.get("p") ||
@@ -1291,7 +1279,6 @@ async function refreshAll() {
 /* =====================================================
    ADD PART / CODE / PROCESS
 ===================================================== */
-
 function openAddPartModal() {
     newPartProcesses = [];
     newCodeForms = [];
@@ -1333,7 +1320,6 @@ function renderNewPartProcesses() {
                 placeholder="ชื่อ PART Process"
                 value="${escapeHTML(value)}"
                 oninput="newPartProcesses[${index}]=this.value">
-
             <button class="btn btn-red"
                 onclick="removeNewPartProcess(${index})">ลบ</button>
         </div>
@@ -1433,7 +1419,6 @@ function renderNewCodes() {
                                 placeholder="ชื่อ CODE Process"
                                 value="${escapeHTML(v)}"
                                 oninput="newCodeForms[${i}].processes[${j}]=this.value">
-
                             <button class="btn btn-red"
                                 onclick="removeNewCodeProcess(${i},${j})">ลบ</button>
                         </div>
@@ -1474,8 +1459,6 @@ async function saveNewPart() {
         return toast("กรุณากรอก Customer และ Part No");
     }
 
-    // อนุญาตให้เพิ่ม PART โดยไม่ต้องมี CODE
-    // แต่ถ้าเริ่มกรอก CODE แล้ว ต้องกรอก CODE ให้ครบ
     const seen = new Set();
 
     for (const c of newCodeForms) {
@@ -1485,13 +1468,11 @@ async function saveNewPart() {
             return toast("กรุณากรอก CODE ให้ครบทุกช่อง หรือกดลบ CODE ที่ไม่ต้องการ");
         }
 
-        const key = code.toLowerCase();
-
-        if (seen.has(key)) {
+        if (seen.has(code.toLowerCase())) {
             return toast("พบ CODE ซ้ำในรายการที่กำลังเพิ่ม: " + code);
         }
 
-        seen.add(key);
+        seen.add(code.toLowerCase());
 
         if (
             c.min_qty !== "" &&
@@ -1502,13 +1483,12 @@ async function saveNewPart() {
     }
 
     const button = $("saveNewPartBtn");
-
     busy = true;
     button.disabled = true;
     button.textContent = "กำลังบันทึก...";
 
     try {
-        // ตรวจ PART เดิมก่อน ป้องกันการสร้างซ้ำ
+        /* ค้นหา PART เดิมก่อน ป้องกันข้อมูลซ้ำ */
         let part = parts.find(p =>
             String(p.customer || "").trim().toLowerCase() === customer.toLowerCase() &&
             String(p.part_no || "").trim().toLowerCase() === partNo.toLowerCase()
@@ -1521,19 +1501,14 @@ async function saveNewPart() {
         } else {
             const { data, error } = await db
                 .from(TABLES.parts)
-                .insert({
-                    customer,
-                    part_no: partNo
-                })
+                .insert({ customer, part_no: partNo })
                 .select("id")
                 .single();
 
             if (error) throw error;
-
             partId = data.id;
         }
 
-        // โหลด CODE เดิมของ PART นี้จากฐานข้อมูล
         const { data: existingCodesData, error: existingCodesError } =
             await db.from(TABLES.codes)
                 .select("id,code")
@@ -1553,7 +1528,7 @@ async function saveNewPart() {
             }
         }
 
-        // PART PROCESS: code_id = NULL
+        /* PART PROCESS */
         const { data: existingProcesses, error: processError } =
             await db.from(TABLES.processes)
                 .select("process_name")
@@ -1572,7 +1547,7 @@ async function saveNewPart() {
 
         await insertNewProcessRows(partId, null, partProcessNames);
 
-        // บันทึก CODE เฉพาะกรณีที่ผู้ใช้เพิ่ม CODE
+        /* CODE และ CODE PROCESS */
         for (const c of newCodeForms) {
             const payload = {
                 part_id: partId,
@@ -1599,12 +1574,6 @@ async function saveNewPart() {
 
         closeModal("addPartModal");
 
-        if (newCodeForms.length) {
-            toast(`บันทึก PART ${partNo} และ CODE เรียบร้อย`);
-        } else {
-            toast(`บันทึก PART ${partNo} เรียบร้อย (ยังไม่มี CODE)`);
-        }
-
         busy = false;
         await refreshAll();
 
@@ -1613,6 +1582,10 @@ async function saveNewPart() {
         );
 
         if (savedPart) openPart(savedPart.id);
+
+        toast(newCodeForms.length
+            ? `บันทึก PART ${partNo} และ CODE เรียบร้อย`
+            : `บันทึก PART ${partNo} เรียบร้อย (ยังไม่มี CODE)`);
 
     } catch (error) {
         console.error(error);
@@ -1627,13 +1600,11 @@ async function saveNewPart() {
 /* =====================================================
    DASHBOARD
 ===================================================== */
-
 function renderDashboard() {
     const codeRows = inventory.filter(r => r.code_id != null);
 
     const totalBalance = codeRows.reduce(
-        (sum, r) => sum + Number(r.balance || 0),
-        0
+        (sum, r) => sum + Number(r.balance || 0), 0
     );
 
     const lowCount = codeRows.filter(
@@ -1650,48 +1621,33 @@ function renderDashboard() {
     $("statOut").textContent = number(outCount);
 
     const alerts = codeRows.filter(r =>
-        r.status === "LOW STOCK" ||
-        r.status === "OUT OF STOCK"
+        r.status === "LOW STOCK" || r.status === "OUT OF STOCK"
     );
 
     $("alertTable").innerHTML = alerts.slice(0, 15).map(r => `
         <tr>
             <td>${escapeHTML(r.customer)}</td>
-            <td>
-                <span class="part-link"
-                    onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span>
-            </td>
+            <td><span class="part-link" onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span></td>
             <td>${escapeHTML(r.code)}</td>
             <td>${escapeHTML(r.part_name || "-")}</td>
             <td>${number(r.balance)}</td>
             <td>${number(r.min_qty)}</td>
-            <td>
-                <span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span>
-            </td>
+            <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
         </tr>
     `).join("");
 
     $("alertEmpty").style.display = alerts.length ? "none" : "block";
 
     $("recentTable").innerHTML = movements.slice(0, 10).map(m => {
-        const c = codes.find(x =>
-            String(x.id) === String(m.code_id)
-        );
-
-        const p = c
-            ? parts.find(x => String(x.id) === String(c.part_id))
-            : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         return `
             <tr>
                 <td>${escapeHTML(m.movement_date)}</td>
                 <td>${escapeHTML(p?.part_no || "-")}</td>
                 <td>${escapeHTML(c?.code || "-")}</td>
-                <td>
-                    <span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">
-                        ${escapeHTML(m.movement_type)}
-                    </span>
-                </td>
+                <td><span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">${escapeHTML(m.movement_type)}</span></td>
                 <td>${number(m.quantity)}</td>
                 <td>${escapeHTML(m.remark || "-")}</td>
             </tr>
@@ -1702,28 +1658,18 @@ function renderDashboard() {
 /* =====================================================
    INVENTORY
 ===================================================== */
-
 function renderInventory() {
     const search = ($("searchInput")?.value || "").toLowerCase().trim();
     const status = $("statusFilter")?.value || "";
 
-    // เพิ่มตัวเลือก NO CODE ให้ตัวกรองโดยไม่ต้องแก้ HTML
     const statusSelect = $("statusFilter");
-
     if (statusSelect && ![...statusSelect.options].some(o => o.value === "NO CODE")) {
-        const option = document.createElement("option");
-        option.value = "NO CODE";
-        option.textContent = "NO CODE";
-        statusSelect.appendChild(option);
+        statusSelect.add(new Option("NO CODE", "NO CODE"));
     }
 
     const filtered = inventory.filter(r => {
         const text = [
-            r.customer,
-            r.part_no,
-            r.code,
-            r.part_name,
-            r.standard
+            r.customer, r.part_no, r.code, r.part_name, r.standard
         ].join(" ").toLowerCase();
 
         return (!search || text.includes(search)) &&
@@ -1734,10 +1680,7 @@ function renderInventory() {
         <tr>
             <td>${i + 1}</td>
             <td>${escapeHTML(r.customer)}</td>
-            <td>
-                <span class="part-link"
-                    onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span>
-            </td>
+            <td><span class="part-link" onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span></td>
             <td><strong>${escapeHTML(r.code || "-")}</strong></td>
             <td>${escapeHTML(r.part_name || "-")}</td>
             <td>${escapeHTML(r.standard || "-")}</td>
@@ -1745,13 +1688,8 @@ function renderInventory() {
             <td>${number(r.out_qty)}</td>
             <td><strong>${number(r.balance)}</strong></td>
             <td>${number(r.min_qty)}</td>
-            <td>
-                <span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span>
-            </td>
-            <td>
-                <button class="btn btn-light"
-                    onclick="openPart('${r.part_id}')">ดูงาน</button>
-            </td>
+            <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
+            <td><button class="btn btn-light" onclick="openPart('${r.part_id}')">ดูงาน</button></td>
         </tr>
     `).join("");
 
@@ -1767,11 +1705,8 @@ function clearFilters() {
 /* =====================================================
    PART DETAIL
 ===================================================== */
-
 function openPart(partId) {
-    const part = parts.find(p =>
-        String(p.id) === String(partId)
-    );
+    const part = parts.find(p => String(p.id) === String(partId));
 
     if (!part) {
         toast("ไม่พบข้อมูล PART");
@@ -1781,8 +1716,7 @@ function openPart(partId) {
     currentPart = part;
 
     const partCodes = inventory.filter(r =>
-        String(r.part_id) === String(partId) &&
-        r.code_id != null
+        String(r.part_id) === String(partId) && r.code_id != null
     );
 
     $("detailPartNo").textContent = part.part_no;
@@ -1791,9 +1725,8 @@ function openPart(partId) {
     if (!partCodes.length) {
         currentCode = null;
 
-        $("detailCodeSelect").innerHTML = `
-            <option value="">PART นี้ยังไม่มี CODE</option>
-        `;
+        $("detailCodeSelect").innerHTML =
+            '<option value="">PART นี้ยังไม่มี CODE — เพิ่ม CODE ได้ภายหลัง</option>';
 
         $("infoCode").textContent = "-";
         $("infoName").textContent = "-";
@@ -1804,26 +1737,22 @@ function openPart(partId) {
         $("detailIn").textContent = "0";
         $("detailOut").textContent = "0";
         $("detailBalance").textContent = "0";
-        $("detailStatus").innerHTML =
-            `<span class="badge low">NO CODE</span>`;
+        $("detailStatus").innerHTML = '<span class="badge low">NO CODE</span>';
 
         $("detailHistoryTable").innerHTML = "";
         $("detailHistoryEmpty").style.display = "block";
 
         showView("partView");
-
-        toast("PART นี้ยังไม่มี CODE สามารถเพิ่ม CODE ภายหลังได้");
         return;
     }
 
     $("detailCodeSelect").innerHTML = partCodes.map(r => `
-        <option value="${r.code_id}">
+        <option value="${escapeHTML(r.code_id)}">
             ${escapeHTML(r.code)} - ${escapeHTML(r.part_name || "ไม่ระบุชื่อ")}
         </option>
     `).join("");
 
     currentCode = partCodes[0];
-
     selectDetailCode();
     showView("partView");
 }
@@ -1832,11 +1761,6 @@ function selectDetailCode() {
     if (!currentPart) return;
 
     const id = $("detailCodeSelect").value;
-
-    if (!id) {
-        currentCode = null;
-        return;
-    }
 
     currentCode = inventory.find(r =>
         String(r.code_id) === String(id) &&
@@ -1848,10 +1772,7 @@ function selectDetailCode() {
     $("infoCode").textContent = currentCode.code || "-";
     $("infoName").textContent = currentCode.part_name || "-";
     $("infoStandard").textContent = currentCode.standard || "-";
-
-    $("standardBox").style.display =
-        currentCode.standard ? "block" : "none";
-
+    $("standardBox").style.display = currentCode.standard ? "block" : "none";
     $("infoMin").textContent = number(currentCode.min_qty);
 
     $("detailIn").textContent = number(currentCode.in_qty);
@@ -1871,18 +1792,13 @@ function selectDetailCode() {
     $("detailHistoryTable").innerHTML = rows.map(m => `
         <tr>
             <td>${escapeHTML(m.movement_date)}</td>
-            <td>
-                <span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">
-                    ${escapeHTML(m.movement_type)}
-                </span>
-            </td>
+            <td><span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">${escapeHTML(m.movement_type)}</span></td>
             <td>${number(m.quantity)}</td>
             <td>${escapeHTML(m.remark || "-")}</td>
         </tr>
     `).join("");
 
-    $("detailHistoryEmpty").style.display =
-        rows.length ? "none" : "block";
+    $("detailHistoryEmpty").style.display = rows.length ? "none" : "block";
 }
 
 function showPartHistory() {
@@ -1899,7 +1815,6 @@ function showPartHistory() {
 /* =====================================================
    IN / OUT MOVEMENT
 ===================================================== */
-
 function openMovement(type) {
     if (!currentPart) {
         toast("กรุณาเลือก PART ก่อน");
@@ -1907,8 +1822,7 @@ function openMovement(type) {
     }
 
     const partCodes = inventory.filter(r =>
-        String(r.part_id) === String(currentPart.id) &&
-        r.code_id != null
+        String(r.part_id) === String(currentPart.id) && r.code_id != null
     );
 
     if (!partCodes.length) {
@@ -1917,7 +1831,7 @@ function openMovement(type) {
     }
 
     $("movementCode").innerHTML = partCodes.map(r => `
-        <option value="${r.code_id}">
+        <option value="${escapeHTML(r.code_id)}">
             ${escapeHTML(r.code)} - ${escapeHTML(r.part_name || "")}
         </option>
     `).join("");
@@ -1941,8 +1855,7 @@ function setMovementType(type) {
     $("typeIN").classList.toggle("active", type === "IN");
     $("typeOUT").classList.toggle("active", type === "OUT");
 
-    $("movementTitle").textContent =
-        type === "IN" ? "STOCK IN" : "STOCK OUT";
+    $("movementTitle").textContent = type === "IN" ? "STOCK IN" : "STOCK OUT";
 
     $("saveMovementBtn").className =
         "btn " + (type === "IN" ? "btn-green" : "btn-red");
@@ -1955,8 +1868,7 @@ function updateMovementInfo() {
     const id = $("movementCode").value;
 
     const row = inventory.find(r =>
-        String(r.code_id) === String(id) &&
-        r.code_id != null
+        String(r.code_id) === String(id) && r.code_id != null
     );
 
     if (!row) {
@@ -1973,21 +1885,18 @@ function updateMovementInfo() {
 }
 
 async function saveMovement() {
+    if (busy) return;
+
     const codeId = $("movementCode").value;
     const qty = Number($("movementQty").value);
     const date = $("movementDate").value;
     const remark = $("movementRemark").value.trim();
 
     if (!codeId) return toast("กรุณาเลือก CODE");
-    if (!Number.isInteger(qty) || qty <= 0) {
-        return toast("กรุณาระบุจำนวนให้ถูกต้อง");
-    }
+    if (!Number.isInteger(qty) || qty <= 0) return toast("กรุณาระบุจำนวนให้ถูกต้อง");
     if (!date) return toast("กรุณาเลือกวันที่");
 
-    const row = inventory.find(r =>
-        String(r.code_id) === String(codeId)
-    );
-
+    const row = inventory.find(r => String(r.code_id) === String(codeId));
     if (!row) return toast("ไม่พบ CODE ในฐานข้อมูล");
 
     if (movementType === "OUT" && qty > Number(row.balance)) {
@@ -1995,35 +1904,35 @@ async function saveMovement() {
     }
 
     const btn = $("saveMovementBtn");
+    busy = true;
     btn.disabled = true;
     btn.textContent = "กำลังบันทึก...";
 
     try {
-        const { error } = await db
-            .from(TABLES.movements)
-            .insert({
-                code_id: codeId,
-                movement_type: movementType,
-                quantity: qty,
-                movement_date: date,
-                remark: remark || null
-            });
+        const { error } = await db.from(TABLES.movements).insert({
+            code_id: codeId,
+            movement_type: movementType,
+            quantity: qty,
+            movement_date: date,
+            remark: remark || null
+        });
 
         if (error) throw error;
 
         closeModal("movementModal");
-        toast("บันทึกข้อมูลเรียบร้อย");
-
         const partId = currentPart?.id;
 
+        busy = false;
         await refreshAll();
 
         if (partId) openPart(partId);
+        toast("บันทึกข้อมูลเรียบร้อย");
 
     } catch (error) {
         console.error(error);
         toast("บันทึกไม่สำเร็จ: " + error.message);
     } finally {
+        busy = false;
         btn.disabled = false;
         setMovementType(movementType);
     }
@@ -2032,9 +1941,13 @@ async function saveMovement() {
 /* =====================================================
    QR CODE
 ===================================================== */
-
 function openQR() {
     if (!currentPart) return;
+
+    if (typeof QRCode === "undefined") {
+        toast("ไม่สามารถโหลด QR Code Library ได้");
+        return;
+    }
 
     qrCurrentPart = currentPart;
 
@@ -2062,10 +1975,7 @@ function printQR() {
 
     if (!qr || !qrCurrentPart) return;
 
-    const image = qr.tagName === "CANVAS"
-        ? qr.toDataURL("image/png")
-        : qr.src;
-
+    const image = qr.tagName === "CANVAS" ? qr.toDataURL("image/png") : qr.src;
     const w = window.open("", "_blank");
 
     if (!w) {
@@ -2080,25 +1990,11 @@ function printQR() {
             <meta charset="UTF-8">
             <title>PART QR CODE</title>
             <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    text-align: center;
-                    padding: 25px;
-                }
-                img {
-                    width: 210px;
-                    height: 210px;
-                }
-                h2 {
-                    font-size: 21px;
-                    margin-bottom: 5px;
-                }
-                p {
-                    color: #555;
-                }
-                @media print {
-                    body { padding: 0; }
-                }
+                body {font-family:Arial,sans-serif;text-align:center;padding:25px}
+                img {width:210px;height:210px}
+                h2 {font-size:21px;margin-bottom:5px}
+                p {color:#555}
+                @media print {body {padding:0}}
             </style>
         </head>
         <body>
@@ -2115,7 +2011,6 @@ function printQR() {
 /* =====================================================
    HISTORY
 ===================================================== */
-
 function renderHistory() {
     if (!$("historyTable")) return;
 
@@ -2124,20 +2019,11 @@ function renderHistory() {
     const date = $("historyDate")?.value || "";
 
     const filtered = movements.filter(m => {
-        const c = codes.find(x =>
-            String(x.id) === String(m.code_id)
-        );
-
-        const p = c
-            ? parts.find(x => String(x.id) === String(c.part_id))
-            : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         const text = [
-            p?.customer,
-            p?.part_no,
-            c?.code,
-            c?.part_name,
-            m.remark
+            p?.customer, p?.part_no, c?.code, c?.part_name, m.remark
         ].join(" ").toLowerCase();
 
         return (!search || text.includes(search)) &&
@@ -2146,13 +2032,8 @@ function renderHistory() {
     });
 
     $("historyTable").innerHTML = filtered.map((m, i) => {
-        const c = codes.find(x =>
-            String(x.id) === String(m.code_id)
-        );
-
-        const p = c
-            ? parts.find(x => String(x.id) === String(c.part_id))
-            : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         return `
             <tr>
@@ -2162,24 +2043,32 @@ function renderHistory() {
                 <td>${escapeHTML(p?.part_no || "-")}</td>
                 <td>${escapeHTML(c?.code || "-")}</td>
                 <td>${escapeHTML(c?.part_name || "-")}</td>
-                <td>
-                    <span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">
-                        ${escapeHTML(m.movement_type)}
-                    </span>
-                </td>
+                <td><span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">${escapeHTML(m.movement_type)}</span></td>
                 <td><strong>${number(m.quantity)}</strong></td>
                 <td>${escapeHTML(m.remark || "-")}</td>
             </tr>
         `;
     }).join("");
 
-    $("historyEmpty").style.display =
-        filtered.length ? "none" : "block";
+    $("historyEmpty").style.display = filtered.length ? "none" : "block";
 }
 
 /* =====================================================
    EXPORT EXCEL
 ===================================================== */
+function downloadExcel(data, filename, sheetName) {
+    if (!data.length) return toast("ไม่มีข้อมูลสำหรับ Export");
+
+    if (typeof XLSX === "undefined") {
+        return toast("ไม่สามารถโหลด Excel Library ได้");
+    }
+
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, filename);
+}
 
 function exportInventory() {
     const data = inventory.map((r, i) => ({
@@ -2201,13 +2090,8 @@ function exportInventory() {
 
 function exportHistory() {
     const data = movements.map((m, i) => {
-        const c = codes.find(x =>
-            String(x.id) === String(m.code_id)
-        );
-
-        const p = c
-            ? parts.find(x => String(x.id) === String(c.part_id))
-            : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         return {
             No: i + 1,
@@ -2225,33 +2109,18 @@ function exportHistory() {
     downloadExcel(data, "TNC_Spare_Parts_History.xlsx", "History");
 }
 
-function downloadExcel(data, filename, sheetName) {
-    if (!data.length) return toast("ไม่มีข้อมูลสำหรับ Export");
-
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
-    XLSX.writeFile(wb, filename);
-}
-
 /* =====================================================
    IMPORT MOVEMENT EXCEL
-   Part No | CODE | Type | Quantity | Date | Remark
 ===================================================== */
-
 async function importHistory(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     try {
+        if (typeof XLSX === "undefined") throw new Error("ไม่สามารถโหลด Excel Library ได้");
+
         const buffer = await file.arrayBuffer();
-
-        const wb = XLSX.read(buffer, {
-            type: "array",
-            cellDates: true
-        });
-
+        const wb = XLSX.read(buffer, { type: "array", cellDates: true });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
 
@@ -2261,9 +2130,7 @@ async function importHistory(event) {
             String(value ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
 
         const get = (row, names) => {
-            const key = Object.keys(row).find(k =>
-                names.includes(normalized(k))
-            );
+            const key = Object.keys(row).find(k => names.includes(normalized(k)));
             return key ? row[key] : "";
         };
 
@@ -2274,54 +2141,37 @@ async function importHistory(event) {
 
             const partNo = String(get(r, ["partno"]) || "").trim();
             const code = String(get(r, ["code"]) || "").trim();
-            const type = String(get(r, ["type", "movementtype"]) || "")
-                .trim().toUpperCase();
-
+            const type = String(get(r, ["type", "movementtype"]) || "").trim().toUpperCase();
             const qty = Number(get(r, ["quantity", "qty"]));
             const rawDate = get(r, ["date", "movementdate"]);
             const remark = String(get(r, ["remark", "remarks"]) || "").trim();
 
             if (!partNo && !code && !type && !qty) continue;
 
-            if (!partNo || !code) {
-                throw new Error(`แถว ${i + 2}: กรุณาระบุ Part No และ CODE`);
-            }
-
-            if (!["IN", "OUT"].includes(type)) {
-                throw new Error(`แถว ${i + 2}: Type ต้องเป็น IN หรือ OUT`);
-            }
-
-            if (!Number.isInteger(qty) || qty <= 0) {
-                throw new Error(`แถว ${i + 2}: Quantity ไม่ถูกต้อง`);
-            }
+            if (!partNo || !code) throw new Error(`แถว ${i + 2}: กรุณาระบุ Part No และ CODE`);
+            if (!["IN", "OUT"].includes(type)) throw new Error(`แถว ${i + 2}: Type ต้องเป็น IN หรือ OUT`);
+            if (!Number.isInteger(qty) || qty <= 0) throw new Error(`แถว ${i + 2}: Quantity ไม่ถูกต้อง`);
 
             const part = parts.find(p =>
-                String(p.part_no).trim() === partNo
+                String(p.part_no).trim().toLowerCase() === partNo.toLowerCase()
             );
 
-            if (!part) {
-                throw new Error(`แถว ${i + 2}: ไม่พบ PART ${partNo}`);
-            }
+            if (!part) throw new Error(`แถว ${i + 2}: ไม่พบ PART ${partNo}`);
 
             const codeRow = codes.find(c =>
                 String(c.part_id) === String(part.id) &&
-                String(c.code).trim() === code
+                String(c.code).trim().toLowerCase() === code.toLowerCase()
             );
 
-            if (!codeRow) {
-                throw new Error(`แถว ${i + 2}: ไม่พบ CODE ${code} ใน PART ${partNo}`);
-            }
+            if (!codeRow) throw new Error(`แถว ${i + 2}: ไม่พบ CODE ${code} ใน PART ${partNo}`);
 
             let movementDate = today();
 
             if (rawDate instanceof Date) {
-                const local = new Date(
-                    rawDate.getTime() - rawDate.getTimezoneOffset() * 60000
-                );
+                const local = new Date(rawDate.getTime() - rawDate.getTimezoneOffset() * 60000);
                 movementDate = local.toISOString().slice(0, 10);
             } else if (rawDate) {
                 const d = new Date(rawDate);
-
                 if (!Number.isNaN(d.getTime())) {
                     movementDate = d.toISOString().slice(0, 10);
                 } else {
@@ -2338,24 +2188,17 @@ async function importHistory(event) {
             });
         }
 
-        if (!records.length) {
-            throw new Error("ไม่มีรายการที่นำเข้าได้");
+        if (!records.length) throw new Error("ไม่มีรายการที่นำเข้าได้");
+
+        if (!confirm(`พบข้อมูล ${records.length} รายการ\nต้องการนำเข้า Stock Movement หรือไม่?`)) {
+            return;
         }
 
-        const confirmImport = confirm(
-            `พบข้อมูล ${records.length} รายการ\nต้องการนำเข้า Stock Movement หรือไม่?`
-        );
-
-        if (!confirmImport) return;
-
-        const { error } = await db
-            .from(TABLES.movements)
-            .insert(records);
-
+        const { error } = await db.from(TABLES.movements).insert(records);
         if (error) throw error;
 
-        toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
         await refreshAll();
+        toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
 
     } catch (error) {
         console.error(error);
@@ -2368,11 +2211,11 @@ async function importHistory(event) {
 /* =====================================================
    INITIALIZE
 ===================================================== */
-
 document.addEventListener("DOMContentLoaded", () => {
     refreshAll();
 });
 </script>
+
 
 </body>
 </html>
