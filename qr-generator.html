@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -8,7 +7,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="./assets/js/supabase.js"></script>
-
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--text:#172033;--muted:#788399;--line:#e5e9f0;--primary:#2563eb;--primary-dark:#1d4ed8;--green:#16a34a;--red:#dc2626;--shadow:0 8px 28px rgba(20,35,70,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif}
@@ -32,1423 +30,419 @@ button,input,select{font:inherit}button{cursor:pointer}.header{background:#101b3
 @media(max-width:650px){.header{padding:18px}.header-inner{align-items:flex-start;flex-direction:column}.container{padding:0 12px;margin:15px auto}.stats{gap:8px}.stat{padding:13px}.stat-number{font-size:22px}.stat-label{font-size:10px}.form-grid{grid-template-columns:1fr}.modal-body{padding:15px}.overlay{padding:8px}.modal{margin:10px auto}}
 @media print{body{background:white}body.printing-qr *{visibility:hidden!important}body.printing-qr #printArea,body.printing-qr #printArea *{visibility:visible!important}body.printing-qr #printArea{position:absolute;left:0;top:0;width:100%;display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px;padding:10px}body.printing-qr .qr-card{border:1px solid #bbb}}
 </style>
-
 <link rel="stylesheet" href="./assets/css/tnc-portal.css">
 </head>
-
 <body>
-<header class="header">
-<div class="header-inner">
-<div>
-<div class="brand-title">TNC | QR GENERATOR</div>
-<div class="brand-sub">ระบบจัดการ PART / CODE / PROCESS และ QR CODE</div>
-</div>
-<button class="btn btn-primary" onclick="openNewPart()">+ เพิ่มข้อมูลใหม่</button>
-</div>
-</header>
-
+<header class="header"><div class="header-inner"><div><div class="brand-title">TNC | QR GENERATOR</div><div class="brand-sub">ระบบจัดการ PART / CODE / PROCESS และ QR CODE</div></div><button class="btn btn-primary" onclick="openNewPart()">+ เพิ่มข้อมูลใหม่</button></div></header>
 <main class="container">
 <div class="stats">
 <div class="stat"><div class="stat-label">TOTAL PART</div><div class="stat-number" id="statParts">0</div></div>
 <div class="stat"><div class="stat-label">TOTAL CODE</div><div class="stat-number" id="statCodes">0</div></div>
 <div class="stat"><div class="stat-label">TOTAL PROCESS</div><div class="stat-number" id="statProcesses">0</div></div>
 </div>
-
 <section class="panel">
-<div class="panel-head">
-<div class="panel-title">รายการ PART ทั้งหมด</div>
-<div class="actions">
-<button class="btn btn-light" onclick="loadAll()">⟳ รีเฟรช</button>
-<button class="btn btn-dark" onclick="createAllQR()">สร้าง QR ทั้งหมด</button>
-</div>
-</div>
-<div class="filters">
-<input class="field-control search" id="searchInput" placeholder="ค้นหา PART NO / CUSTOMER / CODE / PART NAME..." oninput="renderTable()">
-<select class="field-control" id="customerFilter" onchange="renderTable()"><option value="">ทุก Customer</option></select>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>No.</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Process</th><th>QR</th><th>จัดการ</th></tr></thead>
-<tbody id="partTable"><tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr></tbody>
-</table>
-</div>
+<div class="panel-head"><div class="panel-title">รายการ PART ทั้งหมด</div><div class="actions"><button class="btn btn-light" onclick="loadAll()">⟳ รีเฟรช</button><button class="btn btn-dark" onclick="createAllQR()">สร้าง QR ทั้งหมด</button></div></div>
+<div class="filters"><input class="field-control search" id="searchInput" placeholder="ค้นหา PART NO / CUSTOMER / CODE / PART NAME..." oninput="renderTable()"><select class="field-control" id="customerFilter" onchange="renderTable()"><option value="">ทุก Customer</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Process</th><th>QR</th><th>จัดการ</th></tr></thead><tbody id="partTable"><tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
 </section>
-
-<section class="panel" style="margin-top:20px;display:none" id="qrPanel">
-<div class="panel-head">
-<div class="panel-title">QR CODE</div>
-<div class="actions">
-<button class="btn btn-light" onclick="printQR()">พิมพ์ QR</button>
-<button class="btn btn-light" onclick="downloadAllQR()">ดาวน์โหลด QR</button>
-<button class="btn btn-danger" onclick="closeQR()">ปิด</button>
-</div>
-</div>
-<div style="padding:18px" id="printArea" class="qr-grid"></div>
-</section>
+<section class="panel" style="margin-top:20px;display:none" id="qrPanel"><div class="panel-head"><div class="panel-title">QR CODE</div><div class="actions"><button class="btn btn-light" onclick="printQR()">พิมพ์ QR</button><button class="btn btn-light" onclick="downloadAllQR()">ดาวน์โหลด QR</button><button class="btn btn-danger" onclick="closeQR()">ปิด</button></div></div><div style="padding:18px" id="printArea" class="qr-grid"></div></section>
 </main>
 
-<div class="overlay" id="editOverlay">
-<div class="modal">
+<div class="overlay" id="editOverlay"><div class="modal">
 <div class="modal-head"><h2 id="editTitle">เพิ่มข้อมูล PART ใหม่</h2><button class="close" onclick="closeEdit()">×</button></div>
 <div class="modal-body">
-<div class="section">
-<div class="section-title">PART INFORMATION</div>
-<div class="form-grid">
-<div class="form-group"><label>Customer</label><input id="partCustomer" placeholder="เช่น ATH"></div>
-<div class="form-group"><label>Part No</label><input id="partNo" placeholder="เช่น 606402600C"></div>
-</div>
-</div>
-<div class="section">
-<div class="section-title"><span>PART PROCESS</span><button class="btn btn-light btn-small" onclick="addPartProcess()">+ เพิ่ม Process</button></div>
-<div id="partProcessList" class="process-list"></div>
-</div>
-<div class="section">
-<div class="section-title"><span>CODE INFORMATION</span><button class="btn btn-primary btn-small" onclick="addCode()">+ เพิ่ม CODE</button></div>
-<div id="codeList"></div>
-</div>
-</div>
-<div class="modal-foot">
-<button class="btn btn-light" onclick="closeEdit()">ยกเลิก</button>
-<button class="btn btn-primary" id="saveButton" onclick="savePart()">บันทึกข้อมูลทั้งหมด</button>
-</div>
-</div>
-</div>
+<div class="section"><div class="section-title">PART INFORMATION</div><div class="form-grid"><div class="form-group"><label>Customer</label><input id="partCustomer" placeholder="เช่น ATH"></div><div class="form-group"><label>Part No</label><input id="partNo" placeholder="เช่น 606402600C"></div></div></div>
+<div class="section"><div class="section-title"><span>PART PROCESS</span><button class="btn btn-light btn-small" onclick="addPartProcess()">+ เพิ่ม Process</button></div><div id="partProcessList" class="process-list"></div></div>
+<div class="section"><div class="section-title"><span>CODE INFORMATION</span><button class="btn btn-primary btn-small" onclick="addCode()">+ เพิ่ม CODE</button></div><div id="codeList"></div></div>
+</div><div class="modal-foot"><button class="btn btn-light" onclick="closeEdit()">ยกเลิก</button><button class="btn btn-primary" id="saveButton" onclick="savePart()">บันทึกข้อมูลทั้งหมด</button></div>
+</div></div>
 
-<div class="overlay" id="detailOverlay">
-<div class="modal small">
-<div class="modal-head"><h2>รายละเอียด PART</h2><button class="close" onclick="closeDetail()">×</button></div>
-<div class="modal-body" id="detailContent"></div>
-<div class="modal-foot"><button class="btn btn-light" onclick="closeDetail()">ปิด</button></div>
-</div>
-</div>
-
-<div class="overlay" id="routeOverlay">
-<div class="modal small">
+<div class="overlay" id="detailOverlay"><div class="modal small"><div class="modal-head"><h2>รายละเอียด PART</h2><button class="close" onclick="closeDetail()">×</button></div><div class="modal-body" id="detailContent"></div><div class="modal-foot"><button class="btn btn-light" onclick="closeDetail()">ปิด</button></div></div></div>
+<div class="overlay" id="routeOverlay"><div class="modal small">
 <div class="modal-head"><h2 id="routeTitle">กำหนดปลายทาง QR</h2><button class="close" onclick="closeRouteManager()">×</button></div>
 <div class="modal-body">
 <div class="section"><div class="section-title">PART INFORMATION</div><div id="routePartInfo" class="muted"></div></div>
 <div class="section">
 <div class="section-title">เพิ่ม / แก้ไข QR</div>
 <div class="form-grid">
-<div class="form-group"><label>ชื่อ QR</label><input id="routeName" placeholder="เช่น MOLD CHECK SHEET"></div>
-<div class="form-group">
-<label>ประเภทปลายทาง</label>
-<select id="routePreset" class="field-control" style="width:100%">
-<option value="custom">กำหนด URL เอง</option>
-<option value="daily">Daily Report</option>
-<option value="pm">PM Checklist</option>
-<option value="spare">Spare Parts</option>
-</select>
-</div>
+<div class="form-group"><label>ชื่อ QR</label><input id="routeName" placeholder="เช่น DAILY REPORT"></div>
+<div class="form-group"><label>ประเภทปลายทาง</label><select id="routePreset" class="field-control" style="width:100%"><option value="daily">Daily Report</option><option value="pm">PM Checklist</option><option value="spare">Spare Parts</option><option value="custom">กำหนด URL เอง</option></select></div>
 <div class="form-group" style="grid-column:1/-1"><label>URL ปลายทาง</label><input id="routeUrl" placeholder="https://example.com/page.html"></div>
-<div class="form-group">
-<label>ชื่อ Parameter ของ PART</label>
-<select id="routeParam" class="field-control" style="width:100%">
-<option value="part">part</option><option value="p">p</option><option value="id">id</option>
-</select>
+<div class="form-group"><label>ชื่อ Parameter ของ PART</label><select id="routeParam" class="field-control" style="width:100%"><option value="part">part</option><option value="p">p</option><option value="id">id</option></select></div>
+<div class="form-group" id="routeProcessGroup" style="display:none"><label>ล็อก PROCESS สำหรับ QR นี้</label><select id="routeProcess" class="field-control" style="width:100%"><option value="">-- เลือก Process --</option></select></div>
+<div class="form-group"><label>สถานะ</label><select id="routeActive" class="field-control" style="width:100%"><option value="true">เปิดใช้งาน</option><option value="false">ปิดใช้งาน</option></select></div>
 </div>
-<div class="form-group" id="routeProcessGroup" style="display:none">
-<label>ล็อก PROCESS สำหรับ QR นี้</label>
-<select id="routeProcess" class="field-control" style="width:100%"><option value="">-- เลือก Process --</option></select>
+<div class="route-form-note">ระบบจะเติม PART NO ลงใน URL ให้อัตโนมัติ และสำหรับ Daily Report ต้องเลือก Process เพื่อให้ QR ล็อก Process เช่น ?part=65952400C&process=1</div>
+<div class="actions" style="margin-top:14px"><button class="btn btn-primary" id="routeSaveButton" onclick="saveQrRoute()">บันทึก QR</button><button class="btn btn-light" onclick="resetRouteForm()">ล้างฟอร์ม</button></div>
 </div>
-<div class="form-group">
-<label>สถานะ</label>
-<select id="routeActive" class="field-control" style="width:100%"><option value="true">เปิดใช้งาน</option><option value="false">ปิดใช้งาน</option></select>
-</div>
-</div>
-<div class="route-form-note">QR ใหม่จะไม่ถูกกำหนดเป็น Daily Report อัตโนมัติ เลือกประเภทปลายทางหรือกำหนด URL เองได้ และระบบจะเติม PART NO ลงใน URL ให้อัตโนมัติ สำหรับ Daily Report ต้องเลือก Process ด้วย</div>
-<div class="actions" style="margin-top:14px">
-<button class="btn btn-primary" id="routeSaveButton" onclick="saveQrRoute()">บันทึก QR</button>
-<button class="btn btn-light" onclick="resetRouteForm()">ล้างฟอร์ม</button>
-</div>
-</div>
-<div class="section">
-<div class="section-title">QR ที่บันทึกไว้สำหรับ PART นี้</div>
-<div id="savedRouteList" class="route-list"><div class="muted">กำลังโหลด...</div></div>
-</div>
+<div class="section"><div class="section-title">QR ที่บันทึกไว้สำหรับ PART นี้</div><div id="savedRouteList" class="route-list"><div class="muted">กำลังโหลด...</div></div></div>
 </div>
 <div class="modal-foot"><button class="btn btn-light" onclick="closeRouteManager()">ปิด</button></div>
-</div>
-</div>
-
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* =========================
-   DATABASE CONFIGURATION
-========================= */
-
+/* ตารางเดิมของระบบ Spare Parts */
 const PART_TABLE = "tnc_spare_parts";
 const CODE_TABLE = "tnc_spare_part_codes";
-const CODE_PROCESS_TABLE = "tnc_spare_part_processes";
-const PART_PROCESS_TABLE = "tnc_part_processes";
+const PROCESS_TABLE = "tnc_spare_part_processes";
 
-let db = null;
-let parts = [];
-let codes = [];
-let processes = [];
-let commonProcesses = [];
-let qrRoutes = [];
+/* QR Generator อยู่โฟลเดอร์หลัก ส่วนหน้า Spare Parts อยู่ใน Spare-part */
+const QR_TARGET = "https://lopofpki.github.io/Last-One/Spare-part/spare-parts.html?p=";
 
-let editPartId = null;
-let formCodes = [];
-let formPartProcesses = [];
-let busy = false;
-let routePartId = null;
-let editingRouteId = null;
-let routeProcessRequest = 0;
+let db=null,parts=[],codes=[],processes=[],commonProcesses=[],qrRoutes=[],editPartId=null,formCodes=[],formPartProcesses=[],busy=false,routePartId=null,editingRouteId=null;
 
-function getDB() {
-    if (window.TNC?.db) return window.TNC.db;
-    if (window.supabaseClient) return window.supabaseClient;
-    if (window.supabase && typeof window.supabase.from === "function") return window.supabase;
-    if (window.TNC?.supabase) return window.TNC.supabase;
+function getDB(){
+    if(window.TNC?.db) return window.TNC.db;
+    if(window.supabaseClient) return window.supabaseClient;
+    if(window.supabase && typeof window.supabase.from==="function") return window.supabase;
+    if(window.TNC?.supabase) return window.TNC.supabase;
     return null;
 }
+function byId(id){return document.getElementById(id)}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function toast(message){const el=byId("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
+function getPartCodes(partId){return codes.filter(c=>String(c.part_id)===String(partId))}
+function getPartProcesses(partId){return processes.filter(p=>String(p.part_id)===String(partId)&&!p.code_id)}
+function getCodeProcesses(codeId){return processes.filter(p=>String(p.code_id||"")===String(codeId))}
 
-function byId(id) {
-    return document.getElementById(id);
-}
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    }[c]));
-}
-
-function toast(message) {
-    const el = byId("toast");
-    el.textContent = message;
-    el.classList.add("show");
-    clearTimeout(window.toastTimer);
-    window.toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
-}
-
-function getPartCodes(partId) {
-    return codes.filter(c => String(c.part_id) === String(partId));
-}
-
-function getPartProcesses(partId) {
-    return commonProcesses.filter(p => String(p.part_id) === String(partId));
-}
-
-function getCodeProcesses(codeId) {
-    return processes.filter(p => String(p.code_id || "") === String(codeId));
-}
-
-/* =========================
-   LOAD DATA
-========================= */
-
-async function loadAll() {
-    if (!db) db = getDB();
-
-    if (!db) {
-        byId("partTable").innerHTML =
-            '<tr><td colspan="7" class="empty">ไม่พบ Supabase Client ตรวจสอบ ./assets/js/supabase.js</td></tr>';
-        return;
-    }
-
-    byId("partTable").innerHTML =
-        '<tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr>';
-
-    try {
-        const [pr, cr, xr, cpr, qr] = await Promise.all([
-            db.from(PART_TABLE).select("*").order("created_at", { ascending: true }),
-            db.from(CODE_TABLE).select("*").order("created_at", { ascending: true }),
-            db.from(CODE_PROCESS_TABLE).select("*").order("created_at", { ascending: true }),
-            db.from(PART_PROCESS_TABLE).select("id,part_id,process_name").order("process_name", { ascending: true }),
-            db.from("tnc_part_qr_routes").select("*").order("created_at", { ascending: true })
+async function loadAll(){
+    if(!db) db=getDB();
+    if(!db){byId("partTable").innerHTML='<tr><td colspan="7" class="empty">ไม่พบ Supabase Client ตรวจสอบ ./assets/js/supabase.js</td></tr>';return}
+    byId("partTable").innerHTML='<tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr>';
+    try{
+        const [pr,cr,xr,cpr,qr]=await Promise.all([
+            db.from(PART_TABLE).select("*").order("created_at",{ascending:true}),
+            db.from(CODE_TABLE).select("*").order("created_at",{ascending:true}),
+            db.from(PROCESS_TABLE).select("*").order("created_at",{ascending:true}),
+            db.from("tnc_part_processes").select("id,part_id,process_name").order("process_name",{ascending:true}),
+            db.from("tnc_part_qr_routes").select("*").order("created_at",{ascending:true})
         ]);
-
-        if (pr.error) throw new Error("PART: " + pr.error.message);
-        if (cr.error) throw new Error("CODE: " + cr.error.message);
-        if (xr.error) throw new Error("CODE PROCESS: " + xr.error.message);
-        if (cpr.error) throw new Error("PART PROCESS: " + cpr.error.message);
-        if (qr.error) throw new Error("QR ROUTES: " + qr.error.message);
-
-        parts = pr.data || [];
-        codes = cr.data || [];
-        processes = xr.data || [];
-        commonProcesses = cpr.data || [];
-        qrRoutes = qr.data || [];
-
-        updateStats();
-        updateCustomerFilter();
-        renderTable();
-
-    } catch (e) {
-        console.error(e);
-        byId("partTable").innerHTML =
-            `<tr><td colspan="7" class="empty">${escapeHTML(e.message)}</td></tr>`;
-        toast("โหลดข้อมูลไม่สำเร็จ: " + e.message);
-    }
+        if(pr.error) throw new Error("PART: "+pr.error.message);
+        if(cr.error) throw new Error("CODE: "+cr.error.message);
+        if(xr.error) throw new Error("PROCESS: "+xr.error.message+" (ตรวจสอบว่าตารางมีคอลัมน์ code_id แล้วหรือยัง)");
+        if(cpr.error) throw new Error("PART PROCESS: "+cpr.error.message+" (ตรวจสอบตาราง tnc_part_processes)");
+        if(qr.error) throw new Error("QR ROUTES: "+qr.error.message+" (กรุณารัน SQL สร้างตาราง tnc_part_qr_routes ก่อน)");
+        parts=pr.data||[];codes=cr.data||[];processes=xr.data||[];commonProcesses=cpr.data||[];qrRoutes=qr.data||[];
+        updateStats();updateCustomerFilter();renderTable();
+    }catch(e){console.error(e);byId("partTable").innerHTML=`<tr><td colspan="7" class="empty">${escapeHTML(e.message)}</td></tr>`;toast("โหลดข้อมูลไม่สำเร็จ: "+e.message)}
 }
-
-function updateStats() {
-    byId("statParts").textContent = parts.length;
-    byId("statCodes").textContent = codes.length;
-    byId("statProcesses").textContent =
-        commonProcesses.length + processes.filter(p => p.code_id).length;
+function updateStats(){byId("statParts").textContent=parts.length;byId("statCodes").textContent=codes.length;byId("statProcesses").textContent=processes.length}
+function updateCustomerFilter(){
+    const s=byId("customerFilter"),old=s.value,values=[...new Set(parts.map(p=>p.customer).filter(Boolean))].sort();
+    s.innerHTML='<option value="">ทุก Customer</option>'+values.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+    if(values.includes(old))s.value=old;
 }
-
-function updateCustomerFilter() {
-    const s = byId("customerFilter");
-    const old = s.value;
-    const values = [...new Set(parts.map(p => p.customer).filter(Boolean))].sort();
-
-    s.innerHTML =
-        '<option value="">ทุก Customer</option>' +
-        values.map(v =>
-            `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`
-        ).join("");
-
-    if (values.includes(old)) s.value = old;
-}
-
-function renderTable() {
-    const q = byId("searchInput").value.trim().toLowerCase();
-    const customer = byId("customerFilter").value;
-
-    const list = parts.filter(part => {
-        if (customer && part.customer !== customer) return false;
-
-        const pc = getPartCodes(part.id);
-        const pp = getPartProcesses(part.id);
-
-        const hay = [
-            part.customer,
-            part.part_no,
-            ...pc.flatMap(c => [c.code, c.part_name, c.standard]),
-            ...pp.map(p => p.process_name),
-            ...pc.flatMap(c => getCodeProcesses(c.id).map(p => p.process_name))
-        ].join(" ").toLowerCase();
-
-        return !q || hay.includes(q);
+function renderTable(){
+    const q=byId("searchInput").value.trim().toLowerCase(),customer=byId("customerFilter").value;
+    const list=parts.filter(part=>{
+        if(customer&&part.customer!==customer)return false;
+        const pc=getPartCodes(part.id),pp=getPartProcesses(part.id);
+        const hay=[part.customer,part.part_no,...pc.flatMap(c=>[c.code,c.part_name,c.standard]),...pp.map(p=>p.process_name),...pc.flatMap(c=>getCodeProcesses(c.id).map(p=>p.process_name))].join(" ").toLowerCase();
+        return !q||hay.includes(q);
     });
-
-    if (!list.length) {
-        byId("partTable").innerHTML =
-            '<tr><td colspan="7" class="empty">ไม่พบข้อมูล</td></tr>';
-        return;
-    }
-
-    byId("partTable").innerHTML = list.map((p, i) => {
-        const pc = getPartCodes(p.id);
-        const partProcessCount = getPartProcesses(p.id).length;
-        const codeProcessCount = pc.reduce(
-            (n, c) => n + getCodeProcesses(c.id).length, 0
-        );
-        const proc = partProcessCount + codeProcessCount;
-        const routeCount = getPartRoutes(p.id).length;
-
-        return `<tr>
-            <td>${i + 1}</td>
-            <td>${escapeHTML(p.customer || "-")}</td>
-            <td class="part-no">${escapeHTML(p.part_no || "-")}</td>
-            <td>${pc.length} CODE</td>
-            <td>${proc} Process</td>
-            <td><button class="btn btn-light btn-small" data-action="qr" data-id="${escapeHTML(p.id)}">QR ตั้งค่า (${routeCount})</button></td>
-            <td><div class="actions">
-                <button class="btn btn-light btn-small" data-action="view" data-id="${escapeHTML(p.id)}">ดู</button>
-                <button class="btn btn-primary btn-small" data-action="edit" data-id="${escapeHTML(p.id)}">แก้ไข</button>
-                <button class="btn btn-danger btn-small" data-action="delete" data-id="${escapeHTML(p.id)}">ลบ</button>
-            </div></td>
-        </tr>`;
+    if(!list.length){byId("partTable").innerHTML='<tr><td colspan="7" class="empty">ไม่พบข้อมูล</td></tr>';return}
+    byId("partTable").innerHTML=list.map((p,i)=>{
+        const pc=getPartCodes(p.id),proc=getPartProcesses(p.id).length+pc.reduce((n,c)=>n+getCodeProcesses(c.id).length,0);
+        return `<tr><td>${i+1}</td><td>${escapeHTML(p.customer||"-")}</td><td class="part-no">${escapeHTML(p.part_no||"-")}</td><td>${pc.length} CODE</td><td>${proc} Process</td><td><button class="btn btn-light btn-small" data-action="qr" data-id="${escapeHTML(p.id)}">QR ตั้งค่า (${qrRoutes.filter(r=>String(r.part_id)===String(p.id)).length})</button></td><td><div class="actions"><button class="btn btn-light btn-small" data-action="view" data-id="${escapeHTML(p.id)}">ดู</button><button class="btn btn-primary btn-small" data-action="edit" data-id="${escapeHTML(p.id)}">แก้ไข</button><button class="btn btn-danger btn-small" data-action="delete" data-id="${escapeHTML(p.id)}">ลบ</button></div></td></tr>`;
     }).join("");
 }
-
-byId("partTable").addEventListener("click", async e => {
-    const b = e.target.closest("button[data-action]");
-    if (!b) return;
-
-    const id = b.dataset.id;
-    const act = b.dataset.action;
-
-    if (act === "view") showDetail(id);
-    else if (act === "edit") await openEditPart(id);
-    else if (act === "delete") await deletePart(id);
-    else if (act === "qr") openQrManager(id);
+byId("partTable").addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-action]");if(!b)return;
+    const id=b.dataset.id,act=b.dataset.action;
+    if(act==="view")showDetail(id);else if(act==="edit")await openEditPart(id);else if(act==="delete")await deletePart(id);else if(act==="qr")openQrManager(id);
 });
 
-/* =========================
-   PART FORM
-========================= */
-
-function openNewPart() {
-    editPartId = null;
-    formCodes = [];
-    formPartProcesses = [];
-
-    byId("editTitle").textContent = "เพิ่มข้อมูล PART ใหม่";
-    byId("partCustomer").value = "";
-    byId("partNo").value = "";
-
-    renderPartProcesses();
-    renderCodeForm();
-    byId("editOverlay").classList.add("show");
+/* Form state */
+function openNewPart(){editPartId=null;formCodes=[];formPartProcesses=[];byId("editTitle").textContent="เพิ่มข้อมูล PART ใหม่";byId("partCustomer").value="";byId("partNo").value="";renderPartProcesses();renderCodeForm();byId("editOverlay").classList.add("show")}
+function closeEdit(){if(!busy)byId("editOverlay").classList.remove("show")}
+function addPartProcess(){formPartProcesses.push({id:null,process_name:""});renderPartProcesses()}
+function removePartProcess(i){formPartProcesses.splice(i,1);renderPartProcesses()}
+function renderPartProcesses(){
+    const box=byId("partProcessList");
+    box.innerHTML=formPartProcesses.length?formPartProcesses.map((p,i)=>`<div class="process-row"><input class="field-control" placeholder="ชื่อ PART Process" value="${escapeHTML(p.process_name)}" data-part-process="${i}"><button class="btn btn-danger btn-small" onclick="removePartProcess(${i})">ลบ</button></div>`).join(""):'<div class="process-empty">ยังไม่มี PART Process</div>';
 }
-
-function closeEdit() {
-    if (!busy) byId("editOverlay").classList.remove("show");
+function addCode(){formCodes.push({id:null,code:"",part_name:"",standard:"",min_qty:"",processes:[]});renderCodeForm()}
+function removeCode(i){formCodes.splice(i,1);renderCodeForm()}
+function addCodeProcess(i){formCodes[i].processes.push({id:null,process_name:""});renderCodeForm()}
+function removeCodeProcess(i,j){formCodes[i].processes.splice(j,1);renderCodeForm()}
+function renderCodeForm(){
+    const box=byId("codeList");
+    if(!formCodes.length){box.innerHTML='<div class="process-empty">ยังไม่มี CODE กด + เพิ่ม CODE เพื่อเริ่มต้น</div>';return}
+    box.innerHTML=formCodes.map((c,i)=>`<div class="code-card">
+    <div class="code-card-head"><div class="code-card-title">CODE #${i+1}</div><button class="btn btn-danger btn-small" onclick="removeCode(${i})">ลบ CODE</button></div>
+    <div class="form-grid">
+    <div class="form-group"><label>CODE</label><input placeholder="เช่น AT-01-01" value="${escapeHTML(c.code)}" data-code-field="${i}" data-field="code"></div>
+    <div class="form-group"><label>Part Name</label><input placeholder="ชื่ออะไหล่" value="${escapeHTML(c.part_name)}" data-code-field="${i}" data-field="part_name"></div>
+    <div class="form-group"><label>Standard</label><input placeholder="Standard (เว้นว่างได้)" value="${escapeHTML(c.standard)}" data-code-field="${i}" data-field="standard"></div>
+    <div class="form-group"><label>Min Qty</label><input type="number" min="0" step="1" placeholder="Min" value="${escapeHTML(c.min_qty)}" data-code-field="${i}" data-field="min_qty"></div>
+    </div>
+    <div class="process-label">CODE PROCESS</div><div class="process-list">${c.processes.length?c.processes.map((p,j)=>`<div class="process-row"><input class="field-control" placeholder="ชื่อ CODE Process" value="${escapeHTML(p.process_name)}" data-code-process="${i}" data-process-index="${j}"><button class="btn btn-danger btn-small" onclick="removeCodeProcess(${i},${j})">ลบ</button></div>`).join(""):'<div class="process-empty">ยังไม่มี CODE Process</div>'}</div>
+    <button class="btn btn-light btn-small" style="margin-top:10px" onclick="addCodeProcess(${i})">+ เพิ่ม CODE Process</button></div>`).join("");
 }
-
-function addPartProcess() {
-    formPartProcesses.push({ id: null, process_name: "" });
-    renderPartProcesses();
-}
-
-function removePartProcess(i) {
-    formPartProcesses.splice(i, 1);
-    renderPartProcesses();
-}
-
-function renderPartProcesses() {
-    const box = byId("partProcessList");
-
-    box.innerHTML = formPartProcesses.length
-        ? formPartProcesses.map((p, i) => `
-            <div class="process-row">
-                <input class="field-control" placeholder="ชื่อ PART Process"
-                    value="${escapeHTML(p.process_name)}"
-                    data-part-process="${i}">
-                <button class="btn btn-danger btn-small"
-                    onclick="removePartProcess(${i})">ลบ</button>
-            </div>
-        `).join("")
-        : '<div class="process-empty">ยังไม่มี PART Process</div>';
-}
-
-function addCode() {
-    formCodes.push({
-        id: null,
-        code: "",
-        part_name: "",
-        standard: "",
-        min_qty: "",
-        processes: []
-    });
-    renderCodeForm();
-}
-
-function removeCode(i) {
-    formCodes.splice(i, 1);
-    renderCodeForm();
-}
-
-function addCodeProcess(i) {
-    formCodes[i].processes.push({ id: null, process_name: "" });
-    renderCodeForm();
-}
-
-function removeCodeProcess(i, j) {
-    formCodes[i].processes.splice(j, 1);
-    renderCodeForm();
-}
-
-function renderCodeForm() {
-    const box = byId("codeList");
-
-    if (!formCodes.length) {
-        box.innerHTML =
-            '<div class="process-empty">ยังไม่มี CODE กด + เพิ่ม CODE เพื่อเริ่มต้น</div>';
-        return;
-    }
-
-    box.innerHTML = formCodes.map((c, i) => `
-        <div class="code-card">
-            <div class="code-card-head">
-                <div class="code-card-title">CODE #${i + 1}</div>
-                <button class="btn btn-danger btn-small" onclick="removeCode(${i})">ลบ CODE</button>
-            </div>
-            <div class="form-grid">
-                <div class="form-group"><label>CODE</label>
-                    <input placeholder="เช่น AT-01-01" value="${escapeHTML(c.code)}"
-                        data-code-field="${i}" data-field="code">
-                </div>
-                <div class="form-group"><label>Part Name</label>
-                    <input placeholder="ชื่ออะไหล่" value="${escapeHTML(c.part_name)}"
-                        data-code-field="${i}" data-field="part_name">
-                </div>
-                <div class="form-group"><label>Standard</label>
-                    <input placeholder="Standard (เว้นว่างได้)" value="${escapeHTML(c.standard)}"
-                        data-code-field="${i}" data-field="standard">
-                </div>
-                <div class="form-group"><label>Min Qty</label>
-                    <input type="number" min="0" step="1" placeholder="Min"
-                        value="${escapeHTML(c.min_qty)}"
-                        data-code-field="${i}" data-field="min_qty">
-                </div>
-            </div>
-            <div class="process-label">CODE PROCESS</div>
-            <div class="process-list">
-                ${c.processes.length
-                    ? c.processes.map((p, j) => `
-                        <div class="process-row">
-                            <input class="field-control" placeholder="ชื่อ CODE Process"
-                                value="${escapeHTML(p.process_name)}"
-                                data-code-process="${i}" data-process-index="${j}">
-                            <button class="btn btn-danger btn-small"
-                                onclick="removeCodeProcess(${i},${j})">ลบ</button>
-                        </div>
-                    `).join("")
-                    : '<div class="process-empty">ยังไม่มี CODE Process</div>'
-                }
-            </div>
-            <button class="btn btn-light btn-small" style="margin-top:10px"
-                onclick="addCodeProcess(${i})">+ เพิ่ม CODE Process</button>
-        </div>
-    `).join("");
-}
-
-document.addEventListener("input", e => {
-    const el = e.target;
-
-    if (el.dataset.partProcess !== undefined) {
-        const i = +el.dataset.partProcess;
-        if (formPartProcesses[i]) formPartProcesses[i].process_name = el.value;
-    }
-
-    if (el.dataset.codeField !== undefined) {
-        const i = +el.dataset.codeField;
-        const f = el.dataset.field;
-        if (formCodes[i]) formCodes[i][f] = el.value;
-    }
-
-    if (el.dataset.codeProcess !== undefined) {
-        const i = +el.dataset.codeProcess;
-        const j = +el.dataset.processIndex;
-        if (formCodes[i]?.processes[j]) {
-            formCodes[i].processes[j].process_name = el.value;
-        }
-    }
+document.addEventListener("input",e=>{
+    const el=e.target;
+    if(el.dataset.partProcess!==undefined){const i=+el.dataset.partProcess;if(formPartProcesses[i])formPartProcesses[i].process_name=el.value}
+    if(el.dataset.codeField!==undefined){const i=+el.dataset.codeField,f=el.dataset.field;if(formCodes[i])formCodes[i][f]=el.value}
+    if(el.dataset.codeProcess!==undefined){const i=+el.dataset.codeProcess,j=+el.dataset.processIndex;if(formCodes[i]?.processes[j])formCodes[i].processes[j].process_name=el.value}
 });
-
-async function openEditPart(id) {
-    const p = parts.find(x => String(x.id) === String(id));
-    if (!p) return;
-
-    editPartId = p.id;
-    byId("editTitle").textContent = "แก้ไข PART";
-    byId("partCustomer").value = p.customer || "";
-    byId("partNo").value = p.part_no || "";
-
-    formPartProcesses = getPartProcesses(id).map(x => ({
-        id: x.id,
-        process_name: x.process_name || ""
-    }));
-
-    formCodes = getPartCodes(id).map(c => ({
-        id: c.id,
-        code: c.code || "",
-        part_name: c.part_name || "",
-        standard: c.standard || "",
-        min_qty: c.min_qty ?? "",
-        processes: getCodeProcesses(c.id).map(x => ({
-            id: x.id,
-            process_name: x.process_name || ""
-        }))
-    }));
-
-    renderPartProcesses();
-    renderCodeForm();
-    byId("editOverlay").classList.add("show");
+async function openEditPart(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    editPartId=p.id;byId("editTitle").textContent="แก้ไข PART";byId("partCustomer").value=p.customer||"";byId("partNo").value=p.part_no||"";
+    formPartProcesses=getPartProcesses(id).map(x=>({id:x.id,process_name:x.process_name||""}));
+    formCodes=getPartCodes(id).map(c=>({id:c.id,code:c.code||"",part_name:c.part_name||"",standard:c.standard||"",min_qty:c.min_qty??"",processes:getCodeProcesses(c.id).map(x=>({id:x.id,process_name:x.process_name||""}))}));
+    renderPartProcesses();renderCodeForm();byId("editOverlay").classList.add("show");
 }
 
-/* =========================
-   SAVE PART PROCESS
-========================= */
-
-async function saveCommonPartProcesses(list, partId) {
-    const existing = commonProcesses.filter(
-        x => String(x.part_id) === String(partId)
-    );
-
-    const keepIds = list.filter(x => x.id).map(x => String(x.id));
-
-    for (const old of existing) {
-        if (!keepIds.includes(String(old.id))) {
-            const { error } = await db.from(PART_PROCESS_TABLE)
-                .delete().eq("id", old.id);
-            if (error) throw error;
+/* Save processes: retain IDs, update existing, insert new, delete removed rows in this exact scope */
+async function saveProcessList(list,partId,codeId=null){
+    const existing=codeId?getCodeProcesses(codeId):getPartProcesses(partId);
+    const keepIds=list.filter(x=>x.id).map(x=>String(x.id));
+    for(const old of existing){
+        if(!keepIds.includes(String(old.id))){
+            const {error}=await db.from(PROCESS_TABLE).delete().eq("id",old.id);
+            if(error)throw error;
         }
     }
-
-    for (const item of list) {
-        const name = String(item.process_name || "").trim();
-
-        if (!name) {
-            if (item.id) {
-                const { error } = await db.from(PART_PROCESS_TABLE)
-                    .delete().eq("id", item.id);
-                if (error) throw error;
-            }
+    for(const item of list){
+        const name=String(item.process_name||"").trim();
+        if(!name){
+            if(item.id){const {error}=await db.from(PROCESS_TABLE).delete().eq("id",item.id);if(error)throw error}
             continue;
         }
-
-        if (item.id) {
-            const { error } = await db.from(PART_PROCESS_TABLE)
-                .update({ process_name: name })
-                .eq("id", item.id).eq("part_id", partId);
-            if (error) throw error;
-        } else {
-            const { error } = await db.from(PART_PROCESS_TABLE)
-                .insert({ part_id: partId, process_name: name });
-            if (error) throw error;
-        }
+        const payload={part_id:String(partId),code_id:codeId||null,process_name:name};
+        if(item.id){const {error}=await db.from(PROCESS_TABLE).update(payload).eq("id",item.id);if(error)throw error}
+        else{const {error}=await db.from(PROCESS_TABLE).insert(payload);if(error)throw error}
     }
 }
-
-/* =========================
-   SAVE CODE PROCESS
-========================= */
-
-async function saveCodeProcessList(list, partId, codeId) {
-    const existing = getCodeProcesses(codeId);
-    const keepIds = list.filter(x => x.id).map(x => String(x.id));
-
-    for (const old of existing) {
-        if (!keepIds.includes(String(old.id))) {
-            const { error } = await db.from(CODE_PROCESS_TABLE)
-                .delete().eq("id", old.id);
-            if (error) throw error;
-        }
-    }
-
-    for (const item of list) {
-        const name = String(item.process_name || "").trim();
-
-        if (!name) {
-            if (item.id) {
-                const { error } = await db.from(CODE_PROCESS_TABLE)
-                    .delete().eq("id", item.id);
-                if (error) throw error;
-            }
-            continue;
-        }
-
-        const payload = {
-            part_id: partId,
-            code_id: codeId,
-            process_name: name
-        };
-
-        if (item.id) {
-            const { error } = await db.from(CODE_PROCESS_TABLE)
-                .update(payload).eq("id", item.id);
-            if (error) throw error;
-        } else {
-            const { error } = await db.from(CODE_PROCESS_TABLE)
-                .insert(payload);
-            if (error) throw error;
-        }
-    }
-}
-
-/* =========================
-   SAVE ALL PART DATA
-   ไม่สร้าง QR อัตโนมัติ
-========================= */
-
-async function savePart() {
-    if (busy) return;
-    if (!db) db = getDB();
-
-    if (!db) {
-        toast("ไม่พบ Supabase Client");
-        return;
-    }
-
-    const customer = byId("partCustomer").value.trim();
-    const partNo = byId("partNo").value.trim();
-
-    if (!customer || !partNo) {
-        toast("กรุณากรอก Customer และ Part No");
-        return;
-    }
-
-    const seen = new Set();
-
-    for (const c of formCodes) {
-        const code = String(c.code || "").trim();
-
-        if (!code) {
-            toast("กรุณากรอก CODE ให้ครบ หรือ ลบรายการ CODE ที่ไม่ใช้");
-            return;
-        }
-
-        const k = code.toLowerCase();
-        if (seen.has(k)) {
-            toast("พบ CODE ซ้ำใน PART เดียวกัน: " + code);
-            return;
-        }
-        seen.add(k);
-    }
-
-    busy = true;
-    byId("saveButton").disabled = true;
-    byId("saveButton").textContent = "กำลังบันทึก...";
-
-    try {
-        let partId = editPartId;
-
-        if (partId) {
-            const { error } = await db.from(PART_TABLE)
-                .update({ customer, part_no: partNo }).eq("id", partId);
-            if (error) throw error;
-        } else {
-            const { data, error } = await db.from(PART_TABLE)
-                .insert({ customer, part_no: partNo })
-                .select("id").single();
-            if (error) throw error;
-            partId = data.id;
-        }
-
-        await saveCommonPartProcesses(formPartProcesses, partId);
-
-        const originalCodes = getPartCodes(partId);
-        const kept = [];
-
-        for (const c of formCodes) {
-            const payload = {
-                part_id: partId,
-                code: String(c.code || "").trim(),
-                part_name: String(c.part_name || "").trim() || null,
-                standard: String(c.standard || "").trim() || null,
-                min_qty: c.min_qty === "" || c.min_qty === null
-                    ? null : Number(c.min_qty)
-            };
-
-            let codeId = c.id;
-
-            if (codeId) {
-                const { error } = await db.from(CODE_TABLE)
-                    .update(payload).eq("id", codeId);
-                if (error) throw error;
-            } else {
-                const { data, error } = await db.from(CODE_TABLE)
-                    .insert(payload).select("id").single();
-                if (error) throw error;
-                codeId = data.id;
-            }
-
+async function savePart(){
+    if(busy)return;if(!db)db=getDB();if(!db){toast("ไม่พบ Supabase Client");return}
+    const customer=byId("partCustomer").value.trim(),partNo=byId("partNo").value.trim();
+    if(!customer||!partNo){toast("กรุณากรอก Customer และ Part No");return}
+    const seen=new Set();
+    for(const c of formCodes){const code=String(c.code||"").trim();if(!code){toast("กรุณากรอก CODE ให้ครบ หรือ ลบรายการ CODE ที่ไม่ใช้");return}const k=code.toLowerCase();if(seen.has(k)){toast("พบ CODE ซ้ำใน PART เดียวกัน: "+code);return}seen.add(k)}
+    busy=true;byId("saveButton").disabled=true;byId("saveButton").textContent="กำลังบันทึก...";
+    try{
+        let partId=editPartId;
+        if(partId){const {error}=await db.from(PART_TABLE).update({customer,part_no:partNo}).eq("id",partId);if(error)throw error}
+        else{const {data,error}=await db.from(PART_TABLE).insert({customer,part_no:partNo}).select("id").single();if(error)throw error;partId=data.id}
+        await saveProcessList(formPartProcesses,partId,null);
+        const originalCodes=getPartCodes(partId),kept=[];
+        for(const c of formCodes){
+            const payload={part_id:partId,code:String(c.code||"").trim(),part_name:String(c.part_name||"").trim()||null,standard:String(c.standard||"").trim()||null,min_qty:c.min_qty===""||c.min_qty===null?null:Number(c.min_qty)};
+            let codeId=c.id;
+            if(codeId){const {error}=await db.from(CODE_TABLE).update(payload).eq("id",codeId);if(error)throw error}
+            else{const {data,error}=await db.from(CODE_TABLE).insert(payload).select("id").single();if(error)throw error;codeId=data.id}
             kept.push(String(codeId));
-            await saveCodeProcessList(c.processes || [], partId, codeId);
+            await saveProcessList(c.processes||[],partId,codeId);
         }
-
-        for (const old of originalCodes) {
-            if (!kept.includes(String(old.id))) {
-                const { error: pe } = await db.from(CODE_PROCESS_TABLE)
-                    .delete().eq("code_id", old.id);
-                if (pe) throw pe;
-
-                const { error: ce } = await db.from(CODE_TABLE)
-                    .delete().eq("id", old.id);
-                if (ce) throw ce;
+        for(const old of originalCodes){
+            if(!kept.includes(String(old.id))){
+                const {error:pe}=await db.from(PROCESS_TABLE).delete().eq("code_id",old.id);if(pe)throw pe;
+                const {error:ce}=await db.from(CODE_TABLE).delete().eq("id",old.id);if(ce)throw ce;
             }
         }
-
-        toast("บันทึกข้อมูลเรียบร้อย");
-        byId("editOverlay").classList.remove("show");
-        await loadAll();
-
-    } catch (e) {
-        console.error(e);
-        toast("บันทึกไม่สำเร็จ: " + e.message);
-    } finally {
-        busy = false;
-        byId("saveButton").disabled = false;
-        byId("saveButton").textContent = "บันทึกข้อมูลทั้งหมด";
-    }
+        toast("บันทึกข้อมูลเรียบร้อย");byId("editOverlay").classList.remove("show");await loadAll();
+    }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message)}
+    finally{busy=false;byId("saveButton").disabled=false;byId("saveButton").textContent="บันทึกข้อมูลทั้งหมด"}
+}
+async function deletePart(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    if(!confirm(`ยืนยันลบ PART ${p.part_no} ?\nข้อมูล CODE และ Process ที่อยู่ภายใต้ PART นี้จะถูกลบด้วย`))return;
+    try{
+        const {error:pe}=await db.from(PROCESS_TABLE).delete().eq("part_id",String(id));if(pe)throw pe;
+        const {error:ce}=await db.from(CODE_TABLE).delete().eq("part_id",id);if(ce)throw ce;
+        const {error:de}=await db.from(PART_TABLE).delete().eq("id",id);if(de)throw de;
+        toast("ลบข้อมูลเรียบร้อย");await loadAll();
+    }catch(e){console.error(e);toast("ลบไม่สำเร็จ: "+e.message)}
 }
 
-/* =========================
-   DELETE PART
-========================= */
-
-async function deletePart(id) {
-    const p = parts.find(x => String(x.id) === String(id));
-    if (!p) return;
-
-    if (!confirm(`ยืนยันลบ PART ${p.part_no} ?\nข้อมูล CODE และ Process ที่อยู่ภายใต้ PART นี้จะถูกลบด้วย`)) return;
-
-    try {
-        const { error: routeError } = await db.from("tnc_part_qr_routes")
-            .delete().eq("part_id", id);
-        if (routeError) throw routeError;
-
-        const { error: commonError } = await db.from(PART_PROCESS_TABLE)
-            .delete().eq("part_id", id);
-        if (commonError) throw commonError;
-
-        const { error: oldProcessError } = await db.from(CODE_PROCESS_TABLE)
-            .delete().eq("part_id", id);
-        if (oldProcessError) throw oldProcessError;
-
-        const { error: codeError } = await db.from(CODE_TABLE)
-            .delete().eq("part_id", id);
-        if (codeError) throw codeError;
-
-        const { error: partError } = await db.from(PART_TABLE)
-            .delete().eq("id", id);
-        if (partError) throw partError;
-
-        toast("ลบข้อมูลเรียบร้อย");
-        await loadAll();
-
-    } catch (e) {
-        console.error(e);
-        toast("ลบไม่สำเร็จ: " + e.message);
-    }
+/* Detail */
+function showDetail(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    const pc=getPartCodes(id),pp=getPartProcesses(id);
+    let out=`<div class="detail-section"><h3>PART INFORMATION</h3><p><b>Customer:</b> ${escapeHTML(p.customer||"-")}</p><p><b>Part No:</b> <span class="part-no">${escapeHTML(p.part_no||"-")}</span></p></div>
+    <div class="detail-section"><h3>PART PROCESS</h3>${pp.length?pp.map(x=>`<span class="tag">${escapeHTML(x.process_name)}</span>`).join(""):'<span class="muted">ไม่มี PART Process</span>'}</div><div class="detail-section"><h3>CODE INFORMATION (${pc.length})</h3>`;
+    pc.forEach((c,i)=>{const cp=getCodeProcesses(c.id);out+=`<div class="detail-code"><b>CODE ${i+1}: ${escapeHTML(c.code||"-")}</b><p><b>Part Name:</b> ${escapeHTML(c.part_name||"-")}</p>${c.standard?`<p><b>Standard:</b> ${escapeHTML(c.standard)}</p>`:""}${c.min_qty!==null&&c.min_qty!==undefined?`<p><b>Min Qty:</b> ${escapeHTML(c.min_qty)}</p>`:""}<div style="margin-top:10px"><b style="font-size:12px">CODE PROCESS</b><br>${cp.length?cp.map(x=>`<span class="tag">${escapeHTML(x.process_name)}</span>`).join(""):'<span class="muted" style="font-size:12px">ไม่มี CODE Process</span>'}</div></div>`});
+    out+="</div>";byId("detailContent").innerHTML=out;byId("detailOverlay").classList.add("show");
 }
+function closeDetail(){byId("detailOverlay").classList.remove("show")}
 
-/* =========================
-   DETAIL
-========================= */
-
-function showDetail(id) {
-    const p = parts.find(x => String(x.id) === String(id));
-    if (!p) return;
-
-    const pc = getPartCodes(id);
-    const pp = getPartProcesses(id);
-
-    let out = `
-        <div class="detail-section">
-            <h3>PART INFORMATION</h3>
-            <p><b>Customer:</b> ${escapeHTML(p.customer || "-")}</p>
-            <p><b>Part No:</b> <span class="part-no">${escapeHTML(p.part_no || "-")}</span></p>
-        </div>
-        <div class="detail-section">
-            <h3>PART PROCESS</h3>
-            ${pp.length
-                ? pp.map(x => `<span class="tag">${escapeHTML(x.process_name)}</span>`).join("")
-                : '<span class="muted">ไม่มี PART Process</span>'}
-        </div>
-        <div class="detail-section">
-            <h3>CODE INFORMATION (${pc.length})</h3>`;
-
-    pc.forEach((c, i) => {
-        const cp = getCodeProcesses(c.id);
-        out += `
-            <div class="detail-code">
-                <b>CODE ${i + 1}: ${escapeHTML(c.code || "-")}</b>
-                <p><b>Part Name:</b> ${escapeHTML(c.part_name || "-")}</p>
-                ${c.standard ? `<p><b>Standard:</b> ${escapeHTML(c.standard)}</p>` : ""}
-                ${c.min_qty !== null && c.min_qty !== undefined
-                    ? `<p><b>Min Qty:</b> ${escapeHTML(c.min_qty)}</p>` : ""}
-                <div style="margin-top:10px">
-                    <b style="font-size:12px">CODE PROCESS</b><br>
-                    ${cp.length
-                        ? cp.map(x => `<span class="tag">${escapeHTML(x.process_name)}</span>`).join("")
-                        : '<span class="muted" style="font-size:12px">ไม่มี CODE Process</span>'}
-                </div>
-            </div>`;
-    });
-
-    out += "</div>";
-    byId("detailContent").innerHTML = out;
-    byId("detailOverlay").classList.add("show");
-}
-
-function closeDetail() {
-    byId("detailOverlay").classList.remove("show");
-}
-
-/* =========================
-   QR ROUTE MANAGER
-========================= */
-
-const QR_PRESETS = {
-    daily: {
-        name: "DAILY REPORT",
-        url: "https://lopofpki.github.io/Last-One/Daily%20Report.html",
-        param: "part"
-    },
-    pm: {
-        name: "PM CHECKLIST",
-        url: "https://lopofpki.github.io/Last-One/Pm/pm-check.html",
-        param: "id"
-    },
-    spare: {
-        name: "SPARE PARTS",
-        url: "https://lopofpki.github.io/Last-One/Spare/spare-parts.html",
-        param: "p"
-    }
+/* QR ROUTE MANAGER: multiple QR destinations per PART */
+const QR_PRESETS={
+    daily:{name:"DAILY REPORT",url:"https://lopofpki.github.io/Last-One/Daily%20Report.html",param:"part"},
+    pm:{name:"PM CHECKLIST",url:"https://lopofpki.github.io/Last-One/Pm/PM%20Checklist.html",param:"id"},
+    spare:{name:"SPARE PARTS",url:"https://lopofpki.github.io/Last-One/Spare-part/spare-parts.html",param:"p"}
 };
-
-function detectRoutePreset(url) {
-    const value = String(url || "");
-
-    if (/Daily(?:%20| )Report\.html/i.test(value)) return "daily";
-    if (/\/Pm\/pm-check\.html/i.test(value)) return "pm";
-    if (/\/Spare\/spare-parts\.html/i.test(value)) return "spare";
-
+function detectRoutePreset(url){
+    const value=String(url||"");
+    if(/Daily(?:%20| )Report\.html/i.test(value))return "daily";
+    if(/\/Pm\/(?:PM(?:%20| )Checklist|pm-check)\.html/i.test(value))return "pm";
+    if(/\/(?:Spare-part|Spare|spare)\/spare-parts\.html/i.test(value))return "spare";
     return "custom";
 }
-
-function isDailyRoute() {
-    return byId("routePreset").value === "daily" ||
-        /Daily(?:%20| )Report\.html/i.test(byId("routeUrl").value);
-}
-
-function renderRouteProcessOptions(selected = "") {
-    const box = byId("routeProcessGroup");
-    const select = byId("routeProcess");
-
-    box.style.display = isDailyRoute() ? "flex" : "none";
-
-    if (!isDailyRoute()) {
-        select.innerHTML = '<option value="">-- ไม่ใช้ Process --</option>';
-        select.value = "";
-        return;
-    }
-
-    select.innerHTML = '<option value="">กำลังโหลด Process...</option>';
+function isDailyRoute(){return byId("routePreset").value==="daily" || /Daily(?:%20| )Report\.html/i.test(byId("routeUrl").value);}
+function renderRouteProcessOptions(selected=""){
+    const box=byId("routeProcessGroup"),select=byId("routeProcess");
+    const list=commonProcesses.filter(x=>String(x.part_id)===String(routePartId));
+    box.style.display=isDailyRoute()?"flex":"none";
+    select.innerHTML='<option value="">กำลังตรวจสอบ Process...</option>';
+    if(!isDailyRoute())return;
+    // โหลดจากตารางกลางโดยตรงทุกครั้งที่เปิด/เปลี่ยนปลายทาง ป้องกันข้อมูล cache เก่า
     refreshRouteProcessOptions(selected);
 }
-
-async function refreshRouteProcessOptions(selected = "") {
-    const select = byId("routeProcess");
-    const partId = routePartId;
-    const requestId = ++routeProcessRequest;
-
-    if (!partId || !db) {
-        select.innerHTML = '<option value="">ไม่พบ PART ID</option>';
-        return;
-    }
-
-    select.disabled = true;
-    select.innerHTML = '<option value="">กำลังโหลด Process จากฐานข้อมูลกลาง...</option>';
-
-    try {
-        const { data, error } = await db.from(PART_PROCESS_TABLE)
+async function refreshRouteProcessOptions(selected=""){
+    const select=byId("routeProcess");
+    const partId=routePartId;
+    if(!partId || !db){select.innerHTML='<option value="">ไม่พบข้อมูล PART</option>';return;}
+    select.disabled=true;
+    select.innerHTML='<option value="">กำลังโหลด Process จากฐานข้อมูลกลาง...</option>';
+    try{
+        const {data,error}=await db.from("tnc_part_processes")
             .select("id,part_id,process_name")
-            .eq("part_id", Number(partId))
-            .order("process_name", { ascending: true });
-
-        if (error) throw error;
-
-        if (requestId !== routeProcessRequest ||
-            String(routePartId) !== String(partId)) return;
-
-        const fresh = data || [];
-
-        commonProcesses = commonProcesses
-            .filter(x => String(x.part_id) !== String(partId))
-            .concat(fresh);
-
-        updateStats();
-        renderTable();
-
-        if (!fresh.length) {
-            select.innerHTML =
-                `<option value="">ไม่พบ Process สำหรับ PART ID ${escapeHTML(partId)}</option>`;
-            toast("ไม่พบ Process สำหรับ PART ID " + partId);
-            return;
+            .eq("part_id",partId)
+            .order("process_name",{ascending:true});
+        if(error)throw error;
+        if(String(routePartId)!==String(partId))return;
+        const fresh=data||[];
+        commonProcesses=commonProcesses.filter(x=>String(x.part_id)!==String(partId)).concat(fresh);
+        if(!fresh.length){
+            select.innerHTML='<option value="">ไม่พบ Process สำหรับ PART ID '+escapeHTML(partId)+'</option>';
+            toast('ไม่พบ Process ใน tnc_part_processes สำหรับ PART ID '+partId);
+        }else{
+            select.innerHTML='<option value="">-- เลือก Process --</option>'+fresh.map(x=>`<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`).join("");
+            if(selected && fresh.some(x=>String(x.process_name)===String(selected)))select.value=selected;
         }
-
-        select.innerHTML =
-            '<option value="">-- เลือก Process --</option>' +
-            fresh.map(x =>
-                `<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`
-            ).join("");
-
-        if (selected && fresh.some(x => String(x.process_name) === String(selected))) {
-            select.value = selected;
-        }
-
-    } catch (error) {
-        console.error("Load PART PROCESS failed:", error);
-        if (requestId === routeProcessRequest) {
-            select.innerHTML = '<option value="">โหลด Process ไม่สำเร็จ</option>';
-            toast("อ่าน tnc_part_processes ไม่สำเร็จ: " + error.message);
-        }
-    } finally {
-        if (requestId === routeProcessRequest) {
-            select.disabled = false;
-        }
+    }catch(error){
+        console.error('Load common PART processes failed:',error);
+        select.innerHTML='<option value="">โหลด Process ไม่สำเร็จ: '+escapeHTML(error.message)+'</option>';
+        toast('อ่าน tnc_part_processes ไม่สำเร็จ: '+error.message);
+    }finally{
+        if(String(routePartId)===String(partId))select.disabled=false;
     }
 }
-
-function getPartRoutes(partId) {
-    return qrRoutes.filter(r => String(r.part_id) === String(partId));
+function getPartRoutes(partId){return qrRoutes.filter(r=>String(r.part_id)===String(partId));}
+function openQrManager(id){
+    const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
+    routePartId=p.id;editingRouteId=null;
+    byId("routePartInfo").innerHTML=`<b>${escapeHTML(p.customer||"")}</b> · <span class="part-no">${escapeHTML(p.part_no||"")}</span>`;
+    byId("routeOverlay").classList.add("show");resetRouteForm();renderSavedRoutes();
 }
-
-function openQrManager(id) {
-    const p = parts.find(x => String(x.id) === String(id));
-    if (!p) return;
-
-    routePartId = p.id;
-    editingRouteId = null;
-
-    byId("routePartInfo").innerHTML =
-        `<b>${escapeHTML(p.customer || "")}</b> · <span class="part-no">${escapeHTML(p.part_no || "")}</span>`;
-
-    byId("routeOverlay").classList.add("show");
-
-    resetRouteForm();
-    renderSavedRoutes();
-}
-
-function closeRouteManager() {
-    byId("routeOverlay").classList.remove("show");
-    routePartId = null;
-    editingRouteId = null;
-    routeProcessRequest++;
-}
-
-function applyRoutePreset() {
-    const key = byId("routePreset").value;
-
-    if (QR_PRESETS[key]) {
-        const x = QR_PRESETS[key];
-        byId("routeName").value = x.name;
-        byId("routeUrl").value = x.url;
-        byId("routeParam").value = x.param;
-    } else {
-        // Custom ต้องไม่ใส่ URL หรือชื่อ QR ของ Daily ให้อัตโนมัติ
-        byId("routeName").value = "";
-        byId("routeUrl").value = "";
-        byId("routeParam").value = "part";
+function closeRouteManager(){byId("routeOverlay").classList.remove("show");routePartId=null;editingRouteId=null;}
+function applyRoutePreset(){
+    const key=byId("routePreset").value;
+    if(QR_PRESETS[key]){
+        const x=QR_PRESETS[key];byId("routeName").value=x.name;byId("routeUrl").value=x.url;byId("routeParam").value=x.param;
     }
-
     renderRouteProcessOptions();
 }
-
-function resetRouteForm() {
-    editingRouteId = null;
-
-    byId("routeTitle").textContent = "กำหนดปลายทาง QR";
-
-    // จุดสำคัญ: ค่าเริ่มต้นเป็น CUSTOM ไม่ใช่ DAILY
-    byId("routePreset").value = "custom";
-    byId("routeName").value = "";
-    byId("routeUrl").value = "";
-    byId("routeParam").value = "part";
-    byId("routeActive").value = "true";
-    byId("routeProcess").innerHTML = '<option value="">-- ไม่ใช้ Process --</option>';
-    byId("routeSaveButton").textContent = "บันทึก QR";
-
-    renderRouteProcessOptions();
+function resetRouteForm(){
+    editingRouteId=null;byId("routeTitle").textContent="กำหนดปลายทาง QR";byId("routeName").value="";byId("routePreset").value="custom";byId("routeUrl").value="";byId("routeParam").value="part";byId("routeProcess").innerHTML="<option value=\"\">-- ไม่ใช้ Process --</option>";byId("routeProcessGroup").style.display="none";byId("routeActive").value="true";byId("routeSaveButton").textContent="บันทึก QR";
 }
-
-function editQrRoute(id) {
-    const r = qrRoutes.find(x => String(x.id) === String(id));
-    if (!r) return;
-
-    editingRouteId = r.id;
-
-    byId("routeTitle").textContent = "แก้ไขปลายทาง QR";
-    byId("routeName").value = r.qr_name || "";
-    byId("routeUrl").value = r.target_url || "";
-    byId("routeParam").value = r.part_param || "part";
-    byId("routeActive").value = String(r.active !== false);
-
-    const preset = detectRoutePreset(r.target_url);
-    byId("routePreset").value = preset;
-
-    if (preset === "daily") {
-        byId("routeUrl").value = QR_PRESETS.daily.url;
-        byId("routeParam").value = "part";
-    } else if (preset === "pm") {
-        byId("routeUrl").value = QR_PRESETS.pm.url;
-        byId("routeParam").value = "id";
-    } else if (preset === "spare") {
-        byId("routeUrl").value = QR_PRESETS.spare.url;
-        byId("routeParam").value = "p";
+function editQrRoute(id){
+    const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r)return;
+    editingRouteId=r.id;byId("routeTitle").textContent="แก้ไขปลายทาง QR";byId("routeName").value=r.qr_name||"";byId("routeUrl").value=r.target_url||"";byId("routeParam").value=r.part_param||"part";byId("routeActive").value=String(r.active!==false);byId("routePreset").value="custom";
+    let savedProcess="";try{savedProcess=new URL(r.target_url,location.href).searchParams.get("process")||"";}catch(e){}
+    // URL ปลายทางที่เป็น Daily Report จะแสดงช่อง Process แม้เคยบันทึกเป็น Custom
+    if((r.target_url||"").includes("Daily%20Report.html")||(r.target_url||"").includes("Daily Report.html")){
+        byId("routePreset").value="daily";
+        byId("routeUrl").value=QR_PRESETS.daily.url;
+        byId("routeParam").value="part";
     }
-
-    let savedProcess = "";
-    try {
-        savedProcess = new URL(r.target_url, location.href)
-            .searchParams.get("process") || "";
-    } catch (e) {}
-
-    renderRouteProcessOptions(savedProcess);
-    byId("routeSaveButton").textContent = "บันทึกการแก้ไข";
+    renderRouteProcessOptions(savedProcess);byId("routeSaveButton").textContent="บันทึกการแก้ไข";
 }
-
-function renderSavedRoutes() {
-    const list = getPartRoutes(routePartId);
-    const box = byId("savedRouteList");
-
-    if (!list.length) {
-        box.innerHTML =
-            '<div class="empty" style="padding:20px">PART นี้ยังไม่มี QR ที่กำหนดปลายทางไว้ กรุณาเพิ่ม QR ด้านบน</div>';
-        return;
-    }
-
-    const part = parts.find(p => String(p.id) === String(routePartId));
-
-    box.innerHTML = list.map(r => {
-        let preview = r.target_url;
-
-        if (part) {
-            try {
-                preview = buildRouteUrl(r, part);
-            } catch (e) {}
-        }
-
-        return `
-            <div class="route-item">
-                <div class="route-meta">
-                    <b>
-                        ${escapeHTML(r.qr_name)}
-                        <span class="route-status ${r.active === false ? "off" : ""}">
-                            ${r.active === false ? "ปิดใช้งาน" : "เปิดใช้งาน"}
-                        </span>
-                    </b>
-                    <small>${escapeHTML(preview)}</small>
-                </div>
-                <div class="route-actions">
-                    <button class="btn btn-primary btn-small"
-                        onclick="generateSavedRoute('${escapeHTML(r.id)}')">สร้าง QR</button>
-                    <button class="btn btn-light btn-small"
-                        onclick="editQrRoute('${escapeHTML(r.id)}')">แก้ไข</button>
-                    <button class="btn btn-danger btn-small"
-                        onclick="deleteQrRoute('${escapeHTML(r.id)}')">ลบ</button>
-                </div>
-            </div>`;
+function renderSavedRoutes(){
+    const list=getPartRoutes(routePartId),box=byId("savedRouteList");
+    if(!list.length){box.innerHTML='<div class="empty" style="padding:20px">PART นี้ยังไม่มี QR ที่กำหนดปลายทางไว้</div>';return;}
+    const part=parts.find(p=>String(p.id)===String(routePartId));
+    box.innerHTML=list.map(r=>{
+        let preview=r.target_url;
+        if(part){try{preview=buildRouteUrl(r,part)}catch(e){}}
+        return `<div class="route-item"><div class="route-meta"><b>${escapeHTML(r.qr_name)} <span class="route-status ${r.active===false?'off':''}">${r.active===false?'ปิดใช้งาน':'เปิดใช้งาน'}</span></b><small>${escapeHTML(preview)}</small></div><div class="route-actions"><button class="btn btn-primary btn-small" onclick="generateSavedRoute('${escapeHTML(r.id)}')">สร้าง QR</button><button class="btn btn-light btn-small" onclick="editQrRoute('${escapeHTML(r.id)}')">แก้ไข</button><button class="btn btn-danger btn-small" onclick="deleteQrRoute('${escapeHTML(r.id)}')">ลบ</button></div></div>`;
     }).join("");
 }
-
-/* =========================
-   SAVE QR ROUTE
-   หนึ่ง PART มี QR ได้หลายรายการ
-========================= */
-
-async function saveQrRoute() {
-    if (!db) db = getDB();
-
-    if (!db || !routePartId) {
-        toast("ไม่พบ Supabase หรือ PART ID");
-        return;
+async function saveQrRoute(){
+    if(!db)db=getDB();if(!db||!routePartId)return;
+    const qr_name=byId("routeName").value.trim(),target_url=byId("routeUrl").value.trim(),part_param=byId("routeParam").value,active=byId("routeActive").value==="true";
+    if(!qr_name||!target_url){toast("กรุณากรอกชื่อ QR และ URL ปลายทาง");return;}
+    let parsed;try{parsed=new URL(target_url,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
+    if(!["http:","https:"].includes(parsed.protocol)){toast("URL ต้องขึ้นต้นด้วย http:// หรือ https://");return;}
+    if(isDailyRoute()){
+        const selectedProcess=byId("routeProcess").value;
+        const valid=commonProcesses.some(x=>String(x.part_id)===String(routePartId)&&String(x.process_name)===String(selectedProcess));
+        if(!selectedProcess||!valid){toast("กรุณาเลือก Process ที่มีอยู่ในฐานข้อมูลกลางของ PART นี้");return;}
+        parsed.searchParams.set("process",selectedProcess);
+    }else{
+        parsed.searchParams.delete("process");
     }
-
-    const qr_name = byId("routeName").value.trim();
-    const target_url = byId("routeUrl").value.trim();
-    const part_param = byId("routeParam").value;
-    const active = byId("routeActive").value === "true";
-
-    if (!qr_name || !target_url) {
-        toast("กรุณากรอกชื่อ QR และ URL ปลายทาง");
-        return;
-    }
-
-    let parsed;
-
-    try {
-        parsed = new URL(target_url, location.href);
-    } catch (e) {
-        toast("URL ปลายทางไม่ถูกต้อง");
-        return;
-    }
-
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-        toast("URL ต้องขึ้นต้นด้วย http:// หรือ https://");
-        return;
-    }
-
-    const button = byId("routeSaveButton");
-    const wasEditing = !!editingRouteId;
-    button.disabled = true;
-
-    try {
-        if (isDailyRoute()) {
-            const selectedProcess = byId("routeProcess").value;
-
-            if (!selectedProcess) {
-                throw new Error("กรุณาเลือก Process สำหรับ Daily Report");
-            }
-
-            const { data, error } = await db.from(PART_PROCESS_TABLE)
-                .select("id,part_id,process_name")
-                .eq("part_id", Number(routePartId))
-                .eq("process_name", selectedProcess)
-                .maybeSingle();
-
-            if (error) throw error;
-
-            if (!data) {
-                throw new Error(
-                    "ไม่พบ Process " + selectedProcess +
-                    " สำหรับ PART ID " + routePartId
-                );
-            }
-
-            parsed.searchParams.set("process", data.process_name);
-        } else {
-            parsed.searchParams.delete("process");
-        }
-
-        const payload = {
-            part_id: routePartId,
-            qr_name,
-            target_url: parsed.href,
-            part_param,
-            active
-        };
-
+    const payload={part_id:routePartId,qr_name,target_url:parsed.href,part_param,active};
+    const button=byId("routeSaveButton");button.disabled=true;
+    try{
         let result;
-
-        if (editingRouteId) {
-            // แก้ไขแถวเดิมตาม ID
-            result = await db.from("tnc_part_qr_routes")
-                .update(payload)
-                .eq("id", editingRouteId)
-                .select("*")
-                .single();
-
-        } else {
-            // ตรวจชื่อ QR ซ้ำภายใน PART เดียวกันก่อน
-            const { data: duplicate, error: findError } = await db
-                .from("tnc_part_qr_routes")
-                .select("*")
-                .eq("part_id", routePartId)
-                .eq("qr_name", qr_name)
-                .maybeSingle();
-
-            if (findError) throw findError;
-
-            if (duplicate) {
-                // ถ้าชื่อซ้ำ ให้แก้ไขรายการเดิมแทนการ INSERT ซ้ำ
-                result = await db.from("tnc_part_qr_routes")
-                    .update(payload)
-                    .eq("id", duplicate.id)
-                    .select("*")
-                    .single();
-            } else {
-                // ชื่อใหม่ เพิ่ม QR ใหม่ใน PART เดิมได้
-                result = await db.from("tnc_part_qr_routes")
-                    .insert(payload)
-                    .select("*")
-                    .single();
-            }
-        }
-
-        if (result.error) throw result.error;
-
-        const idx = qrRoutes.findIndex(
-            x => String(x.id) === String(result.data.id)
-        );
-
-        if (idx >= 0) {
-            qrRoutes[idx] = result.data;
-        } else {
-            qrRoutes.push(result.data);
-        }
-
-        toast(wasEditing ? "แก้ไข QR เรียบร้อย" : "บันทึก QR เรียบร้อย");
-
-        resetRouteForm();
-        renderSavedRoutes();
-        renderTable();
-
-    } catch (e) {
-        console.error(e);
-        toast("บันทึก QR ไม่สำเร็จ: " + e.message);
-    } finally {
-        button.disabled = false;
-        button.textContent = editingRouteId ? "บันทึกการแก้ไข" : "บันทึก QR";
-    }
+        if(editingRouteId)result=await db.from("tnc_part_qr_routes").update(payload).eq("id",editingRouteId).select("*").single();
+        else result=await db.from("tnc_part_qr_routes").insert(payload).select("*").single();
+        if(result.error)throw result.error;
+        const idx=qrRoutes.findIndex(x=>String(x.id)===String(result.data.id));if(idx>=0)qrRoutes[idx]=result.data;else qrRoutes.push(result.data);
+        toast("บันทึกปลายทาง QR เรียบร้อย");resetRouteForm();renderSavedRoutes();renderTable();
+    }catch(e){console.error(e);toast("บันทึก QR ไม่สำเร็จ: "+e.message)}finally{button.disabled=false;}
 }
-
-async function deleteQrRoute(id) {
-    const r = qrRoutes.find(x => String(x.id) === String(id));
-
-    if (!r || !confirm(`ลบ QR ${r.qr_name} ของ PART นี้หรือไม่?`)) return;
-
-    try {
-        const { error } = await db.from("tnc_part_qr_routes")
-            .delete().eq("id", id);
-
-        if (error) throw error;
-
-        qrRoutes = qrRoutes.filter(x => String(x.id) !== String(id));
-
-        renderSavedRoutes();
-        renderTable();
-        toast("ลบ QR เรียบร้อย");
-
-    } catch (e) {
-        console.error(e);
-        toast("ลบ QR ไม่สำเร็จ: " + e.message);
-    }
+async function deleteQrRoute(id){
+    const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r||!confirm(`ลบ QR ${r.qr_name} ของ PART นี้หรือไม่?`))return;
+    try{const {error}=await db.from("tnc_part_qr_routes").delete().eq("id",id);if(error)throw error;qrRoutes=qrRoutes.filter(x=>String(x.id)!==String(id));renderSavedRoutes();renderTable();toast("ลบ QR เรียบร้อย");}
+    catch(e){toast("ลบ QR ไม่สำเร็จ: "+e.message)}
 }
-
-/* =========================
-   BUILD QR URL
-========================= */
-
-function buildRouteUrl(route, part) {
-    const u = new URL(route.target_url, location.href);
-
-    if (u.hostname === "lopofpki.github.io" &&
-        !u.pathname.startsWith("/Last-One/")) {
-        u.pathname = "/Last-One" +
-            (u.pathname.startsWith("/") ? u.pathname : "/" + u.pathname);
+function buildRouteUrl(route,part){
+    const u=new URL(route.target_url,location.href);
+    if(u.hostname==="lopofpki.github.io"){
+        const path=u.pathname;
+        const known={
+            "/Daily Report.html":"/Last-One/Daily%20Report.html",
+            "/Daily%20Report.html":"/Last-One/Daily%20Report.html",
+            "/Pm/PM Checklist.html":"/Last-One/Pm/PM%20Checklist.html",
+            "/Pm/PM%20Checklist.html":"/Last-One/Pm/PM%20Checklist.html",
+            "/Pm/pm-check.html":"/Last-One/Pm/PM%20Checklist.html",
+            "/Spare-part/spare-parts.html":"/Last-One/Spare-part/spare-parts.html",
+            "/Spare/spare-parts.html":"/Last-One/Spare-part/spare-parts.html",
+            "/spare/spare-parts.html":"/Last-One/Spare-part/spare-parts.html"
+        };
+        if(known[path])u.pathname=known[path];
+        else if(!path.startsWith("/Last-One/"))u.pathname="/Last-One"+(path.startsWith("/")?path:"/"+path);
     }
-
-    u.searchParams.set(route.part_param || "part", part.part_no);
+    u.searchParams.set(route.part_param||"part",part.part_no);
     return u.href;
 }
-
-function generateSavedRoute(id) {
-    const route = qrRoutes.find(x => String(x.id) === String(id));
-    const part = parts.find(x => String(x.id) === String(route?.part_id));
-
-    if (!route || !part) return;
-
-    if (route.active === false) {
-        toast("QR นี้ถูกปิดใช้งานอยู่");
-        return;
-    }
-
-    showQRList([{ part, route }]);
+function generateSavedRoute(id){
+    const route=qrRoutes.find(x=>String(x.id)===String(id));const part=parts.find(x=>String(x.id)===String(route?.part_id));
+    if(!route||!part)return;if(route.active===false){toast("QR นี้ถูกปิดใช้งานอยู่");return;}
+    showQRList([{part,route}]);
 }
-
-function createAllQR() {
-    const list = qrRoutes
-        .filter(r => r.active !== false)
-        .map(route => ({
-            part: parts.find(p => String(p.id) === String(route.part_id)),
-            route
-        }))
-        .filter(x => x.part);
-
-    if (!list.length) {
-        toast("ยังไม่มี QR ที่เปิดใช้งาน กรุณาตั้งค่าปลายทางในแต่ละ PART ก่อน");
-        return;
-    }
-
-    showQRList(list);
+function createAllQR(){
+    const list=qrRoutes.filter(r=>r.active!==false).map(route=>({part:parts.find(p=>String(p.id)===String(route.part_id)),route})).filter(x=>x.part);
+    if(!list.length){toast("ยังไม่มี QR ที่เปิดใช้งาน กรุณาตั้งค่าปลายทางในแต่ละ PART ก่อน");return;}showQRList(list);
 }
-
-function createPartQR(id) {
-    openQrManager(id);
-}
-
-function showQRList(list) {
-    const panel = byId("qrPanel");
-    const area = byId("printArea");
-
-    area.innerHTML = "";
-    panel.style.display = "block";
-
-    list.forEach(item => {
-        const p = item.part || item;
-        const route = item.route || null;
-
-        if (!route) return;
-
-        const card = document.createElement("div");
-        const qr = document.createElement("div");
-        const title = document.createElement("strong");
-        const customer = document.createElement("small");
-        const routeName = document.createElement("small");
-
-        card.className = "qr-card";
-        qr.className = "qr-box";
-
-        title.textContent = p.part_no || "-";
-        customer.textContent = p.customer || "";
-        routeName.textContent = route.qr_name || "";
-
-        card.append(title, qr, routeName, customer);
-        area.appendChild(card);
-
-        new QRCode(qr, {
-            text: buildRouteUrl(route, p),
-            width: 145,
-            height: 145,
-            correctLevel: QRCode.CorrectLevel.H
-        });
+function createPartQR(id){openQrManager(id)}
+function showQRList(list){
+    const panel=byId("qrPanel"),area=byId("printArea");area.innerHTML="";panel.style.display="block";
+    list.forEach(item=>{
+        const p=item.part||item,route=item.route||null;if(!route)return;
+        const card=document.createElement("div"),qr=document.createElement("div"),title=document.createElement("strong"),customer=document.createElement("small"),routeName=document.createElement("small");
+        card.className="qr-card";qr.className="qr-box";title.textContent=p.part_no||"-";customer.textContent=p.customer||"";routeName.textContent=route.qr_name||"";
+        card.append(title,qr,routeName,customer);area.appendChild(card);
+        new QRCode(qr,{text:buildRouteUrl(route,p),width:145,height:145,correctLevel:QRCode.CorrectLevel.H});
     });
-
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-
-function closeQR() {
-    byId("qrPanel").style.display = "none";
-    byId("printArea").innerHTML = "";
-}
-
-function printQR() {
-    if (!byId("printArea").children.length) {
-        toast("กรุณาสร้าง QR ก่อน");
-        return;
-    }
-
-    document.body.classList.add("printing-qr");
-    window.print();
-
-    setTimeout(() => {
-        document.body.classList.remove("printing-qr");
-    }, 700);
-}
-
-function downloadAllQR() {
-    const cards = [...byId("printArea").querySelectorAll(".qr-card")];
-
-    if (!cards.length) {
-        toast("กรุณาสร้าง QR ก่อน");
-        return;
-    }
-
-    cards.forEach(card => {
-        const canvas = card.querySelector("canvas");
-        const img = card.querySelector("img");
-        const src = canvas ? canvas.toDataURL("image/png") : img?.src;
-
-        if (!src) return;
-
-        const a = document.createElement("a");
-        const no = card.querySelector("strong")?.textContent || "PART";
-        const name = card.querySelectorAll("small")[0]?.textContent || "QR";
-
-        a.href = src;
-        a.download = `QR-${no}-${name.replace(/[^a-z0-9ก-๙_-]/gi, "_")}.png`;
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-    });
-
+function closeQR(){byId("qrPanel").style.display="none";byId("printArea").innerHTML=""}
+function printQR(){if(!byId("printArea").children.length){toast("กรุณาสร้าง QR ก่อน");return}document.body.classList.add("printing-qr");window.print();setTimeout(()=>document.body.classList.remove("printing-qr"),700)}
+function downloadAllQR(){
+    const cards=[...byId("printArea").querySelectorAll(".qr-card")];if(!cards.length){toast("กรุณาสร้าง QR ก่อน");return}
+    cards.forEach(card=>{const canvas=card.querySelector("canvas"),img=card.querySelector("img"),src=canvas?canvas.toDataURL("image/png"):img?.src;if(!src)return;const a=document.createElement("a"),no=card.querySelector("strong")?.textContent||"PART",name=card.querySelectorAll("small")[0]?.textContent||"QR";a.href=src;a.download=`QR-${no}-${name.replace(/[^a-z0-9ก-๙_-]/gi,'_')}.png`;document.body.appendChild(a);a.click();a.remove()});
     toast("เริ่มดาวน์โหลด QR แล้ว");
 }
-
-/* =========================
-   EVENT LISTENERS
-========================= */
-
-byId("routePreset").addEventListener("change", () => {
-    const key = byId("routePreset").value;
-
-    if (key === "custom") {
-        byId("routeName").value = "";
-        byId("routeUrl").value = "";
-        byId("routeParam").value = "part";
-        renderRouteProcessOptions();
-    } else {
-        applyRoutePreset();
-    }
-});
-
-byId("routeUrl").addEventListener("change", () => {
-    renderRouteProcessOptions();
-});
-
-window.addEventListener("DOMContentLoaded", () => {
-    db = getDB();
-    loadAll();
-});
+byId("routePreset").addEventListener("change",()=>{if(byId("routePreset").value!=="custom")applyRoutePreset();else renderRouteProcessOptions()});
+byId("routeUrl").addEventListener("change",()=>renderRouteProcessOptions());
+window.addEventListener("DOMContentLoaded",()=>{db=getDB();loadAll()});
 </script>
-
 <script src="./assets/js/tnc-portal.js"></script>
 </body>
 </html>
