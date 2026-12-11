@@ -279,9 +279,40 @@ function renderRouteProcessOptions(selected=""){
     const box=byId("routeProcessGroup"),select=byId("routeProcess");
     const list=commonProcesses.filter(x=>String(x.part_id)===String(routePartId));
     box.style.display=isDailyRoute()?"flex":"none";
-    select.innerHTML='<option value="">-- เลือก Process --</option>'+list.map(x=>`<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`).join("");
-    if(selected)select.value=selected;
-    if(isDailyRoute()&&!list.length)select.innerHTML='<option value="">PART นี้ยังไม่มี Process ใน tnc_part_processes</option>';
+    select.innerHTML='<option value="">กำลังตรวจสอบ Process...</option>';
+    if(!isDailyRoute())return;
+    // โหลดจากตารางกลางโดยตรงทุกครั้งที่เปิด/เปลี่ยนปลายทาง ป้องกันข้อมูล cache เก่า
+    refreshRouteProcessOptions(selected);
+}
+async function refreshRouteProcessOptions(selected=""){
+    const select=byId("routeProcess");
+    const partId=routePartId;
+    if(!partId || !db){select.innerHTML='<option value="">ไม่พบข้อมูล PART</option>';return;}
+    select.disabled=true;
+    select.innerHTML='<option value="">กำลังโหลด Process จากฐานข้อมูลกลาง...</option>';
+    try{
+        const {data,error}=await db.from("tnc_part_processes")
+            .select("id,part_id,process_name")
+            .eq("part_id",partId)
+            .order("process_name",{ascending:true});
+        if(error)throw error;
+        if(String(routePartId)!==String(partId))return;
+        const fresh=data||[];
+        commonProcesses=commonProcesses.filter(x=>String(x.part_id)!==String(partId)).concat(fresh);
+        if(!fresh.length){
+            select.innerHTML='<option value="">ไม่พบ Process สำหรับ PART ID '+escapeHTML(partId)+'</option>';
+            toast('ไม่พบ Process ใน tnc_part_processes สำหรับ PART ID '+partId);
+        }else{
+            select.innerHTML='<option value="">-- เลือก Process --</option>'+fresh.map(x=>`<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`).join("");
+            if(selected && fresh.some(x=>String(x.process_name)===String(selected)))select.value=selected;
+        }
+    }catch(error){
+        console.error('Load common PART processes failed:',error);
+        select.innerHTML='<option value="">โหลด Process ไม่สำเร็จ: '+escapeHTML(error.message)+'</option>';
+        toast('อ่าน tnc_part_processes ไม่สำเร็จ: '+error.message);
+    }finally{
+        if(String(routePartId)===String(partId))select.disabled=false;
+    }
 }
 function getPartRoutes(partId){return qrRoutes.filter(r=>String(r.part_id)===String(partId));}
 function openQrManager(id){
