@@ -639,14 +639,15 @@ tbody tr:hover td { background:#fafcff; }
 </div>
 
 <script>
+
 "use strict";
 
 // ==========================================
 // 1. SUPABASE CONNECTION
-// ใช้ Supabase กลางของโปรเจกต์ใหม่
 // ==========================================
 
 const supabaseClient = window.TNC?.db;
+const TABLE_NAME = "tnc_pm_checklists";
 
 let allRecords = [];
 let filteredRecords = [];
@@ -671,7 +672,7 @@ function numberValue(value) {
 }
 
 function getResults(record) {
-    let results = record.results;
+    let results = record?.results;
 
     if (typeof results === "string") {
         try {
@@ -681,21 +682,46 @@ function getResults(record) {
         }
     }
 
-    return Array.isArray(results) ? results : [];
+    // รองรับ JSONB ที่เป็น Array
+    if (Array.isArray(results)) return results;
+
+    // รองรับกรณี JSONB เก็บเป็น Object
+    if (results && typeof results === "object") {
+        if (Array.isArray(results.items)) return results.items;
+        if (Array.isArray(results.results)) return results.results;
+
+        return Object.entries(results).map(([key, value]) => {
+            if (value && typeof value === "object") {
+                return {
+                    no: value.no ?? key,
+                    ...value
+                };
+            }
+
+            return {
+                no: key,
+                item: key,
+                result: value
+            };
+        });
+    }
+
+    return [];
 }
 
 function normalizeResult(value) {
-    const result = String(value ?? "").trim();
+    const result = String(value ?? "").trim().toUpperCase();
 
-    if (result === "ปกติ") return "ปกติ";
-    if (result === "ผิดปกติ") return "ผิดปกติ";
-    if (result.toUpperCase() === "N/A") return "N/A";
+    if (["ปกติ","NORMAL","PASS","OK"].includes(result)) return "ปกติ";
+    if (["ผิดปกติ","DEFECT","NG","FAIL"].includes(result)) return "ผิดปกติ";
+    if (["N/A","NA"].includes(result)) return "N/A";
 
     return "ยังไม่ตรวจ";
 }
 
 function getCounts(record) {
     const results = getResults(record);
+
     const calculated = {
         normal:0,
         defect:0,
@@ -704,7 +730,9 @@ function getCounts(record) {
     };
 
     results.forEach(item => {
-        const result = normalizeResult(item.result);
+        const result = normalizeResult(
+            item.result ?? item.status ?? item.value
+        );
 
         if (result === "ปกติ") calculated.normal++;
         else if (result === "ผิดปกติ") calculated.defect++;
@@ -761,22 +789,18 @@ function dateToISO(value) {
 
 function formatDate(value) {
     const iso = dateToISO(value);
-
     if (!iso) return value || "-";
 
     const [year,month,day] = iso.split("-");
-
     return `${day}/${month}/${year}`;
 }
 
-// ฐานข้อมูลใหม่ใช้ duration_minutes เป็น INTEGER
 function getDurationMinutes(value) {
     if (value === null || value === undefined || value === "") {
         return null;
     }
 
     const minutes = Number(value);
-
     return Number.isFinite(minutes) ? minutes : null;
 }
 
@@ -794,11 +818,16 @@ function formatTime(value) {
 }
 
 // ==========================================
-// 4. BOOLEAN FLAGS
+// 4. PM TEXT VALUES
+// คอลัมน์ PM ใน Supabase เป็น TEXT
 // ==========================================
 
 function flagText(value) {
-    return value === true ? "ใช่" : "ไม่ใช่";
+    if (value === null || value === undefined || value === "") {
+        return "-";
+    }
+
+    return String(value);
 }
 
 // ==========================================
@@ -807,21 +836,19 @@ function flagText(value) {
 
 function showError(message) {
     const box = document.getElementById("errorBox");
-
     box.style.display = "block";
     box.textContent = message;
 }
 
 function hideError() {
     const box = document.getElementById("errorBox");
-
     box.style.display = "none";
     box.textContent = "";
 }
 
 // ==========================================
-// 6. LOAD DATA FROM NEW TABLE
-// die_pm_checklists
+// 6. LOAD DATA
+// ใช้ตารางจริง tnc_pm_checklists
 // ==========================================
 
 async function loadHistory() {
@@ -830,8 +857,7 @@ async function loadHistory() {
     if (!supabaseClient) {
         showError(
             "ไม่พบ Supabase Client\n\n" +
-            "กรุณาตรวจสอบไฟล์ assets/js/supabase.js\n" +
-            "และตรวจสอบว่าโหลด Supabase JS ก่อนโหลดไฟล์นี้"
+            "กรุณาตรวจสอบไฟล์ ../assets/js/supabase.js"
         );
         return;
     }
@@ -852,12 +878,11 @@ async function loadHistory() {
         let from = 0;
         const pageSize = 1000;
 
-        // โหลดข้อมูลเป็นชุด รองรับข้อมูลมากกว่า 1,000 รายการ
         while (true) {
             const to = from + pageSize - 1;
 
             const {data,error} = await supabaseClient
-                .from("die_pm_checklists")
+                .from(TABLE_NAME)
                 .select("*")
                 .order("check_date",{ascending:false})
                 .order("created_at",{ascending:false})
@@ -875,7 +900,6 @@ async function loadHistory() {
         }
 
         allRecords = records;
-
         renderHistory();
 
     } catch (error) {
@@ -891,9 +915,9 @@ async function loadHistory() {
             "รายละเอียด: " + (error.message || error) +
             (error.code ? "\nรหัส: " + error.code : "") +
             "\n\nกรุณาตรวจสอบ:\n" +
-            "1. ตาราง die_pm_checklists\n" +
-            "2. Supabase RLS Policy\n" +
-            "3. การเชื่อมต่อไฟล์ assets/js/supabase.js"
+            "1. ตาราง tnc_pm_checklists\n" +
+            "2. สิทธิ์ SELECT ของ Supabase (GRANT / RLS)\n" +
+            "3. ไฟล์ ../assets/js/supabase.js"
         );
 
     } finally {
@@ -917,7 +941,7 @@ function renderHistory() {
         const searchFields = [
             record.part_no,
             record.customer,
-            record.process,
+            record.process_name,
             record.checked_by,
             record.approved_by,
             record.remarks
@@ -959,7 +983,7 @@ function renderHistory() {
             <td>${escapeHTML(formatDate(record.check_date))}</td>
             <td class="part">${escapeHTML(record.part_no || "-")}</td>
             <td>${escapeHTML(record.customer || "-")}</td>
-            <td>${escapeHTML(record.process || "-")}</td>
+            <td>${escapeHTML(record.process_name || "-")}</td>
             <td>${escapeHTML(record.passed_shots ?? "-")}</td>
             <td><span class="result-normal">${c.normal}</span></td>
             <td><span class="result-defect">${c.defect}</span></td>
@@ -1066,11 +1090,9 @@ function renderMonthlyChart(records) {
 
     records.forEach(record => {
         const iso = dateToISO(record.check_date);
-
         if (!iso) return;
 
         const month = months.find(m => m.key === iso.slice(0,7));
-
         if (month) month.count++;
     });
 
@@ -1198,14 +1220,15 @@ function detailItem(label,value) {
 
 function openDetail(index) {
     const record = filteredRecords[index];
-
     if (!record) return;
 
     const results = getResults(record);
     const c = getCounts(record);
 
     const resultRows = results.map((item,i) => {
-        const result = normalizeResult(item.result);
+        const result = normalizeResult(
+            item.result ?? item.status ?? item.value
+        );
 
         let cls = "result-pending";
 
@@ -1217,13 +1240,13 @@ function openDetail(index) {
         <tr>
             <td>${escapeHTML(item.no ?? i+1)}</td>
             <td style="white-space:normal">
-                ${escapeHTML(item.item || "-")}
+                ${escapeHTML(item.item || item.name || item.label || "-")}
             </td>
             <td class="${cls}">${escapeHTML(result)}</td>
         </tr>`;
     }).join("");
 
-    // ฟิลด์ใหม่เป็น Boolean
+    // ค่าในฐานข้อมูลเป็น TEXT จึงแสดงข้อความจริง
     const flags = [
         ["PM Plan",record.pm_plan],
         ["PM Tool Life",record.pm_tool],
@@ -1240,7 +1263,7 @@ function openDetail(index) {
         <div class="detail-grid">
             ${detailItem("PART NO.",record.part_no)}
             ${detailItem("Customer",record.customer)}
-            ${detailItem("Process",record.process)}
+            ${detailItem("Process",record.process_name)}
             ${detailItem("วันที่ตรวจ",formatDate(record.check_date))}
             ${detailItem("จำนวน Shot",record.passed_shots)}
             ${detailItem("เวลาเริ่ม",formatTime(record.start_time))}
@@ -1254,7 +1277,7 @@ function openDetail(index) {
             ${flags.map(([label,value]) => `
                 <div class="flag">
                     <b>${escapeHTML(label)}:</b>
-                    ${flagText(value)}
+                    ${escapeHTML(flagText(value))}
                 </div>
             `).join("")}
         </div>
@@ -1345,9 +1368,10 @@ function getChecklistNames(records) {
     records.forEach(record => {
         getResults(record).forEach((item,index) => {
             const no = getChecklistNumber(item,index);
+            const name = item.item || item.name || item.label;
 
-            if (!names[no-1] && item.item) {
-                names[no-1] = String(item.item).trim();
+            if (!names[no-1] && name) {
+                names[no-1] = String(name).trim();
             }
         });
     });
@@ -1362,7 +1386,10 @@ function getResultMap(record) {
 
     getResults(record).forEach((item,index) => {
         const no = getChecklistNumber(item,index);
-        map[no] = normalizeResult(item.result);
+
+        map[no] = normalizeResult(
+            item.result ?? item.status ?? item.value
+        );
     });
 
     return map;
@@ -1395,9 +1422,7 @@ function exportExcel() {
         const records = filteredRecords;
         const checklistNames = getChecklistNames(records);
 
-        // --------------------------------------
         // SHEET 1: REPORT
-        // --------------------------------------
 
         const reportHeaders = [
             "PART NUMBER",
@@ -1434,7 +1459,7 @@ function exportExcel() {
                 excelCell(record.part_no),
                 excelCell(record.customer),
                 excelCell(dateToISO(record.check_date)),
-                excelCell(record.process),
+                excelCell(record.process_name),
                 excelCell(record.passed_shots)
             ];
 
@@ -1493,9 +1518,7 @@ function exportExcel() {
             ySplit:1
         };
 
-        // --------------------------------------
         // SHEET 2: SUMMARY
-        // --------------------------------------
 
         let normal = 0;
         let defect = 0;
@@ -1565,9 +1588,7 @@ function exportExcel() {
             {s:{r:1,c:0},e:{r:1,c:1}}
         ];
 
-        // --------------------------------------
         // SHEET 3: CHECK DETAILS
-        // --------------------------------------
 
         const detailHeaders = [
             "PART NUMBER",
@@ -1594,9 +1615,9 @@ function exportExcel() {
                     excelCell(record.part_no),
                     excelCell(record.customer),
                     excelCell(dateToISO(record.check_date)),
-                    excelCell(record.process),
+                    excelCell(record.process_name),
                     i,
-                    item?.item || checklistNames[i-1],
+                    item?.item || item?.name || item?.label || checklistNames[i-1],
                     resultMap[i] || "ยังไม่ตรวจ"
                 ]);
             }
@@ -1623,29 +1644,13 @@ function exportExcel() {
             };
         }
 
-        // --------------------------------------
         // CREATE WORKBOOK
-        // --------------------------------------
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            reportSheet,
-            "Report"
-        );
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            summarySheet,
-            "Summary"
-        );
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            detailSheet,
-            "Check Details"
-        );
+        XLSX.utils.book_append_sheet(workbook,reportSheet,"Report");
+        XLSX.utils.book_append_sheet(workbook,summarySheet,"Summary");
+        XLSX.utils.book_append_sheet(workbook,detailSheet,"Check Details");
 
         const today = new Date().toISOString().slice(0,10);
 
@@ -1679,7 +1684,6 @@ document.addEventListener("keydown",event => {
 });
 
 loadHistory();
-
 </script>
 
 <script src="../assets/js/tnc-portal.js"></script>
