@@ -1128,13 +1128,48 @@ async function refreshAll() {
 
         if (partResult.error) throw partResult.error;
         if (codeResult.error) throw codeResult.error;
-        if (inventoryResult.error) throw inventoryResult.error;
+        // Inventory เป็น View สรุปยอด หาก View ว่างหรืออ่านไม่ได้
+        // ยังต้องแสดง PART/CODE จากตารางหลักได้ตามปกติ
         if (movementResult.error) throw movementResult.error;
 
         parts = partResult.data || [];
         codes = (codeResult.data || []).filter(c => String(c.code || "").trim() !== "");
-        inventory = (inventoryResult.data || []).filter(c => String(c.code || "").trim() !== "");
         movements = movementResult.data || [];
+
+        const stockRows = inventoryResult.error ? [] : (inventoryResult.data || []);
+        const stockByCode = new Map(
+            stockRows.map(row => [String(row.code_id), row])
+        );
+
+        // สร้างรายการ Inventory จาก CODE ทุกตัว แล้วเติมยอดจาก View เท่าที่มี
+        // ป้องกันกรณี PART มีอยู่ใน tnc_spare_parts แต่ไม่ปรากฏใน View
+        inventory = codes.map(code => {
+            const part = parts.find(p => String(p.id) === String(code.part_id));
+            const stock = stockByCode.get(String(code.id)) || {};
+            const inQty = Number(stock.in_qty ?? 0);
+            const outQty = Number(stock.out_qty ?? 0);
+            const balance = Number(stock.balance ?? (inQty - outQty));
+            const minQty = Number(stock.min_qty ?? code.min_qty ?? 0);
+            const status = stock.status || (balance <= 0
+                ? "OUT OF STOCK"
+                : (balance <= minQty ? "LOW STOCK" : "NORMAL"));
+
+            return {
+                ...stock,
+                part_id: stock.part_id ?? code.part_id,
+                code_id: stock.code_id ?? code.id,
+                customer: stock.customer ?? part?.customer ?? "",
+                part_no: stock.part_no ?? part?.part_no ?? "",
+                code: stock.code ?? code.code,
+                part_name: stock.part_name ?? code.part_name ?? "",
+                standard: stock.standard ?? code.standard ?? "",
+                in_qty: inQty,
+                out_qty: outQty,
+                balance,
+                min_qty: minQty,
+                status
+            };
+        });
 
         renderDashboard();
         renderInventory();
@@ -1146,7 +1181,7 @@ async function refreshAll() {
         const partParam = (params.get("p") || params.get("part") || "").trim();
 
         if (partParam) {
-            const found = parts.find(p => p.part_no === partParam);
+            const found = parts.find(p => String(p.part_no) === String(partParam));
             if (found) {
                 openPart(found.id);
             } else {
@@ -1379,8 +1414,8 @@ function renderDashboard() {
     $("alertEmpty").style.display = alerts.length ? "none" : "block";
 
     $("recentTable").innerHTML = movements.slice(0,10).map(m => {
-        const c = codes.find(x => x.id === m.code_id);
-        const p = c ? parts.find(x => x.id === c.part_id) : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         return `
             <tr>
@@ -1449,7 +1484,7 @@ function clearFilters() {
 ===================================================== */
 
 function openPart(partId) {
-    const part = parts.find(p => p.id === partId);
+    const part = parts.find(p => String(p.id) === String(partId));
 
     if (!part) {
         toast("ไม่พบข้อมูล PART");
@@ -1458,7 +1493,7 @@ function openPart(partId) {
 
     currentPart = part;
 
-    const partCodes = inventory.filter(r => r.part_id === partId);
+    const partCodes = inventory.filter(r => String(r.part_id) === String(partId));
 
     if (!partCodes.length) {
         toast("PART นี้ยังไม่มี CODE ที่ใช้งานได้");
@@ -1484,7 +1519,7 @@ function selectDetailCode() {
     const id = $("detailCodeSelect").value;
 
     currentCode = inventory.find(r =>
-        r.code_id === id && r.part_id === currentPart.id
+        String(r.code_id) === String(id) && String(r.part_id) === String(currentPart.id)
     );
 
     if (!currentCode) return;
@@ -1502,7 +1537,7 @@ function selectDetailCode() {
     $("detailStatus").innerHTML =
         `<span class="badge ${statusClass(currentCode.status)}">${escapeHTML(currentCode.status)}</span>`;
 
-    const rows = movements.filter(m => m.code_id === currentCode.code_id);
+    const rows = movements.filter(m => String(m.code_id) === String(currentCode.code_id));
 
     $("detailHistoryTable").innerHTML = rows.map(m => `
         <tr>
@@ -1576,7 +1611,7 @@ function setMovementType(type) {
 
 function updateMovementInfo() {
     const id = $("movementCode").value;
-    const row = inventory.find(r => r.code_id === id);
+    const row = inventory.find(r => String(r.code_id) === String(id));
 
     if (!row) return;
 
@@ -1598,7 +1633,7 @@ async function saveMovement() {
     if (!Number.isInteger(qty) || qty <= 0) return toast("กรุณาระบุจำนวนให้ถูกต้อง");
     if (!date) return toast("กรุณาเลือกวันที่");
 
-    const row = inventory.find(r => r.code_id === codeId);
+    const row = inventory.find(r => String(r.code_id) === String(codeId));
 
     if (!row) return toast("ไม่พบ CODE ในฐานข้อมูล");
 
@@ -1630,7 +1665,7 @@ async function saveMovement() {
         await refreshAll();
 
         if (currentPart) {
-            const updatedPart = parts.find(p => p.id === currentPart.id);
+            const updatedPart = parts.find(p => String(p.id) === String(currentPart.id));
             if (updatedPart) openPart(updatedPart.id);
         }
 
@@ -1748,8 +1783,8 @@ function renderHistory() {
     const date = $("historyDate")?.value || "";
 
     const filtered = movements.filter(m => {
-        const c = codes.find(x => x.id === m.code_id);
-        const p = c ? parts.find(x => x.id === c.part_id) : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         const text = [
             p?.customer,
@@ -1765,8 +1800,8 @@ function renderHistory() {
     });
 
     $("historyTable").innerHTML = filtered.map((m,i) => {
-        const c = codes.find(x => x.id === m.code_id);
-        const p = c ? parts.find(x => x.id === c.part_id) : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         return `
             <tr>
@@ -1810,8 +1845,8 @@ function exportInventory() {
 
 function exportHistory() {
     const data = movements.map((m,i) => {
-        const c = codes.find(x => x.id === m.code_id);
-        const p = c ? parts.find(x => x.id === c.part_id) : null;
+        const c = codes.find(x => String(x.id) === String(m.code_id));
+        const p = c ? parts.find(x => String(x.id) === String(c.part_id)) : null;
 
         return {
             No:i+1,
