@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f3f6fc">
+<title>Spare Parts History | TNC</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#172b4d;--blue:#2563eb;--bg:#f3f6fc;--line:#e4eaf3;--muted:#718096;--green:#15803d;--red:#dc2626}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,'Noto Sans Thai',sans-serif;color:#172033}.top{background:linear-gradient(120deg,#14243a,#203e68);color:#fff;padding:25px max(20px,calc((100% - 1450px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.top h1{font-size:24px;margin:0 0 6px}.top p{margin:0;color:#cbd5e1;font-size:13px}.wrap{max-width:1450px;margin:24px auto;padding:0 20px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}.btn-light{background:#fff;color:#24344d}.btn-blue{background:var(--blue);color:#fff}.btn-green{background:#15803d;color:#fff}.btn:disabled{opacity:.55;cursor:wait}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 3px 12px #15294b08}.card .label{font-size:12px;color:var(--muted);margin-bottom:9px}.card .value{font-size:27px;font-weight:800;letter-spacing:.2px}.card small{font-size:11px;color:var(--muted)}.filters{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:16px}.filter-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end}.field label{display:block;font-size:12px;font-weight:700;color:#536179;margin-bottom:7px}.control{width:100%;height:40px;border:1px solid #d9e1ed;border-radius:8px;padding:0 10px;background:#fff;color:#172033;outline:none}.control:focus{border-color:#6091ef;box-shadow:0 0 0 3px #2563eb14}.tablebox{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.tablehead{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.tablehead h2{font-size:16px;margin:0}.tablehead span{font-size:12px;color:var(--muted)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th,td{padding:12px 13px;border-bottom:1px solid #edf1f6;text-align:left;font-size:12px;white-space:nowrap}th{background:#f8faff;color:#526078;font-size:11px;position:sticky;top:0;z-index:1}tbody tr:hover{background:#f8fbff}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-weight:800;font-size:10px}.in{background:#dcfce7;color:#166534}.out{background:#fee2e2;color:#991b1b}.qty-in{color:var(--green);font-weight:800}.qty-out{color:var(--red);font-weight:800}.empty{padding:35px;text-align:center;color:var(--muted);font-size:13px}.footer{padding:13px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.error{display:none;background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;padding:12px 15px;border-radius:9px;margin-bottom:14px;font-size:13px}.loading{padding:35px;text-align:center;color:var(--muted)}@media(max-width:900px){.filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.top{padding:20px}.top h1{font-size:20px}.wrap{padding:0 12px;margin:14px auto}.filter-grid{grid-template-columns:1fr 1fr}.filter-grid .search{grid-column:1/-1}.cards{gap:9px}.card{padding:13px}.card .value{font-size:23px}.actions{width:100%}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="top"><div><h1>SPARE PARTS HISTORY</h1><p>TNC | ประวัติการรับเข้าและเบิกออกอะไหล่แม่พิมพ์</p></div><div class="actions"><button class="btn btn-light" onclick="goBack()">← กลับหน้า Spare Parts</button><button class="btn btn-green" id="exportBtn" onclick="exportExcel()">↓ Export Excel</button><button class="btn btn-blue" id="refreshBtn" onclick="loadData()">↻ Refresh</button></div></header>
+<main class="wrap">
+<div class="error" id="errorBox"></div>
+<section class="cards">
+ <div class="card"><div class="label">รายการทั้งหมดตามตัวกรอง</div><div class="value" id="totalCount">0</div><small>Stock movement records</small></div>
+ <div class="card"><div class="label">ยอดรับเข้า (IN)</div><div class="value" id="totalIn">0</div><small>Quantity received</small></div>
+ <div class="card"><div class="label">ยอดเบิกออก (OUT)</div><div class="value" id="totalOut">0</div><small>Quantity withdrawn</small></div>
+ <div class="card"><div class="label">ยอดสุทธิ</div><div class="value" id="netQty">0</div><small>IN − OUT</small></div>
+</section>
+<section class="filters"><div class="filter-grid">
+ <div class="field search"><label>ค้นหา</label><input class="control" id="searchInput" placeholder="Customer / Part No / CODE / Part Name / หมายเหตุ" oninput="render()"></div>
+ <div class="field"><label>ประเภท</label><select class="control" id="typeFilter" onchange="render()"><option value="">ทั้งหมด</option><option value="IN">IN - รับเข้า</option><option value="OUT">OUT - เบิกออก</option></select></div>
+ <div class="field"><label>ตั้งแต่วันที่</label><input class="control" type="date" id="dateFrom" onchange="render()"></div>
+ <div class="field"><label>ถึงวันที่</label><input class="control" type="date" id="dateTo" onchange="render()"></div>
+ <div class="field"><label>Customer</label><select class="control" id="customerFilter" onchange="render()"><option value="">ทั้งหมด</option></select></div>
+ <button class="btn btn-light" onclick="clearFilters()">ล้างตัวกรอง</button>
+</div></section>
+<section class="tablebox"><div class="tablehead"><h2>Movement Records</h2><span id="recordLabel">กำลังโหลดข้อมูล...</span></div><div class="scroll"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="historyBody"><tr><td colspan="9" class="loading">กำลังเชื่อมต่อฐานข้อมูล...</td></tr></tbody></table></div><div class="footer"><span id="pageInfo">-</span><div class="actions"><button class="btn btn-light" id="prevBtn" onclick="changePage(-1)">← ก่อนหน้า</button><button class="btn btn-light" id="nextBtn" onclick="changePage(1)">ถัดไป →</button></div></div></section>
+</main>
+<script>
+const SUPABASE_URL="https://aoweizrhzkyyjzkjelpe.supabase.co";
+const SUPABASE_KEY="sb_publishable_IqhzkoMpPW_XyCbHsfyC9w_8EfPKJNX";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",movements:"tnc_spare_stock_movements"};
+let parts=[],codes=[],movements=[],filtered=[],page=1;const PAGE_SIZE=50;
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function num(v){return Number(v||0).toLocaleString("en-US")}
+function same(a,b){return String(a)===String(b)}
+function goBack(){location.href="spare-parts.html"}
+async function loadData(){const btn=$("refreshBtn");btn.disabled=true;btn.textContent="กำลังโหลด...";$ ("errorBox").style.display="none";$("historyBody").innerHTML='<tr><td colspan="9" class="loading">กำลังโหลดข้อมูล...</td></tr>';
+ try{const [pr,cr,mr]=await Promise.all([
+  db.from(TABLES.parts).select("*").order("customer").order("part_no"),
+  db.from(TABLES.codes).select("*").order("id"),
+  db.from(TABLES.movements).select("*").order("movement_date",{ascending:false}).order("created_at",{ascending:false}).limit(10000)
+ ]);
+  if(pr.error)throw new Error("ตาราง "+TABLES.parts+": "+pr.error.message);
+  if(cr.error)throw new Error("ตาราง "+TABLES.codes+": "+cr.error.message);
+  if(mr.error)throw new Error("ตาราง "+TABLES.movements+": "+mr.error.message);
+  parts=pr.data||[];codes=cr.data||[];movements=mr.data||[];
+  const customer=$("customerFilter"),old=customer.value;customer.innerHTML='<option value="">ทั้งหมด</option>'+[...new Set(parts.map(p=>p.customer).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");customer.value=old;
+  page=1;render();
+ }catch(e){console.error(e);$("errorBox").textContent="โหลดข้อมูลไม่สำเร็จ: "+e.message;$("errorBox").style.display="block";$("historyBody").innerHTML='<tr><td colspan="9" class="empty">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบสิทธิ์ SELECT ของตาราง</td></tr>';$ ("recordLabel").textContent="โหลดข้อมูลไม่สำเร็จ"}
+ finally{btn.disabled=false;btn.textContent="↻ Refresh"}}
+function getJoined(m){const c=codes.find(x=>same(x.id,m.code_id));const p=c?parts.find(x=>same(x.id,c.part_id)):null;return{m,c,p}}
+function render(){const s=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,from=$("dateFrom").value,to=$("dateTo").value,customer=$("customerFilter").value;
+ filtered=movements.map(getJoined).filter(({m,c,p})=>{const hay=[p?.customer,p?.part_no,c?.code,c?.part_name,m.remark,m.movement_type].join(" ").toLowerCase();const date=String(m.movement_date||"").slice(0,10);return(!s||hay.includes(s))&&(!type||String(m.movement_type).toUpperCase()===type)&&(!from||date>=from)&&(!to||date<=to)&&(!customer||String(p?.customer||"")===customer)});
+ const ins=filtered.filter(x=>String(x.m.movement_type).toUpperCase()==="IN").reduce((a,x)=>a+Number(x.m.quantity||0),0),outs=filtered.filter(x=>String(x.m.movement_type).toUpperCase()==="OUT").reduce((a,x)=>a+Number(x.m.quantity||0),0);
+ $("totalCount").textContent=num(filtered.length);$("totalIn").textContent=num(ins);$("totalOut").textContent=num(outs);$("netQty").textContent=num(ins-outs);$("recordLabel").textContent=`แสดง ${num(filtered.length)} รายการ`;
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));if(page>pages)page=pages;const start=(page-1)*PAGE_SIZE,rows=filtered.slice(start,start+PAGE_SIZE);
+ $("historyBody").innerHTML=rows.length?rows.map(({m,c,p},i)=>{const isIn=String(m.movement_type).toUpperCase()==="IN";return `<tr><td>${start+i+1}</td><td>${esc(m.movement_date||"-")}</td><td>${esc(p?.customer||"-")}</td><td><strong>${esc(p?.part_no||"-")}</strong></td><td>${esc(c?.code||"-")}</td><td>${esc(c?.part_name||"-")}</td><td><span class="pill ${isIn?"in":"out"}">${esc(m.movement_type||"-")}</span></td><td class="${isIn?"qty-in":"qty-out"}">${isIn?"+":"−"}${num(m.quantity)}</td><td>${esc(m.remark||"-")}</td></tr>`}).join(""):'<tr><td colspan="9" class="empty">ไม่พบประวัติรายการตามเงื่อนไข</td></tr>';
+ $("pageInfo").textContent=`หน้า ${page} / ${pages} · ${num(filtered.length)} รายการ`;$ ("prevBtn").disabled=page<=1;$ ("nextBtn").disabled=page>=pages;
+}
+function changePage(n){page+=n;render();window.scrollTo({top:0,behavior:"smooth"})}
+function clearFilters(){["searchInput","typeFilter","dateFrom","dateTo","customerFilter"].forEach(id=>$(id).value="");page=1;render()}
+function exportExcel(){if(!filtered.length){alert("ไม่มีข้อมูลสำหรับ Export");return}const rows=filtered.map(({m,c,p},i)=>({No:i+1,Date:m.movement_date||"",Customer:p?.customer||"", "Part No":p?.part_no||"",CODE:c?.code||"", "Part Name":c?.part_name||"",Type:m.movement_type||"",Quantity:Number(m.quantity||0),Remark:m.remark||""}));const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"History");XLSX.writeFile(wb,"TNC_Spare_Parts_History.xlsx")}
+document.addEventListener("DOMContentLoaded",loadData);
+</script>
+</body>
+</html>
