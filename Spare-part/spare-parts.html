@@ -1004,6 +1004,10 @@ tbody tr:hover {background:#f8fbff}
 const SUPABASE_URL = "https://enmzfxdswzhatvcenrds.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DkoWB0IDDgodellT5vgcLQ_YdqIhKdI";
 
+// GitHub Pages path จริงของหน้า Spare Parts (ตัวพิมพ์เล็ก/ใหญ่ต้องตรงกับชื่อไฟล์)
+const SPARE_PARTS_PAGE_URL = "https://lopofpki.github.io/Last-One/Spare-part/spare-parts.html";
+const QR_GENERATOR_PAGE_URL = "https://lopofpki.github.io/Last-One/qr-generator.html";
+
 const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -1138,7 +1142,8 @@ async function refreshAll() {
 
         // เปิดรายละเอียด PART จาก QR
         const params = new URLSearchParams(window.location.search);
-        const partParam = params.get("p");
+        // รองรับทั้งลิงก์ QR ใหม่ (?p=) และลิงก์เก่า (?part=)
+        const partParam = (params.get("p") || params.get("part") || "").trim();
 
         if (partParam) {
             const found = parts.find(p => p.part_no === partParam);
@@ -1652,8 +1657,8 @@ function openQR() {
 
     $("qrBox").innerHTML = "";
 
-    const url = new URL(window.location.href);
-    url.search = "";
+    // ใช้ URL แบบเต็มที่ตรงกับตำแหน่งไฟล์บน GitHub Pages ป้องกัน QR ชี้ไป path เก่าจน 404
+    const url = new URL(SPARE_PARTS_PAGE_URL);
     url.searchParams.set("p", currentPart.part_no);
 
     new QRCode($("qrBox"), {
