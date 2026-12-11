@@ -1,128 +1,1959 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f3f6fc">
 <title>Spare Parts Inventory | TNC</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <style>
-:root{--navy:#17243a;--blue:#1976e8;--bg:#f2f5fb;--line:#e7ebf2;--muted:#788397;--green:#15966a;--red:#d94b55;--amber:#b77a12}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#263449;font:14px/1.5 Arial,"Noto Sans Thai",sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
-.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:12px;background:#eef4ff;color:var(--blue);display:grid;place-items:center;font-size:22px}.brand strong{font-size:18px}.brand small{display:block;color:var(--muted);font-size:11px}
-.top-actions{display:flex;gap:8px}.wrap{max-width:1500px;margin:26px auto;padding:0 22px}.pagehead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}.pagehead h1{font-size:23px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{padding:10px 14px;border-radius:8px;background:#fff;color:#344258;border:1px solid #e1e6ee;font-weight:600}.btn:hover{filter:brightness(.97)}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.green{background:var(--green);color:white}.btn.red{background:var(--red);color:#fff}.btn.soft{background:#edf3fc;color:#31557e;border-color:#e5edf8}.btn.small{padding:6px 10px;font-size:12px}
-.nav{display:flex;gap:8px;margin-bottom:16px}.nav button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 15px;color:#526176}.nav button.active{background:var(--blue);border-color:var(--blue);color:white}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 5px 20px rgba(31,50,80,.035);margin-bottom:16px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px}.stat label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:6px}
-.toolbar{display:grid;grid-template-columns:minmax(220px,1.7fr) minmax(170px,.8fr) auto;gap:10px;margin-bottom:14px}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid #dfe5ee;border-radius:8px;background:#fff;color:#27364a;outline:none}input:focus,select:focus,textarea:focus{border-color:#83b5f5;box-shadow:0 0 0 3px #eaf3ff}label{display:block;font-size:12px;font-weight:700;color:#5b687b;margin:0 0 6px}.field{margin-bottom:13px}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{background:#f7f9fc;color:#5e6b7e;font-size:12px;text-align:left;padding:12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid #edf0f5;font-size:13px}tr:hover td{background:#fbfcfe}.link{color:var(--blue);font-weight:700;cursor:pointer}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700}.normal{background:#e7f7ef;color:#16845d}.low{background:#fff4dc;color:#a56d0a}.out{background:#ffe9e9;color:#c23c46}.empty{text-align:center;color:var(--muted);padding:28px}
-.view{display:none}.view.active{display:block}.detailtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.detailtop h2{margin:0}.infogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.info{padding:14px;border:1px solid var(--line);border-radius:10px}.info small{display:block;color:var(--muted);font-size:11px}.info strong{display:block;margin-top:5px;font-size:16px;overflow-wrap:anywhere}
-.modal{display:none;position:fixed;inset:0;background:#101a2c88;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{background:#fff;border-radius:15px;width:min(780px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 18px 60px #1115}.dialog.narrow{width:min(450px,100%)}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dialoghead h2{font-size:19px;margin:0}.x{background:#f0f3f8;border-radius:7px;padding:5px 10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.codecard{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0}.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.processrow{display:flex;gap:8px;margin:7px 0}.processrow input{flex:1}.dialogfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.help{font-size:12px;color:var(--muted)}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17243a;color:white;padding:11px 18px;border-radius:9px;box-shadow:0 8px 25px #0002;z-index:50;display:none;max-width:90%;text-align:center}
-#qrBox{display:flex;justify-content:center;padding:18px}#qrBox img,#qrBox canvas{max-width:100%}footer{text-align:center;color:#99a3b2;font-size:11px;padding:24px}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.infogrid{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.pagehead{align-items:flex-start;flex-direction:column}.topbar{padding:0 12px}.wrap{padding:0 12px;margin:18px auto}}
-@media(max-width:520px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.grid2{grid-template-columns:1fr}.top-actions .btn{padding:8px}.brand strong{font-size:15px}}
+:root {
+    --primary:#1677e8;
+    --primary-dark:#105fbd;
+    --green:#16a36a;
+    --red:#dc4545;
+    --orange:#e99a25;
+    --bg:#f3f6fb;
+    --white:#fff;
+    --text:#202b3c;
+    --muted:#78869a;
+    --border:#e5eaf1;
+    --shadow:0 5px 22px rgba(20,45,80,.06);
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    font-family:Arial,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+button,input,select,textarea {font:inherit}
+
+button {cursor:pointer}
+
+.topbar {
+    background:#fff;
+    padding:17px 25px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.brand-icon {
+    width:43px;
+    height:43px;
+    border-radius:12px;
+    background:#e8f2ff;
+    color:var(--primary);
+    display:grid;
+    place-items:center;
+    font-size:23px;
+    font-weight:bold;
+}
+
+.brand h1 {
+    margin:0;
+    font-size:19px;
+}
+
+.brand small {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.top-actions {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.container {
+    max-width:1500px;
+    margin:auto;
+    padding:24px;
+}
+
+.page-title {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.page-title h2 {
+    margin:0 0 5px;
+    font-size:23px;
+}
+
+.page-title p {
+    margin:0;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.btn {
+    border:0;
+    padding:10px 15px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:13px;
+    transition:.15s;
+}
+
+.btn:hover {filter:brightness(.95)}
+
+.btn-primary {background:var(--primary);color:white}
+.btn-green {background:var(--green);color:white}
+.btn-red {background:var(--red);color:white}
+.btn-orange {background:var(--orange);color:white}
+.btn-light {background:#edf1f6;color:#344256}
+.btn-outline {
+    background:white;
+    color:var(--text);
+    border:1px solid var(--border);
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.stat-card {
+    background:white;
+    padding:19px;
+    border-radius:13px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+}
+
+.stat-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.stat-label {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-icon {
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    background:#edf4ff;
+    font-size:18px;
+}
+
+.stat-number {
+    font-size:27px;
+    font-weight:700;
+    margin-top:10px;
+}
+
+.stat-note {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:4px;
+}
+
+.panel {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:13px;
+    box-shadow:var(--shadow);
+    margin-bottom:20px;
+    overflow:hidden;
+}
+
+.panel-head {
+    padding:17px 19px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.panel-head h3 {
+    margin:0;
+    font-size:16px;
+}
+
+.panel-body {padding:18px}
+
+.filters {
+    display:grid;
+    grid-template-columns:2fr 1fr auto;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.form-control {
+    width:100%;
+    padding:11px 12px;
+    border:1px solid #dce3ed;
+    border-radius:8px;
+    outline:none;
+    background:white;
+    color:var(--text);
+    min-width:0;
+}
+
+.form-control:focus {
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(22,119,232,.09);
+}
+
+.table-wrap {
+    overflow-x:auto;
+    width:100%;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    white-space:nowrap;
+    font-size:13px;
+}
+
+th {
+    background:#f7f9fc;
+    color:#526176;
+    font-weight:700;
+    text-align:left;
+    padding:13px 12px;
+    border-bottom:1px solid var(--border);
+}
+
+td {
+    padding:12px;
+    border-bottom:1px solid #edf0f5;
+}
+
+tbody tr:hover {background:#f8fbff}
+
+.part-link {
+    color:var(--primary);
+    font-weight:700;
+    cursor:pointer;
+}
+
+.part-link:hover {text-decoration:underline}
+
+.badge {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.normal {background:#e5f8ef;color:#168451}
+.low {background:#fff2d9;color:#a66a08}
+.out {background:#ffe7e7;color:#c52d2d}
+
+.muted {color:var(--muted)}
+
+.empty {
+    text-align:center;
+    padding:40px 15px;
+    color:var(--muted);
+}
+
+.empty-icon {
+    font-size:35px;
+    margin-bottom:8px;
+}
+
+.view {display:none}
+.view.active {display:block}
+
+.back-link {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--primary);
+    cursor:pointer;
+    font-size:13px;
+    margin-bottom:15px;
+    font-weight:600;
+}
+
+.detail-header {
+    background:white;
+    padding:20px;
+    border-radius:13px;
+    border:1px solid var(--border);
+    margin-bottom:18px;
+    box-shadow:var(--shadow);
+}
+
+.detail-header h2 {
+    margin:0 0 8px;
+    font-size:23px;
+}
+
+.detail-meta {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.detail-actions {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:17px;
+}
+
+.code-select {
+    max-width:500px;
+    margin-bottom:15px;
+}
+
+.code-info {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+}
+
+.info-box {
+    background:#f7f9fc;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:13px;
+    min-width:0;
+}
+
+.info-box small {
+    display:block;
+    color:var(--muted);
+    margin-bottom:7px;
+    font-size:11px;
+}
+
+.info-box strong {
+    font-size:14px;
+    word-break:break-word;
+}
+
+.modal {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(15,25,40,.55);
+    z-index:100;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal.show {display:flex}
+
+.modal-box {
+    background:white;
+    width:100%;
+    max-width:520px;
+    border-radius:14px;
+    max-height:92vh;
+    overflow:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);
+}
+
+.modal-head {
+    padding:18px 20px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.modal-head h3 {margin:0;font-size:17px}
+
+.modal-close {
+    border:0;
+    background:#f0f2f5;
+    border-radius:7px;
+    width:30px;
+    height:30px;
+    font-size:18px;
+}
+
+.modal-body {padding:20px}
+
+.field {margin-bottom:15px}
+
+.field label {
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.field small {
+    display:block;
+    color:var(--muted);
+    margin-top:5px;
+}
+
+.modal-footer {
+    padding:15px 20px;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+}
+
+.type-buttons {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.type-btn {
+    padding:13px;
+    border:2px solid var(--border);
+    background:white;
+    border-radius:9px;
+    font-weight:700;
+}
+
+.type-btn.active.in-type {
+    border-color:var(--green);
+    color:var(--green);
+    background:#edfff6;
+}
+
+.type-btn.active.out-type {
+    border-color:var(--red);
+    color:var(--red);
+    background:#fff1f1;
+}
+
+.notice {
+    background:#eef5ff;
+    color:#315e9a;
+    padding:12px;
+    border-radius:8px;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+#qrBox {
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+#qrBox img,#qrBox canvas {
+    margin:auto;
+}
+
+.qr-title {
+    text-align:center;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.qr-subtitle {
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    margin-top:5px;
+}
+
+.toast {
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    z-index:300;
+    background:#1f2937;
+    color:white;
+    padding:13px 18px;
+    border-radius:9px;
+    box-shadow:var(--shadow);
+    display:none;
+    max-width:90%;
+    font-size:13px;
+}
+
+.toast.show {display:block}
+
+.loading {
+    text-align:center;
+    padding:35px;
+    color:var(--muted);
+}
+
+.footer {
+    text-align:center;
+    color:#9aa5b5;
+    font-size:11px;
+    padding:15px;
+}
+
+
+/* ADD PART / CODE / PROCESS MODAL */
+.add-modal-box {max-width:980px}
+.add-section {border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:15px}
+.add-section-head {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
+.add-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.add-grid .field {margin:0}
+.add-code-card {border:1px solid #dce3ed;border-radius:10px;padding:14px;margin-top:12px;background:#fbfcfe}
+.add-code-head {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
+.add-process-list {display:flex;flex-direction:column;gap:7px}
+.add-process-row {display:flex;gap:7px;align-items:center;margin-top:7px}
+.add-process-row input {flex:1;min-width:0}
+.add-help {font-size:11px;color:var(--muted);margin-top:5px}
+@media(max-width:600px){.add-grid{grid-template-columns:1fr}.add-modal-box{max-height:95vh}}
+
+@media(max-width:900px) {
+    .stats {grid-template-columns:repeat(2,1fr)}
+    .code-info {grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:600px) {
+    .container {padding:13px}
+    .topbar {padding:12px}
+    .brand h1 {font-size:15px}
+    .top-actions .btn {padding:9px;font-size:11px}
+    .stats {gap:9px}
+    .stat-card {padding:13px}
+    .stat-number {font-size:22px}
+    .filters {grid-template-columns:1fr}
+    .code-info {grid-template-columns:1fr 1fr}
+    .page-title h2 {font-size:20px}
+}
 </style>
+<link rel="stylesheet" href="../assets/css/tnc-portal.css">
 </head>
+
 <body>
-<header class="topbar"><div class="brand"><div class="brandmark">⚙</div><div><strong>SPARE PARTS</strong><small>TNC | MOLD SPARE PARTS INVENTORY</small></div></div><div class="top-actions"><button class="btn" onclick="refreshAll()">↻ Refresh</button><button class="btn" onclick="go('history')">History</button><button class="btn primary" onclick="go('inventory')">Inventory</button></div></header>
-<main class="wrap">
-<section id="dashboard" class="view active"><div class="pagehead"><div><h1>Spare Parts Dashboard</h1><div class="sub">ภาพรวมการควบคุมอะไหล่แม่พิมพ์</div></div><div class="actions"><button class="btn primary" onclick="openAdd()">＋ เพิ่ม PART / CODE</button><button class="btn" onclick="go('inventory')">Inventory</button></div></div>
-<div class="stats"><div class="stat"><label>จำนวน PART</label><strong id="statParts">0</strong></div><div class="stat"><label>ยอดคงเหลือรวม</label><strong id="statBalance">0</strong></div><div class="stat"><label>LOW STOCK</label><strong id="statLow">0</strong></div><div class="stat"><label>OUT OF STOCK</label><strong id="statOut">0</strong></div></div>
-<div class="panel"><div class="detailtop"><h3>รายการที่ต้องตรวจสอบ</h3><button class="btn small" onclick="go('inventory')">ดู Inventory</button></div><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Balance</th><th>Min</th><th>Status</th></tr></thead><tbody id="alertRows"></tbody></table><div id="alertEmpty" class="empty">ไม่มีรายการที่ต้องแจ้งเตือน</div></div></div>
-<div class="panel"><h3>รายการเคลื่อนไหวล่าสุด</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Part No</th><th>CODE</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="recentRows"></tbody></table><div id="recentEmpty" class="empty">ยังไม่มีประวัติการเคลื่อนไหว</div></div></div></section>
-<section id="inventory" class="view"><div class="pagehead"><div><h1>Spare Parts Inventory</h1><div class="sub">รายการอะไหล่และยอดคงเหลือจากฐานข้อมูล</div></div><div class="actions"><button class="btn primary" onclick="openAdd()">＋ เพิ่มข้อมูลใหม่</button><button class="btn" onclick="exportInventory()">↓ Export Excel</button><button class="btn" onclick="refreshAll()">↻ Refresh</button></div></div>
-<div class="panel"><div class="toolbar"><input id="search" placeholder="ค้นหา Part No / Customer / CODE / Part Name..." oninput="renderInventory()"><select id="statusFilter" onchange="renderInventory()"><option value="">ทุกสถานะ</option><option>NORMAL</option><option>LOW STOCK</option><option>OUT OF STOCK</option><option>NO CODE</option></select><button class="btn primary" onclick="clearSearch()">ล้างค้นหา</button></div><div class="tablewrap"><table><thead><tr><th>No</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Standard</th><th>In</th><th>Out</th><th>Balance</th><th>Min</th><th>Status</th><th>Manage</th></tr></thead><tbody id="inventoryRows"></tbody></table><div id="inventoryEmpty" class="empty">ไม่พบข้อมูล</div></div></div></section>
-<section id="detail" class="view"><div class="panel"><div class="detailtop"><div><div class="sub">PART DETAIL</div><h2 id="detailPartNo">-</h2><div class="sub" id="detailCustomer"></div></div><div class="actions"><button class="btn" onclick="go('inventory')">← กลับ Inventory</button><button class="btn soft" onclick="openQR()">▦ QR Code</button><button class="btn green" onclick="openMovement('IN')">＋ IN</button><button class="btn red" onclick="openMovement('OUT')">－ OUT</button></div></div><div class="field" style="max-width:430px;margin-top:18px"><label>เลือก CODE</label><select id="detailCodeSelect" onchange="selectCode()"></select></div><div class="infogrid"><div class="info"><small>CODE</small><strong id="infoCode">-</strong></div><div class="info"><small>Part Name</small><strong id="infoName">-</strong></div><div class="info" id="standardInfo"><small>Standard</small><strong id="infoStandard">-</strong></div><div class="info"><small>Min Qty</small><strong id="infoMin">0</strong></div><div class="info"><small>Total IN</small><strong id="detailIn">0</strong></div><div class="info"><small>Total OUT</small><strong id="detailOut">0</strong></div><div class="info"><small>Balance</small><strong id="detailBalance">0</strong></div><div class="info"><small>Status</small><strong id="detailStatus">-</strong></div></div></div>
-<div class="panel"><h3>Stock Movement History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="detailMovements"></tbody></table><div id="detailHistoryEmpty" class="empty">ยังไม่มีประวัติ</div></div></div><div class="panel"><h3>PART / CODE Process</h3><div id="processDisplay" class="help">-</div></div></section>
-<section id="history" class="view"><div class="pagehead"><div><h1>Stock Movement History</h1><div class="sub">ประวัติการรับเข้าและเบิกออก</div></div><div class="actions"><button class="btn" onclick="document.getElementById('importFile').click()">↑ Import Excel</button><button class="btn" onclick="exportHistory()">↓ Export Excel</button><input id="importFile" type="file" accept=".xlsx,.xls,.csv" hidden onchange="importHistory(event)"></div></div><div class="panel"><div class="toolbar"><input id="historySearch" placeholder="ค้นหา Part No / Customer / CODE..." oninput="renderHistory()"><select id="historyType" onchange="renderHistory()"><option value="">ทุกประเภท</option><option value="IN">IN</option><option value="OUT">OUT</option></select><input id="historyDate" type="date" onchange="renderHistory()"></div><div class="tablewrap"><table><thead><tr><th>No</th><th>Date</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="historyRows"></tbody></table><div id="historyEmpty" class="empty">ไม่พบประวัติ</div></div></div></section>
-</main><footer>TNC | SPARE PARTS INVENTORY SYSTEM</footer>
-<div class="modal" id="addModal"><div class="dialog"><div class="dialoghead"><h2>เพิ่ม PART / CODE</h2><button class="x" onclick="closeModal('addModal')">✕</button></div><div class="grid2"><div class="field"><label>Customer *</label><input id="newCustomer" placeholder="เช่น ATH"></div><div class="field"><label>Part No *</label><input id="newPartNo" placeholder="ระบุ Part No"></div></div><div class="codecard"><div class="codehead"><strong>PART PROCESS</strong><button class="btn small" onclick="addPartProcess()">＋ เพิ่ม Process</button></div><div id="partProcessRows"></div></div><div class="codehead"><strong>CODE LIST</strong><button class="btn small primary" onclick="addCodeForm()">＋ เพิ่ม CODE</button></div><div class="help">สามารถบันทึก PART โดยยังไม่เพิ่ม CODE ได้ และกลับมาเพิ่ม CODE ภายหลังโดยใช้ Customer + Part No เดิม</div><div id="codeForms"></div><div class="dialogfoot"><button class="btn" onclick="closeModal('addModal')">ยกเลิก</button><button class="btn primary" id="savePartBtn" onclick="savePart()">บันทึกข้อมูล</button></div></div></div>
-<div class="modal" id="movementModal"><div class="dialog narrow"><div class="dialoghead"><h2 id="movementHeading">Stock Movement</h2><button class="x" onclick="closeModal('movementModal')">✕</button></div><div class="field"><label>CODE *</label><select id="movementCode" onchange="movementInfo()"></select></div><div id="movementInfoBox" class="info" style="margin-bottom:13px"></div><div class="grid2"><div class="field"><label>Quantity *</label><input id="movementQty" type="number" min="1" step="1" placeholder="0"></div><div class="field"><label>Date *</label><input id="movementDate" type="date"></div></div><div class="field"><label>Remark</label><textarea id="movementRemark" rows="3" placeholder="หมายเหตุ"></textarea></div><div class="dialogfoot"><button class="btn" onclick="closeModal('movementModal')">ยกเลิก</button><button class="btn primary" id="saveMovementBtn" onclick="saveMovement()">บันทึก</button></div></div></div>
-<div class="modal" id="qrModal"><div class="dialog narrow"><div class="dialoghead"><h2>PART QR CODE</h2><button class="x" onclick="closeModal('qrModal')">✕</button></div><div style="text-align:center"><h3 id="qrPartNo"></h3><div class="sub" id="qrCustomer"></div><div id="qrBox"></div></div><div class="dialogfoot"><button class="btn" onclick="closeModal('qrModal')">ปิด</button><button class="btn primary" onclick="printQR()">พิมพ์ QR</button></div></div></div><div id="toast"></div>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">⚙</div>
+        <div>
+            <h1>SPARE PARTS</h1>
+            <small>TNC | MOLD SPARE PARTS INVENTORY</small>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <button class="btn btn-outline" onclick="refreshAll()">↻ Refresh</button>
+        <button class="btn btn-outline" onclick="showView('historyView')">History</button>
+        <button class="btn btn-primary" onclick="showView('inventoryView')">Inventory</button>
+    </div>
+</header>
+
+<main class="container">
+
+<!-- DASHBOARD -->
+<section id="dashboardView" class="view active">
+
+    <div class="page-title">
+        <div>
+            <h2>Dashboard</h2>
+            <p>ภาพรวมการจัดการอะไหล่แม่พิมพ์</p>
+        </div>
+        <button class="btn btn-outline" onclick="refreshAll()">↻ อัปเดตข้อมูล</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL PART</span>
+                <span class="stat-icon">📦</span>
+            </div>
+            <div class="stat-number" id="statParts">0</div>
+            <div class="stat-note">จำนวน PART ทั้งหมด</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL BALANCE</span>
+                <span class="stat-icon">📊</span>
+            </div>
+            <div class="stat-number" id="statBalance">0</div>
+            <div class="stat-note">ยอดคงเหลือรวมทุก CODE</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">LOW STOCK</span>
+                <span class="stat-icon">⚠️</span>
+            </div>
+            <div class="stat-number" id="statLow">0</div>
+            <div class="stat-note">รายการที่ถึงหรือต่ำกว่า Min</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">OUT OF STOCK</span>
+                <span class="stat-icon">🚫</span>
+            </div>
+            <div class="stat-number" id="statOut">0</div>
+            <div class="stat-note">รายการที่ยอดคงเหลือหมด</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h3>รายการอะไหล่ที่ต้องตรวจสอบ</h3>
+            <button class="btn btn-light" onclick="showView('inventoryView')">ดูทั้งหมด →</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Part No</th>
+                        <th>CODE</th>
+                        <th>Part Name</th>
+                        <th>Balance</th>
+                        <th>Min</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="alertTable"></tbody>
+            </table>
+        </div>
+        <div id="alertEmpty" class="empty" style="display:none">
+            <div class="empty-icon">✓</div>
+            ไม่มีรายการที่ต้องตรวจสอบ
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h3>รายการเคลื่อนไหวล่าสุด</h3>
+            <button class="btn btn-light" onclick="showView('historyView')">ดูประวัติ →</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Part No</th>
+                        <th>CODE</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- INVENTORY -->
+<section id="inventoryView" class="view">
+
+    <div class="page-title">
+        <div>
+            <h2>Spare Parts Inventory</h2>
+            <p>รายการอะไหล่และยอดคงเหลือจากฐานข้อมูล</p>
+        </div>
+        <div class="top-actions">
+            <button class="btn btn-primary" onclick="openAddPartModal()">＋ เพิ่มข้อมูลใหม่</button>
+            <button class="btn btn-outline" onclick="exportInventory()">↓ Export Excel</button>
+            <button class="btn btn-outline" onclick="refreshAll()">↻ Refresh</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body">
+
+            <div class="filters">
+                <input id="searchInput" class="form-control"
+                    placeholder="ค้นหา Part No / Customer / CODE / Part Name..."
+                    oninput="renderInventory()">
+
+                <select id="statusFilter" class="form-control" onchange="renderInventory()">
+                    <option value="">ทุกสถานะ</option>
+                    <option value="NORMAL">NORMAL</option>
+                    <option value="LOW STOCK">LOW STOCK</option>
+                    <option value="OUT OF STOCK">OUT OF STOCK</option>
+                </select>
+
+                <button class="btn btn-primary" onclick="clearFilters()">ล้างค้นหา</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Customer</th>
+                            <th>Part No</th>
+                            <th>CODE</th>
+                            <th>Part Name</th>
+                            <th>Standard</th>
+                            <th>In</th>
+                            <th>Out</th>
+                            <th>Balance</th>
+                            <th>Min</th>
+                            <th>Status</th>
+                            <th>Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable"></tbody>
+                </table>
+            </div>
+
+            <div id="inventoryEmpty" class="empty" style="display:none">
+                <div class="empty-icon">📦</div>
+                ไม่พบข้อมูลอะไหล่
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<!-- PART DETAIL -->
+<section id="partView" class="view">
+
+    <div class="back-link" onclick="showView('inventoryView')">← กลับไป Inventory</div>
+
+    <div class="detail-header">
+        <h2 id="detailPartNo">-</h2>
+        <div class="detail-meta" id="detailCustomer">-</div>
+
+        <div class="detail-actions">
+            <button class="btn btn-green" onclick="openMovement('IN')">＋ IN</button>
+            <button class="btn btn-red" onclick="openMovement('OUT')">－ OUT</button>
+            <button class="btn btn-outline" onclick="openQR()">▦ QR Code</button>
+            <button class="btn btn-outline" onclick="showPartHistory()">History</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h3>CODE INFORMATION</h3>
+        </div>
+
+        <div class="panel-body">
+
+            <div class="code-select">
+                <label style="display:block;font-size:12px;font-weight:bold;margin-bottom:7px">
+                    เลือก CODE
+                </label>
+                <select id="detailCodeSelect" class="form-control" onchange="selectDetailCode()"></select>
+            </div>
+
+            <div class="code-info">
+                <div class="info-box">
+                    <small>CODE</small>
+                    <strong id="infoCode">-</strong>
+                </div>
+                <div class="info-box">
+                    <small>PART NAME</small>
+                    <strong id="infoName">-</strong>
+                </div>
+                <div class="info-box" id="standardBox">
+                    <small>STANDARD</small>
+                    <strong id="infoStandard">-</strong>
+                </div>
+                <div class="info-box">
+                    <small>MIN STOCK</small>
+                    <strong id="infoMin">0</strong>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">TOTAL IN</div>
+            <div class="stat-number" id="detailIn">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">TOTAL OUT</div>
+            <div class="stat-number" id="detailOut">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">BALANCE</div>
+            <div class="stat-number" id="detailBalance">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">STATUS</div>
+            <div class="stat-number" id="detailStatus" style="font-size:15px">-</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h3>CODE MOVEMENT HISTORY</h3>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody id="detailHistoryTable"></tbody>
+            </table>
+        </div>
+        <div id="detailHistoryEmpty" class="empty" style="display:none">
+            ยังไม่มีประวัติการเคลื่อนไหว
+        </div>
+    </div>
+
+</section>
+
+<!-- HISTORY -->
+<section id="historyView" class="view">
+
+    <div class="page-title">
+        <div>
+            <h2>Stock Movement History</h2>
+            <p>ประวัติการรับเข้าและเบิกออกอะไหล่</p>
+        </div>
+        <div class="top-actions">
+            <button class="btn btn-outline" onclick="document.getElementById('historyFile').click()">↑ Import Excel</button>
+            <button class="btn btn-outline" onclick="exportHistory()">↓ Export Excel</button>
+            <input type="file" id="historyFile" accept=".xlsx,.xls,.csv" hidden onchange="importHistory(event)">
+            <button class="btn btn-primary" onclick="refreshAll()">↻ Refresh</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filters" style="grid-template-columns:2fr 1fr 1fr">
+                <input id="historySearch" class="form-control"
+                    placeholder="ค้นหา Part No / CODE / Remark..."
+                    oninput="renderHistory()">
+
+                <select id="historyType" class="form-control" onchange="renderHistory()">
+                    <option value="">IN และ OUT</option>
+                    <option value="IN">IN</option>
+                    <option value="OUT">OUT</option>
+                </select>
+
+                <input id="historyDate" type="date" class="form-control" onchange="renderHistory()">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Part No</th>
+                            <th>CODE</th>
+                            <th>Part Name</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable"></tbody>
+                </table>
+            </div>
+
+            <div id="historyEmpty" class="empty" style="display:none">
+                ไม่พบประวัติการเคลื่อนไหว
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<div class="footer">TNC | SPARE PARTS INVENTORY SYSTEM</div>
+</main>
+
+
+<!-- ADD PART / CODE / PROCESS MODAL -->
+<div class="modal" id="addPartModal">
+    <div class="modal-box add-modal-box">
+        <div class="modal-head">
+            <h3>เพิ่มข้อมูล PART / CODE / PROCESS</h3>
+            <button class="modal-close" onclick="closeAddPartModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="notice">บันทึก PART, CODE และ Process ลงตารางเดิมของระบบ QR Generator โดยตรง ไม่สร้างตารางใหม่</div>
+            <div class="add-section">
+                <div class="add-section-head">PART INFORMATION</div>
+                <div class="add-grid">
+                    <div class="field"><label>Customer *</label><input id="newPartCustomer" class="form-control" placeholder="เช่น ATH"></div>
+                    <div class="field"><label>Part No *</label><input id="newPartNo" class="form-control" placeholder="เช่น 606402600C"></div>
+                </div>
+            </div>
+            <div class="add-section">
+                <div class="add-section-head"><span>PART PROCESS</span><button class="btn btn-light" onclick="addNewPartProcess()">＋ เพิ่ม Process</button></div>
+                <div id="newPartProcessList" class="add-process-list"><div class="add-help">ยังไม่มี PART Process</div></div>
+            </div>
+            <div class="add-section">
+                <div class="add-section-head"><span>CODE INFORMATION</span><button class="btn btn-primary" onclick="addNewCode()">＋ เพิ่ม CODE</button></div>
+                <div id="newCodeList"><div class="add-help">ยังไม่มี CODE กด “เพิ่ม CODE” เพื่อเริ่มต้น</div></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeAddPartModal()">ยกเลิก</button>
+            <button class="btn btn-primary" id="saveNewPartBtn" onclick="saveNewPart()">บันทึกข้อมูลทั้งหมด</button>
+        </div>
+    </div>
+</div>
+
+<!-- MOVEMENT MODAL -->
+<div class="modal" id="movementModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="movementTitle">STOCK MOVEMENT</h3>
+            <button class="modal-close" onclick="closeModal('movementModal')">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="type-buttons">
+                <button id="typeIN" class="type-btn in-type" onclick="setMovementType('IN')">＋ IN</button>
+                <button id="typeOUT" class="type-btn out-type" onclick="setMovementType('OUT')">－ OUT</button>
+            </div>
+
+            <div class="field">
+                <label>PART NO / CODE *</label>
+                <select id="movementCode" class="form-control" onchange="updateMovementInfo()"></select>
+            </div>
+
+            <div class="notice" id="movementInfo">เลือก CODE ที่ต้องการทำรายการ</div>
+
+            <div class="field">
+                <label>QUANTITY *</label>
+                <input type="number" id="movementQty" class="form-control" min="1" step="1" placeholder="จำนวน">
+            </div>
+
+            <div class="field">
+                <label>DATE *</label>
+                <input type="date" id="movementDate" class="form-control">
+            </div>
+
+            <div class="field">
+                <label>REMARK</label>
+                <textarea id="movementRemark" class="form-control" rows="3" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeModal('movementModal')">ยกเลิก</button>
+            <button class="btn btn-primary" id="saveMovementBtn" onclick="saveMovement()">บันทึกข้อมูล</button>
+        </div>
+    </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal" id="qrModal">
+    <div class="modal-box" style="max-width:380px">
+        <div class="modal-head">
+            <h3>PART QR CODE</h3>
+            <button class="modal-close" onclick="closeModal('qrModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="qr-title" id="qrPartNo"></div>
+            <div class="qr-subtitle" id="qrCustomer"></div>
+            <div id="qrBox"></div>
+            <div class="qr-subtitle">Scan เพื่อเปิดรายละเอียด PART</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeModal('qrModal')">ปิด</button>
+            <button class="btn btn-primary" onclick="printQR()">พิมพ์ QR</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
 <script>
-/* CONFIG: URL และ Publishable Key ต้องเป็นของ Supabase Project เดียวกัน */
-const SUPABASE_URL = "https://aoweizrhzkyyjzkjelpe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_IqhzkoMpPW_XyCbHsfyC9w_8EfPKJNX";
-const SPARE_PARTS_PAGE_URL = "https://lopofpki.github.io/Last-One/Spare-part/spare-parts.html";
-const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",processes:"tnc_spare_part_processes",movements:"tnc_spare_stock_movements",inventory:"tnc_spare_parts_inventory"};
-const supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let parts=[],codes=[],processes=[],movements=[],inventory=[],currentPart=null,currentCode=null,movementKind="IN",busy=false,partProcessDraft=[],codeDrafts=[],toastTimer=null;
-const el=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),fmt=v=>Number(v||0).toLocaleString("en-US");
-const dateToday=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
-function notify(msg){const t=el("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3500)}
-function go(view){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));el(view).classList.add("active");if(view==="inventory")renderInventory();if(view==="history")renderHistory();window.scrollTo({top:0,behavior:"smooth"})}
-function openModal(id){el(id).classList.add("show")}function closeModal(id){el(id).classList.remove("show")}
-function movementsFor(id){return movements.filter(m=>String(m.code_id)===String(id))}
-function stockFor(id){const a=movementsFor(id),i=a.filter(m=>String(m.movement_type).toUpperCase()==="IN").reduce((s,m)=>s+Number(m.quantity||0),0),o=a.filter(m=>String(m.movement_type).toUpperCase()==="OUT").reduce((s,m)=>s+Number(m.quantity||0),0);return{in_qty:i,out_qty:o,balance:i-o}}
-function statusOf(b,m){return b<=0?"OUT OF STOCK":b<=m?"LOW STOCK":"NORMAL"}
-function statusBadge(s){const c=s==="NORMAL"?"normal":s==="LOW STOCK"||s==="NO CODE"?"low":"out";return `<span class="badge ${c}">${esc(s)}</span>`}
-async function refreshAll(){
- if(busy)return;busy=true;
- try{
-  const [pr,cr,ps,mr,vr]=await Promise.all([
-   supa.from(TABLES.parts).select("*").order("customer").order("part_no"),
-   supa.from(TABLES.codes).select("*").order("created_at"),
-   supa.from(TABLES.processes).select("*").order("created_at"),
-   supa.from(TABLES.movements).select("*").order("movement_date",{ascending:false}).order("created_at",{ascending:false}).limit(10000),
-   supa.from(TABLES.inventory).select("*")
-  ]);
-  for(const [name,res] of [["PART",pr],["CODE",cr],["PROCESS",ps],["MOVEMENT",mr],["INVENTORY VIEW",vr]])if(res.error&&name!=="INVENTORY VIEW")throw new Error(name+": "+res.error.message);
-  parts=pr.data||[];codes=(cr.data||[]).filter(c=>String(c.code||"").trim());processes=ps.data||[];movements=mr.data||[];
-  const vm=new Map((vr.data||[]).filter(r=>r.code_id!=null).map(r=>[String(r.code_id),r]));
-  const real=codes.map(c=>{const p=parts.find(x=>String(x.id)===String(c.part_id)),v=vm.get(String(c.id))||{},calc=stockFor(c.id),inc=v.in_qty==null?calc.in_qty:Number(v.in_qty),out=v.out_qty==null?calc.out_qty:Number(v.out_qty),bal=v.balance==null?inc-out:Number(v.balance),min=Number(v.min_qty??c.min_qty??0);return{part_id:c.part_id,code_id:c.id,customer:v.customer??p?.customer??"",part_no:v.part_no??p?.part_no??"",code:c.code,part_name:c.part_name||"",standard:c.standard||"",in_qty:inc,out_qty:out,balance:bal,min_qty:min,status:statusOf(bal,min)}});
-  const noCode=parts.filter(p=>!codes.some(c=>String(c.part_id)===String(p.id))).map(p=>({part_id:p.id,code_id:null,customer:p.customer||"",part_no:p.part_no||"",code:"",part_name:"",standard:"",in_qty:0,out_qty:0,balance:0,min_qty:0,status:"NO CODE"}));
-  inventory=[...real,...noCode];renderDashboard();renderInventory();renderHistory();
-  const pn=new URLSearchParams(location.search).get("p")||new URLSearchParams(location.search).get("part");
-  if(pn){const p=parts.find(x=>String(x.part_no).toLowerCase()===String(pn).toLowerCase());if(p)openPart(p.id);else{go("inventory");notify("ไม่พบ PART NO: "+pn)}}
- }catch(e){console.error("refreshAll:",e);notify("โหลดข้อมูลไม่สำเร็จ: "+(e.message||e))}
- finally{busy=false}
+/* =====================================================
+   SUPABASE CONFIGURATION
+===================================================== */
+
+const SUPABASE_URL = "https://enmzfxdswzhatvcenrds.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DkoWB0IDDgodellT5vgcLQ_YdqIhKdI";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* =====================================================
+   TABLE CONFIGURATION
+===================================================== */
+
+const TABLES = {
+    parts: "tnc_spare_parts",
+    codes: "tnc_spare_part_codes",
+    movements: "tnc_spare_stock_movements",
+    inventory: "tnc_spare_parts_inventory",
+    processes: "tnc_spare_part_processes"
+};
+
+/* =====================================================
+   APP DATA
+===================================================== */
+
+let parts = [];
+let codes = [];
+let inventory = [];
+let movements = [];
+
+let currentPart = null;
+let currentCode = null;
+let movementType = "IN";
+let qrCurrentPart = null;
+
+let busy = false;
+let newPartProcesses = [];
+let newCodeForms = [];
+
+const $ = id => document.getElementById(id);
+
+function today() {
+    const d = new Date();
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0,10);
 }
-function renderDashboard(){
- const real=inventory.filter(x=>x.code_id!=null);el("statParts").textContent=fmt(parts.length);el("statBalance").textContent=fmt(real.reduce((s,x)=>s+x.balance,0));el("statLow").textContent=fmt(real.filter(x=>x.status==="LOW STOCK").length);el("statOut").textContent=fmt(real.filter(x=>x.status==="OUT OF STOCK").length);
- const a=real.filter(x=>x.status!=="NORMAL");el("alertRows").innerHTML=a.slice(0,30).map(x=>`<tr><td>${esc(x.customer)}</td><td><span class="link" onclick="openPart('${esc(x.part_id)}')">${esc(x.part_no)}</span></td><td>${esc(x.code)}</td><td>${esc(x.part_name||"-")}</td><td>${fmt(x.balance)}</td><td>${fmt(x.min_qty)}</td><td>${statusBadge(x.status)}</td></tr>`).join("");el("alertEmpty").style.display=a.length?"none":"block";
- el("recentRows").innerHTML=movements.slice(0,12).map(m=>{const c=codes.find(x=>String(x.id)===String(m.code_id)),p=c?parts.find(x=>String(x.id)===String(c.part_id)):null;return`<tr><td>${esc(m.movement_date||"-")}</td><td>${esc(p?.part_no||"-")}</td><td>${esc(c?.code||"-")}</td><td>${statusBadge(m.movement_type)}</td><td>${fmt(m.quantity)}</td><td>${esc(m.remark||"-")}</td></tr>`}).join("");el("recentEmpty").style.display=movements.length?"none":"block";
+
+function number(value) {
+    return Number(value || 0).toLocaleString("en-US");
 }
-function renderInventory(){const q=(el("search").value||"").trim().toLowerCase(),s=el("statusFilter").value,rows=inventory.filter(x=>(!s||x.status===s)&&(!q||[x.customer,x.part_no,x.code,x.part_name,x.standard].join(" ").toLowerCase().includes(q)));el("inventoryRows").innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.customer)}</td><td><span class="link" onclick="openPart('${esc(x.part_id)}')">${esc(x.part_no)}</span></td><td>${esc(x.code||"-")}</td><td>${esc(x.part_name||"-")}</td><td>${esc(x.standard||"-")}</td><td>${fmt(x.in_qty)}</td><td>${fmt(x.out_qty)}</td><td><b>${fmt(x.balance)}</b></td><td>${fmt(x.min_qty)}</td><td>${statusBadge(x.status)}</td><td><button class="btn small soft" onclick="openPart('${esc(x.part_id)}')">ดูงาน</button></td></tr>`).join("");el("inventoryEmpty").style.display=rows.length?"none":"block"}
-function clearSearch(){el("search").value="";el("statusFilter").value="";renderInventory()}
-function openPart(id){currentPart=parts.find(p=>String(p.id)===String(id));if(!currentPart)return notify("ไม่พบ PART");const rows=inventory.filter(x=>String(x.part_id)===String(id)&&x.code_id!=null);el("detailPartNo").textContent=currentPart.part_no||"-";el("detailCustomer").textContent="Customer: "+(currentPart.customer||"-");if(!rows.length){currentCode=null;el("detailCodeSelect").innerHTML='<option value="">PART นี้ยังไม่มี CODE</option>';paintCode(null);paintProcesses();go("detail");return}el("detailCodeSelect").innerHTML=rows.map(r=>`<option value="${esc(r.code_id)}">${esc(r.code)}${r.part_name?" - "+esc(r.part_name):""}</option>`).join("");currentCode=rows[0];el("detailCodeSelect").value=String(currentCode.code_id);paintCode(currentCode);paintProcesses();go("detail")}
-function selectCode(){currentCode=inventory.find(x=>String(x.code_id)===String(el("detailCodeSelect").value)&&x.code_id!=null)||null;paintCode(currentCode);paintProcesses()}
-function paintCode(r){el("infoCode").textContent=r?.code||"-";el("infoName").textContent=r?.part_name||"-";el("infoStandard").textContent=r?.standard||"-";el("standardInfo").style.display=r?.standard?"block":"none";el("infoMin").textContent=fmt(r?.min_qty||0);el("detailIn").textContent=fmt(r?.in_qty||0);el("detailOut").textContent=fmt(r?.out_qty||0);el("detailBalance").textContent=fmt(r?.balance||0);el("detailStatus").innerHTML=statusBadge(r?.status||"NO CODE");const a=r?movementsFor(r.code_id):[];el("detailMovements").innerHTML=a.map(m=>`<tr><td>${esc(m.movement_date||"-")}</td><td>${statusBadge(m.movement_type)}</td><td>${fmt(m.quantity)}</td><td>${esc(m.remark||"-")}</td></tr>`).join("");el("detailHistoryEmpty").style.display=a.length?"none":"block"}
-function paintProcesses(){if(!currentPart){el("processDisplay").textContent="-";return}const a=processes.filter(x=>String(x.part_id)===String(currentPart.id)&&x.code_id==null),b=currentCode?processes.filter(x=>String(x.part_id)===String(currentPart.id)&&String(x.code_id)===String(currentCode.code_id)):[];el("processDisplay").innerHTML=`<b>PART Process:</b> ${a.length?a.map(x=>esc(x.process_name)).join(" · "):"-"}<br><b>CODE Process:</b> ${b.length?b.map(x=>esc(x.process_name)).join(" · "):"-"}`}
-function openAdd(){partProcessDraft=[];codeDrafts=[];el("newCustomer").value="";el("newPartNo").value="";drawPartProcesses();drawCodeForms();openModal("addModal")}
-function addPartProcess(){partProcessDraft.push("");drawPartProcesses()}function removePartProcess(i){partProcessDraft.splice(i,1);drawPartProcesses()}
-function drawPartProcesses(){el("partProcessRows").innerHTML=partProcessDraft.map((v,i)=>`<div class="processrow"><input placeholder="ชื่อ PART Process" value="${esc(v)}" oninput="partProcessDraft[${i}]=this.value"><button class="btn small red" onclick="removePartProcess(${i})">ลบ</button></div>`).join("")||'<div class="help">ยังไม่มี PART Process</div>'}
-function addCodeForm(){codeDrafts.push({code:"",part_name:"",standard:"",min_qty:"",processes:[]});drawCodeForms()}function removeCodeForm(i){codeDrafts.splice(i,1);drawCodeForms()}function addCodeProcess(i){codeDrafts[i].processes.push("");drawCodeForms()}function removeCodeProcess(i,j){codeDrafts[i].processes.splice(j,1);drawCodeForms()}
-function drawCodeForms(){el("codeForms").innerHTML=codeDrafts.map((c,i)=>`<div class="codecard"><div class="codehead"><b>CODE #${i+1}</b><button class="btn small red" onclick="removeCodeForm(${i})">ลบ CODE</button></div><div class="grid2"><div class="field"><label>CODE *</label><input value="${esc(c.code)}" placeholder="เช่น AT-01-01" oninput="codeDrafts[${i}].code=this.value"></div><div class="field"><label>Part Name</label><input value="${esc(c.part_name)}" placeholder="ชื่ออะไหล่" oninput="codeDrafts[${i}].part_name=this.value"></div><div class="field"><label>Standard</label><input value="${esc(c.standard)}" oninput="codeDrafts[${i}].standard=this.value"></div><div class="field"><label>Min Qty</label><input type="number" min="0" step="1" value="${esc(c.min_qty)}" oninput="codeDrafts[${i}].min_qty=this.value"></div></div><div class="codehead"><b>CODE PROCESS</b><button class="btn small" onclick="addCodeProcess(${i})">＋ เพิ่ม Process</button></div>${c.processes.map((p,j)=>`<div class="processrow"><input value="${esc(p)}" placeholder="ชื่อ CODE Process" oninput="codeDrafts[${i}].processes[${j}]=this.value"><button class="btn small red" onclick="removeCodeProcess(${i},${j})">ลบ</button></div>`).join("")||'<div class="help">ยังไม่มี CODE Process</div>'}</div>`).join("")}
-async function insertProcesses(pid,cid,names){const rows=names.map(x=>String(x||"").trim()).filter(Boolean).map(process_name=>({part_id:pid,code_id:cid||null,process_name}));if(!rows.length)return;const{error}=await supa.from(TABLES.processes).insert(rows);if(error)throw error}
-async function savePart(){
- if(busy)return;const customer=el("newCustomer").value.trim(),pn=el("newPartNo").value.trim();if(!customer||!pn)return notify("กรุณากรอก Customer และ Part No");const used=new Set();
- for(const c of codeDrafts){const k=c.code.trim().toLowerCase();if(!k)return notify("กรุณากรอก CODE ให้ครบ หรือกดลบรายการที่ไม่ใช้");if(used.has(k))return notify("มี CODE ซ้ำในรายการ");used.add(k);if(c.min_qty!==""&&(!Number.isInteger(Number(c.min_qty))||Number(c.min_qty)<0))return notify("Min Qty ต้องเป็นจำนวนเต็มตั้งแต่ 0")}
- busy=true;el("savePartBtn").disabled=true;el("savePartBtn").textContent="กำลังบันทึก...";
- try{
-  const{data:found,error:fe}=await supa.from(TABLES.parts).select("*").ilike("part_no",pn);if(fe)throw fe;let part=(found||[]).find(p=>String(p.customer||"").trim().toLowerCase()===customer.toLowerCase());
-  if(!part){const{data,error}=await supa.from(TABLES.parts).insert({customer,part_no:pn}).select("*").single();if(error)throw error;part=data}
-  const{data:oldCodes,error:oe}=await supa.from(TABLES.codes).select("code").eq("part_id",part.id);if(oe)throw oe;for(const c of codeDrafts)if((oldCodes||[]).some(x=>String(x.code||"").trim().toLowerCase()===c.code.trim().toLowerCase()))throw Error("CODE "+c.code+" มีอยู่แล้วใน PART นี้");
-  const{data:oldP,error:pe}=await supa.from(TABLES.processes).select("process_name").eq("part_id",part.id).is("code_id",null);if(pe)throw pe;const oldNames=(oldP||[]).map(x=>String(x.process_name||"").trim().toLowerCase());await insertProcesses(part.id,null,partProcessDraft.filter(x=>x.trim()&&!oldNames.includes(x.trim().toLowerCase())));
-  for(const c of codeDrafts){const payload={part_id:part.id,code:c.code.trim(),part_name:c.part_name.trim()||null,standard:c.standard.trim()||null,min_qty:c.min_qty===""?0:Number(c.min_qty)};const{data,error}=await supa.from(TABLES.codes).insert(payload).select("id").single();if(error)throw error;await insertProcesses(part.id,data.id,c.processes)}
-  closeModal("addModal");busy=false;await refreshAll();openPart(part.id);notify(codeDrafts.length?"บันทึก PART และ CODE เรียบร้อย":"บันทึก PART เรียบร้อย (ยังไม่มี CODE)")
- }catch(e){console.error(e);notify("บันทึกไม่สำเร็จ: "+(e.message||e))}finally{busy=false;el("savePartBtn").disabled=false;el("savePartBtn").textContent="บันทึกข้อมูล"}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
 }
-function openMovement(kind){if(!currentPart)return notify("กรุณาเลือก PART");const rows=inventory.filter(x=>String(x.part_id)===String(currentPart.id)&&x.code_id!=null);if(!rows.length)return notify("PART นี้ยังไม่มี CODE กรุณาเพิ่ม CODE ก่อน");movementKind=kind;el("movementHeading").textContent=kind==="IN"?"STOCK IN":"STOCK OUT";el("saveMovementBtn").textContent="บันทึก "+kind;el("saveMovementBtn").className="btn "+(kind==="IN"?"green":"red");el("movementCode").innerHTML=rows.map(x=>`<option value="${esc(x.code_id)}">${esc(x.code)}${x.part_name?" - "+esc(x.part_name):""}</option>`).join("");if(currentCode)el("movementCode").value=String(currentCode.code_id);el("movementQty").value="";el("movementDate").value=dateToday();el("movementRemark").value="";movementInfo();openModal("movementModal")}
-function movementInfo(){const r=inventory.find(x=>String(x.code_id)===String(el("movementCode").value));el("movementInfoBox").innerHTML=r?`<small>${esc(r.part_no)} | ${esc(r.code)}</small><br>คงเหลือปัจจุบัน: <b>${fmt(r.balance)}</b>`:"ไม่พบ CODE"}
-async function saveMovement(){if(busy)return;const id=el("movementCode").value,qty=Number(el("movementQty").value),date=el("movementDate").value,remark=el("movementRemark").value.trim();if(!id||!Number.isInteger(qty)||qty<=0||!date)return notify("กรุณากรอก CODE, Quantity และ Date ให้ถูกต้อง");const r=inventory.find(x=>String(x.code_id)===String(id));if(!r)return notify("ไม่พบ CODE");if(movementKind==="OUT"&&qty>r.balance)return notify("ยอดคงเหลือไม่เพียงพอ");busy=true;el("saveMovementBtn").disabled=true;try{const{error}=await supa.from(TABLES.movements).insert({code_id:id,movement_type:movementKind,quantity:qty,movement_date:date,remark:remark||null});if(error)throw error;closeModal("movementModal");const pid=currentPart.id;busy=false;await refreshAll();openPart(pid);notify("บันทึก Movement เรียบร้อย")}catch(e){console.error(e);notify("บันทึกไม่สำเร็จ: "+e.message)}finally{busy=false;el("saveMovementBtn").disabled=false}}
-function openQR(){if(!currentPart)return;el("qrPartNo").textContent=currentPart.part_no;el("qrCustomer").textContent=currentPart.customer;el("qrBox").innerHTML="";const u=new URL(SPARE_PARTS_PAGE_URL);u.searchParams.set("p",currentPart.part_no);new QRCode(el("qrBox"),{text:u.toString(),width:220,height:220,colorDark:"#17243a",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.H});openModal("qrModal")}
-function printQR(){const c=el("qrBox").querySelector("canvas"),i=el("qrBox").querySelector("img"),src=c?c.toDataURL("image/png"):i?.src;if(!src)return notify("ยังไม่มี QR");const w=window.open("","_blank");if(!w)return notify("กรุณาอนุญาต Pop-up เพื่อพิมพ์ QR");w.document.write(`<html><head><title>PART QR</title><style>body{text-align:center;font-family:Arial;padding:25px}img{width:220px;height:220px}</style></head><body><h2>${esc(currentPart.part_no)}</h2><p>${esc(currentPart.customer)}</p><img src="${src}" onload="window.print()"></body></html>`);w.document.close()}
-function renderHistory(){if(!el("historyRows"))return;const q=(el("historySearch").value||"").trim().toLowerCase(),type=el("historyType").value,date=el("historyDate").value;const rows=movements.filter(m=>{const c=codes.find(x=>String(x.id)===String(m.code_id)),p=c?parts.find(x=>String(x.id)===String(c.part_id)):null,t=[p?.customer,p?.part_no,c?.code,c?.part_name,m.remark].join(" ").toLowerCase();return(!q||t.includes(q))&&(!type||m.movement_type===type)&&(!date||m.movement_date===date)});el("historyRows").innerHTML=rows.map((m,i)=>{const c=codes.find(x=>String(x.id)===String(m.code_id)),p=c?parts.find(x=>String(x.id)===String(c.part_id)):null;return`<tr><td>${i+1}</td><td>${esc(m.movement_date||"-")}</td><td>${esc(p?.customer||"-")}</td><td>${esc(p?.part_no||"-")}</td><td>${esc(c?.code||"-")}</td><td>${esc(c?.part_name||"-")}</td><td>${statusBadge(m.movement_type)}</td><td>${fmt(m.quantity)}</td><td>${esc(m.remark||"-")}</td></tr>`}).join("");el("historyEmpty").style.display=rows.length?"none":"block"}
-function exportFile(rows,name,sheet){if(!rows.length)return notify("ไม่มีข้อมูลสำหรับ Export");const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);XLSX.writeFile(wb,name)}
-function exportInventory(){exportFile(inventory.map((r,i)=>({No:i+1,Customer:r.customer,"Part No":r.part_no,CODE:r.code,"Part Name":r.part_name,Standard:r.standard,In:r.in_qty,Out:r.out_qty,Balance:r.balance,Min:r.min_qty,Status:r.status})),"TNC_Spare_Parts_Inventory.xlsx","Inventory")}
-function exportHistory(){exportFile(movements.map((m,i)=>{const c=codes.find(x=>String(x.id)===String(m.code_id)),p=c?parts.find(x=>String(x.id)===String(c.part_id)):null;return{No:i+1,Date:m.movement_date,Customer:p?.customer||"","Part No":p?.part_no||"",CODE:c?.code||"","Part Name":c?.part_name||"",Type:m.movement_type,Quantity:m.quantity,Remark:m.remark||""}}),"TNC_Spare_Parts_History.xlsx","History")}
-async function importHistory(event){const file=event.target.files[0];if(!file)return;try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});if(!rows.length)throw Error("ไม่พบข้อมูลในไฟล์");const norm=s=>String(s??"").trim().toLowerCase().replace(/[\s_-]+/g,""),get=(r,keys)=>{const k=Object.keys(r).find(x=>keys.includes(norm(x)));return k?r[k]:""},payload=[];for(let i=0;i<rows.length;i++){const r=rows[i],pn=String(get(r,["partno"])).trim(),code=String(get(r,["code"])).trim(),type=String(get(r,["type","movementtype"])).trim().toUpperCase(),qty=Number(get(r,["quantity","qty"])),raw=get(r,["date","movementdate"]),remark=String(get(r,["remark","remarks"])).trim();if(!pn&&!code&&!type&&!qty)continue;if(!pn||!code||!["IN","OUT"].includes(type)||!Number.isInteger(qty)||qty<=0)throw Error("ข้อมูลไม่ถูกต้องที่แถว "+(i+2));const p=parts.find(x=>String(x.part_no).toLowerCase()===pn.toLowerCase());if(!p)throw Error("ไม่พบ Part No "+pn+" (แถว "+(i+2)+")");const c=codes.find(x=>String(x.part_id)===String(p.id)&&String(x.code).toLowerCase()===code.toLowerCase());if(!c)throw Error("ไม่พบ CODE "+code+" ใน "+pn);let d=dateToday();if(raw instanceof Date){const dt=new Date(raw.getTime()-raw.getTimezoneOffset()*60000);d=dt.toISOString().slice(0,10)}else if(raw){const dt=new Date(raw);if(!Number.isNaN(dt.getTime()))d=dt.toISOString().slice(0,10);else d=String(raw)}payload.push({code_id:c.id,movement_type:type,quantity:qty,movement_date:d,remark:remark||null})}if(!payload.length)throw Error("ไม่มีรายการที่นำเข้าได้");if(!confirm(`นำเข้า ${payload.length} รายการใช่หรือไม่?`))return;const{error}=await supa.from(TABLES.movements).insert(payload);if(error)throw error;await refreshAll();notify("Import สำเร็จ "+payload.length+" รายการ")}catch(e){console.error(e);alert("Import ไม่สำเร็จ: "+e.message)}finally{event.target.value=""}}
-document.addEventListener("DOMContentLoaded",refreshAll);
-</script></body></html>
+
+function toast(message) {
+    $("toast").textContent = message;
+    $("toast").classList.add("show");
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => {
+        $("toast").classList.remove("show");
+    }, 3000);
+}
+
+function showView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    $(id).classList.add("active");
+
+    if (id === "historyView") renderHistory();
+    if (id === "inventoryView") renderInventory();
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeModal(id) {
+    $(id).classList.remove("show");
+}
+
+function openModal(id) {
+    $(id).classList.add("show");
+}
+
+/* =====================================================
+   LOAD DATABASE
+===================================================== */
+
+async function refreshAll() {
+    if (busy) return;
+
+    busy = true;
+
+    try {
+        const [partResult, codeResult, inventoryResult, movementResult] =
+            await Promise.all([
+
+                db.from(TABLES.parts)
+                    .select("*")
+                    .order("customer")
+                    .order("part_no"),
+
+                db.from(TABLES.codes)
+                    .select("*")
+                    .order("created_at"),
+
+                db.from(TABLES.inventory)
+                    .select("*")
+                    .order("customer")
+                    .order("part_no"),
+
+                db.from(TABLES.movements)
+                    .select("*")
+                    .order("movement_date", {ascending:false})
+                    .order("created_at", {ascending:false})
+                    .limit(5000)
+            ]);
+
+        if (partResult.error) throw partResult.error;
+        if (codeResult.error) throw codeResult.error;
+        if (inventoryResult.error) throw inventoryResult.error;
+        if (movementResult.error) throw movementResult.error;
+
+        parts = partResult.data || [];
+        codes = (codeResult.data || []).filter(c => String(c.code || "").trim() !== "");
+        inventory = (inventoryResult.data || []).filter(c => String(c.code || "").trim() !== "");
+        movements = movementResult.data || [];
+
+        renderDashboard();
+        renderInventory();
+        renderHistory();
+
+        // เปิดรายละเอียด PART จาก QR
+        const params = new URLSearchParams(window.location.search);
+        const partParam = params.get("p");
+
+        if (partParam) {
+            const found = parts.find(p => p.part_no === partParam);
+            if (found) {
+                openPart(found.id);
+            } else {
+                showView("inventoryView");
+                toast("ไม่พบ PART NO นี้ในฐานข้อมูล");
+            }
+        }
+
+    } catch (error) {
+        console.error(error);
+        toast("โหลดข้อมูลไม่สำเร็จ: " + (error.message || error));
+    } finally {
+        busy = false;
+    }
+}
+
+/* =====================================================
+   ADD PART + MULTIPLE CODE + EXISTING QR PROCESS TABLE
+===================================================== */
+function openAddPartModal() {
+    newPartProcesses = [];
+    newCodeForms = [];
+    $("newPartCustomer").value = "";
+    $("newPartNo").value = "";
+    renderNewPartProcesses();
+    renderNewCodes();
+    openModal("addPartModal");
+}
+
+function closeAddPartModal() {
+    if (!busy) closeModal("addPartModal");
+}
+
+function addNewPartProcess() {
+    newPartProcesses.push("");
+    renderNewPartProcesses();
+}
+
+function removeNewPartProcess(index) {
+    newPartProcesses.splice(index, 1);
+    renderNewPartProcesses();
+}
+
+function renderNewPartProcesses() {
+    const box = $("newPartProcessList");
+    if (!newPartProcesses.length) {
+        box.innerHTML = '<div class="add-help">ยังไม่มี PART Process</div>';
+        return;
+    }
+    box.innerHTML = newPartProcesses.map((value, index) => `
+        <div class="add-process-row">
+            <input class="form-control" placeholder="ชื่อ PART Process" value="${escapeHTML(value)}" oninput="newPartProcesses[${index}]=this.value">
+            <button class="btn btn-red" onclick="removeNewPartProcess(${index})">ลบ</button>
+        </div>
+    `).join("");
+}
+
+function addNewCode() {
+    newCodeForms.push({code:"",part_name:"",standard:"",min_qty:"",processes:[]});
+    renderNewCodes();
+}
+
+function removeNewCode(index) {
+    newCodeForms.splice(index, 1);
+    renderNewCodes();
+}
+
+function addNewCodeProcess(codeIndex) {
+    newCodeForms[codeIndex].processes.push("");
+    renderNewCodes();
+}
+
+function removeNewCodeProcess(codeIndex, processIndex) {
+    newCodeForms[codeIndex].processes.splice(processIndex, 1);
+    renderNewCodes();
+}
+
+function renderNewCodes() {
+    const box = $("newCodeList");
+    if (!newCodeForms.length) {
+        box.innerHTML = '<div class="add-help">ยังไม่มี CODE กด “เพิ่ม CODE” เพื่อเริ่มต้น</div>';
+        return;
+    }
+    box.innerHTML = newCodeForms.map((c, i) => `
+        <div class="add-code-card">
+            <div class="add-code-head"><span>CODE #${i+1}</span><button class="btn btn-red" onclick="removeNewCode(${i})">ลบ CODE</button></div>
+            <div class="add-grid">
+                <div class="field"><label>CODE *</label><input class="form-control" placeholder="เช่น AT-01-01" value="${escapeHTML(c.code)}" oninput="newCodeForms[${i}].code=this.value"></div>
+                <div class="field"><label>Part Name</label><input class="form-control" placeholder="ชื่ออะไหล่" value="${escapeHTML(c.part_name)}" oninput="newCodeForms[${i}].part_name=this.value"></div>
+                <div class="field"><label>Standard</label><input class="form-control" placeholder="เว้นว่างได้" value="${escapeHTML(c.standard)}" oninput="newCodeForms[${i}].standard=this.value"></div>
+                <div class="field"><label>Min Qty</label><input class="form-control" type="number" min="0" step="1" placeholder="0" value="${escapeHTML(c.min_qty)}" oninput="newCodeForms[${i}].min_qty=this.value"></div>
+            </div>
+            <div class="add-section-head" style="margin:14px 0 5px"><span>CODE PROCESS</span><button class="btn btn-light" onclick="addNewCodeProcess(${i})">＋ เพิ่ม Process</button></div>
+            <div class="add-process-list">${c.processes.length ? c.processes.map((v,j)=>`
+                <div class="add-process-row"><input class="form-control" placeholder="ชื่อ CODE Process" value="${escapeHTML(v)}" oninput="newCodeForms[${i}].processes[${j}]=this.value"><button class="btn btn-red" onclick="removeNewCodeProcess(${i},${j})">ลบ</button></div>
+            `).join("") : '<div class="add-help">ยังไม่มี CODE Process</div>'}</div>
+        </div>
+    `).join("");
+}
+
+async function insertNewProcessRows(partId, codeId, names) {
+    const rows = names.map(name => String(name || "").trim()).filter(Boolean).map(name => ({
+        part_id: String(partId),
+        code_id: codeId || null,
+        process_name: name
+    }));
+    if (!rows.length) return;
+    const {error} = await db.from(TABLES.processes).insert(rows);
+    if (error) throw error;
+}
+
+async function saveNewPart() {
+    if (busy) return;
+    const customer = $("newPartCustomer").value.trim();
+    const partNo = $("newPartNo").value.trim();
+    if (!customer || !partNo) return toast("กรุณากรอก Customer และ Part No");
+    if (!newCodeForms.length) return toast("กรุณาเพิ่ม CODE อย่างน้อย 1 รายการ");
+
+    const seen = new Set();
+    for (const c of newCodeForms) {
+        const code = String(c.code || "").trim();
+        if (!code) return toast("กรุณากรอก CODE ให้ครบทุกช่อง");
+        const key = code.toLowerCase();
+        if (seen.has(key)) return toast("พบ CODE ซ้ำในรายการที่กำลังเพิ่ม: " + code);
+        seen.add(key);
+        if (c.min_qty !== "" && (!Number.isInteger(Number(c.min_qty)) || Number(c.min_qty) < 0))
+            return toast("Min Qty ต้องเป็นเลขจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
+    }
+
+    const button = $("saveNewPartBtn");
+    busy = true;
+    button.disabled = true;
+    button.textContent = "กำลังบันทึก...";
+    try {
+        // ถ้ามี PART เดิม Customer + Part No เดียวกัน ให้ใช้รายการเดิมเพื่อป้องกัน PART ซ้ำ
+        let part = parts.find(p => String(p.customer || "").trim().toLowerCase() === customer.toLowerCase()
+            && String(p.part_no || "").trim().toLowerCase() === partNo.toLowerCase());
+        let partId;
+        if (part) {
+            partId = part.id;
+        } else {
+            const {data, error} = await db.from(TABLES.parts)
+                .insert({customer, part_no:partNo}).select("id").single();
+            if (error) throw error;
+            partId = data.id;
+        }
+
+        const existingCodes = codes.filter(c => String(c.part_id) === String(partId));
+        for (const c of newCodeForms) {
+            const code = String(c.code).trim();
+            if (existingCodes.some(old => String(old.code || "").trim().toLowerCase() === code.toLowerCase()))
+                throw new Error(`CODE ${code} มีอยู่แล้วใน PART ${partNo}`);
+        }
+
+        // PART Process: บันทึกในตารางเดียวกับ QR Generator (code_id = NULL)
+        const existingPartProcessNames = [];
+        const processLookup = await db.from(TABLES.processes).select("process_name")
+            .eq("part_id", String(partId)).is("code_id", null);
+        if (processLookup.error) throw processLookup.error;
+        for (const row of (processLookup.data || [])) existingPartProcessNames.push(String(row.process_name || "").trim().toLowerCase());
+        const partProcessNames = newPartProcesses.map(x => String(x || "").trim()).filter(Boolean)
+            .filter(name => !existingPartProcessNames.includes(name.toLowerCase()));
+        await insertNewProcessRows(partId, null, partProcessNames);
+
+        for (const c of newCodeForms) {
+            const payload = {
+                part_id: partId,
+                code: String(c.code).trim(),
+                part_name: String(c.part_name || "").trim() || null,
+                standard: String(c.standard || "").trim() || null,
+                min_qty: c.min_qty === "" ? null : Number(c.min_qty)
+            };
+            const {data, error} = await db.from(TABLES.codes).insert(payload).select("id").single();
+            if (error) throw error;
+            await insertNewProcessRows(partId, data.id, c.processes || []);
+        }
+
+        closeModal("addPartModal");
+        toast(`บันทึก PART ${partNo} และ CODE/Process เรียบร้อย`);
+        busy = false;
+        await refreshAll();
+        const savedPart = parts.find(p => String(p.id) === String(partId));
+        if (savedPart) openPart(savedPart.id);
+    } catch (error) {
+        console.error(error);
+        toast("บันทึกไม่สำเร็จ: " + (error.message || error));
+    } finally {
+        busy = false;
+        button.disabled = false;
+        button.textContent = "บันทึกข้อมูลทั้งหมด";
+    }
+}
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function statusClass(status) {
+    if (status === "NORMAL") return "normal";
+    if (status === "LOW STOCK") return "low";
+    return "out";
+}
+
+function renderDashboard() {
+    const totalBalance = inventory.reduce((sum, r) => sum + Number(r.balance || 0), 0);
+    const lowCount = inventory.filter(r => r.status === "LOW STOCK").length;
+    const outCount = inventory.filter(r => r.status === "OUT OF STOCK").length;
+
+    $("statParts").textContent = number(parts.length);
+    $("statBalance").textContent = number(totalBalance);
+    $("statLow").textContent = number(lowCount);
+    $("statOut").textContent = number(outCount);
+
+    const alerts = inventory.filter(r =>
+        r.status === "LOW STOCK" || r.status === "OUT OF STOCK"
+    );
+
+    $("alertTable").innerHTML = alerts.slice(0,15).map(r => `
+        <tr>
+            <td>${escapeHTML(r.customer)}</td>
+            <td><span class="part-link" onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span></td>
+            <td>${escapeHTML(r.code)}</td>
+            <td>${escapeHTML(r.part_name || "-")}</td>
+            <td>${number(r.balance)}</td>
+            <td>${number(r.min_qty)}</td>
+            <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
+        </tr>
+    `).join("");
+
+    $("alertEmpty").style.display = alerts.length ? "none" : "block";
+
+    $("recentTable").innerHTML = movements.slice(0,10).map(m => {
+        const c = codes.find(x => x.id === m.code_id);
+        const p = c ? parts.find(x => x.id === c.part_id) : null;
+
+        return `
+            <tr>
+                <td>${escapeHTML(m.movement_date)}</td>
+                <td>${escapeHTML(p?.part_no || "-")}</td>
+                <td>${escapeHTML(c?.code || "-")}</td>
+                <td><span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">${escapeHTML(m.movement_type)}</span></td>
+                <td>${number(m.quantity)}</td>
+                <td>${escapeHTML(m.remark || "-")}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+/* =====================================================
+   INVENTORY
+===================================================== */
+
+function renderInventory() {
+    const search = ($("searchInput")?.value || "").toLowerCase().trim();
+    const status = $("statusFilter")?.value || "";
+
+    const filtered = inventory.filter(r => {
+        const text = [
+            r.customer,
+            r.part_no,
+            r.code,
+            r.part_name,
+            r.standard
+        ].join(" ").toLowerCase();
+
+        return (!search || text.includes(search)) &&
+            (!status || r.status === status);
+    });
+
+    $("inventoryTable").innerHTML = filtered.map((r,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${escapeHTML(r.customer)}</td>
+            <td><span class="part-link" onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span></td>
+            <td><strong>${escapeHTML(r.code)}</strong></td>
+            <td>${escapeHTML(r.part_name || "-")}</td>
+            <td>${escapeHTML(r.standard || "-")}</td>
+            <td>${number(r.in_qty)}</td>
+            <td>${number(r.out_qty)}</td>
+            <td><strong>${number(r.balance)}</strong></td>
+            <td>${number(r.min_qty)}</td>
+            <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
+            <td>
+                <button class="btn btn-light" onclick="openPart('${r.part_id}')">ดูงาน</button>
+            </td>
+        </tr>
+    `).join("");
+
+    $("inventoryEmpty").style.display = filtered.length ? "none" : "block";
+}
+
+function clearFilters() {
+    $("searchInput").value = "";
+    $("statusFilter").value = "";
+    renderInventory();
+}
+
+/* =====================================================
+   PART DETAIL
+===================================================== */
+
+function openPart(partId) {
+    const part = parts.find(p => p.id === partId);
+
+    if (!part) {
+        toast("ไม่พบข้อมูล PART");
+        return;
+    }
+
+    currentPart = part;
+
+    const partCodes = inventory.filter(r => r.part_id === partId);
+
+    if (!partCodes.length) {
+        toast("PART นี้ยังไม่มี CODE ที่ใช้งานได้");
+        return;
+    }
+
+    $("detailPartNo").textContent = part.part_no;
+    $("detailCustomer").textContent = "Customer: " + part.customer;
+
+    $("detailCodeSelect").innerHTML = partCodes.map(r => `
+        <option value="${r.code_id}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name || "ไม่ระบุชื่อ")}</option>
+    `).join("");
+
+    currentCode = partCodes[0];
+
+    selectDetailCode();
+    showView("partView");
+}
+
+function selectDetailCode() {
+    if (!currentPart) return;
+
+    const id = $("detailCodeSelect").value;
+
+    currentCode = inventory.find(r =>
+        r.code_id === id && r.part_id === currentPart.id
+    );
+
+    if (!currentCode) return;
+
+    $("infoCode").textContent = currentCode.code;
+    $("infoName").textContent = currentCode.part_name || "-";
+    $("infoStandard").textContent = currentCode.standard || "-";
+    $("standardBox").style.display = currentCode.standard ? "block" : "none";
+    $("infoMin").textContent = number(currentCode.min_qty);
+
+    $("detailIn").textContent = number(currentCode.in_qty);
+    $("detailOut").textContent = number(currentCode.out_qty);
+    $("detailBalance").textContent = number(currentCode.balance);
+
+    $("detailStatus").innerHTML =
+        `<span class="badge ${statusClass(currentCode.status)}">${escapeHTML(currentCode.status)}</span>`;
+
+    const rows = movements.filter(m => m.code_id === currentCode.code_id);
+
+    $("detailHistoryTable").innerHTML = rows.map(m => `
+        <tr>
+            <td>${escapeHTML(m.movement_date)}</td>
+            <td><span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">${escapeHTML(m.movement_type)}</span></td>
+            <td>${number(m.quantity)}</td>
+            <td>${escapeHTML(m.remark || "-")}</td>
+        </tr>
+    `).join("");
+
+    $("detailHistoryEmpty").style.display = rows.length ? "none" : "block";
+}
+
+function showPartHistory() {
+    if (!currentPart) return;
+
+    $("historySearch").value = currentPart.part_no;
+    $("historyType").value = "";
+    $("historyDate").value = "";
+
+    renderHistory();
+    showView("historyView");
+}
+
+/* =====================================================
+   IN / OUT MOVEMENT
+===================================================== */
+
+function openMovement(type) {
+    if (!currentPart) {
+        toast("กรุณาเลือก PART ก่อน");
+        return;
+    }
+
+    const partCodes = inventory.filter(r => r.part_id === currentPart.id);
+
+    if (!partCodes.length) return;
+
+    $("movementCode").innerHTML = partCodes.map(r => `
+        <option value="${r.code_id}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name || "")}</option>
+    `).join("");
+
+    $("movementQty").value = "";
+    $("movementRemark").value = "";
+    $("movementDate").value = today();
+
+    if (currentCode) {
+        $("movementCode").value = currentCode.code_id;
+    }
+
+    setMovementType(type);
+    updateMovementInfo();
+    openModal("movementModal");
+}
+
+function setMovementType(type) {
+    movementType = type;
+
+    $("typeIN").classList.toggle("active", type === "IN");
+    $("typeOUT").classList.toggle("active", type === "OUT");
+
+    $("movementTitle").textContent =
+        type === "IN" ? "STOCK IN" : "STOCK OUT";
+
+    $("saveMovementBtn").className =
+        "btn " + (type === "IN" ? "btn-green" : "btn-red");
+
+    $("saveMovementBtn").textContent =
+        type === "IN" ? "บันทึกรับเข้า" : "บันทึกเบิกออก";
+}
+
+function updateMovementInfo() {
+    const id = $("movementCode").value;
+    const row = inventory.find(r => r.code_id === id);
+
+    if (!row) return;
+
+    $("movementInfo").innerHTML = `
+        <strong>${escapeHTML(row.part_no)}</strong><br>
+        CODE: ${escapeHTML(row.code)}<br>
+        Part Name: ${escapeHTML(row.part_name || "-")}<br>
+        Balance ปัจจุบัน: <strong>${number(row.balance)}</strong>
+    `;
+}
+
+async function saveMovement() {
+    const codeId = $("movementCode").value;
+    const qty = Number($("movementQty").value);
+    const date = $("movementDate").value;
+    const remark = $("movementRemark").value.trim();
+
+    if (!codeId) return toast("กรุณาเลือก CODE");
+    if (!Number.isInteger(qty) || qty <= 0) return toast("กรุณาระบุจำนวนให้ถูกต้อง");
+    if (!date) return toast("กรุณาเลือกวันที่");
+
+    const row = inventory.find(r => r.code_id === codeId);
+
+    if (!row) return toast("ไม่พบ CODE ในฐานข้อมูล");
+
+    if (movementType === "OUT" && qty > Number(row.balance)) {
+        return toast("ยอดคงเหลือไม่เพียงพอ");
+    }
+
+    const btn = $("saveMovementBtn");
+    btn.disabled = true;
+    btn.textContent = "กำลังบันทึก...";
+
+    try {
+        const {error} = await db
+            .from(TABLES.movements)
+            .insert({
+                code_id: codeId,
+                movement_type: movementType,
+                quantity: qty,
+                movement_date: date,
+                remark: remark || null
+            });
+
+        if (error) throw error;
+
+        closeModal("movementModal");
+
+        toast("บันทึกข้อมูลเรียบร้อย");
+
+        await refreshAll();
+
+        if (currentPart) {
+            const updatedPart = parts.find(p => p.id === currentPart.id);
+            if (updatedPart) openPart(updatedPart.id);
+        }
+
+    } catch (error) {
+        console.error(error);
+        toast("บันทึกไม่สำเร็จ: " + error.message);
+    } finally {
+        btn.disabled = false;
+        setMovementType(movementType);
+    }
+}
+
+/* =====================================================
+   QR CODE
+===================================================== */
+
+function openQR() {
+    if (!currentPart) return;
+
+    qrCurrentPart = currentPart;
+
+    $("qrPartNo").textContent = currentPart.part_no;
+    $("qrCustomer").textContent = currentPart.customer;
+
+    $("qrBox").innerHTML = "";
+
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.searchParams.set("p", currentPart.part_no);
+
+    new QRCode($("qrBox"), {
+        text: url.toString(),
+        width: 210,
+        height: 210,
+        colorDark: "#172033",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+
+    openModal("qrModal");
+}
+
+function printQR() {
+    const qr = $("qrBox").querySelector("canvas, img");
+
+    if (!qr || !qrCurrentPart) return;
+
+    const image = qr.tagName === "CANVAS"
+        ? qr.toDataURL("image/png")
+        : qr.src;
+
+    const w = window.open("", "_blank");
+
+    if (!w) {
+        toast("กรุณาอนุญาต Pop-up เพื่อพิมพ์ QR");
+        return;
+    }
+
+    w.document.write(`
+        <!DOCTYPE html>
+        <html lang="th">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>PART QR CODE</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    text-align: center;
+                    padding: 25px;
+                }
+
+                img {
+                    width: 210px;
+                    height: 210px;
+                }
+
+                h2 {
+                    font-size: 21px;
+                    margin-bottom: 5px;
+                }
+
+                p {
+                    color: #555;
+                }
+
+                @media print {
+                    body {
+                        padding: 0;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            <h2>${escapeHTML(qrCurrentPart.part_no)}</h2>
+            <p>${escapeHTML(qrCurrentPart.customer)}</p>
+            <img src="${image}" onload="window.print()">
+        </body>
+        </html>
+    `);
+
+    w.document.close();
+}
+/* =====================================================
+   HISTORY
+===================================================== */
+
+function renderHistory() {
+    if (!$("historyTable")) return;
+
+    const search = ($("historySearch")?.value || "").toLowerCase().trim();
+    const type = $("historyType")?.value || "";
+    const date = $("historyDate")?.value || "";
+
+    const filtered = movements.filter(m => {
+        const c = codes.find(x => x.id === m.code_id);
+        const p = c ? parts.find(x => x.id === c.part_id) : null;
+
+        const text = [
+            p?.customer,
+            p?.part_no,
+            c?.code,
+            c?.part_name,
+            m.remark
+        ].join(" ").toLowerCase();
+
+        return (!search || text.includes(search)) &&
+            (!type || m.movement_type === type) &&
+            (!date || m.movement_date === date);
+    });
+
+    $("historyTable").innerHTML = filtered.map((m,i) => {
+        const c = codes.find(x => x.id === m.code_id);
+        const p = c ? parts.find(x => x.id === c.part_id) : null;
+
+        return `
+            <tr>
+                <td>${i+1}</td>
+                <td>${escapeHTML(m.movement_date)}</td>
+                <td>${escapeHTML(p?.customer || "-")}</td>
+                <td>${escapeHTML(p?.part_no || "-")}</td>
+                <td>${escapeHTML(c?.code || "-")}</td>
+                <td>${escapeHTML(c?.part_name || "-")}</td>
+                <td><span class="badge ${m.movement_type === "IN" ? "normal" : "out"}">${escapeHTML(m.movement_type)}</span></td>
+                <td><strong>${number(m.quantity)}</strong></td>
+                <td>${escapeHTML(m.remark || "-")}</td>
+            </tr>
+        `;
+    }).join("");
+
+    $("historyEmpty").style.display = filtered.length ? "none" : "block";
+}
+
+/* =====================================================
+   EXPORT EXCEL
+===================================================== */
+
+function exportInventory() {
+    const data = inventory.map((r,i) => ({
+        No:i+1,
+        Customer:r.customer,
+        "Part No":r.part_no,
+        CODE:r.code,
+        "Part Name":r.part_name || "",
+        Standard:r.standard || "",
+        In:r.in_qty,
+        Out:r.out_qty,
+        Balance:r.balance,
+        Min:r.min_qty,
+        Status:r.status
+    }));
+
+    downloadExcel(data, "TNC_Spare_Parts_Inventory.xlsx", "Inventory");
+}
+
+function exportHistory() {
+    const data = movements.map((m,i) => {
+        const c = codes.find(x => x.id === m.code_id);
+        const p = c ? parts.find(x => x.id === c.part_id) : null;
+
+        return {
+            No:i+1,
+            Date:m.movement_date,
+            Customer:p?.customer || "",
+            "Part No":p?.part_no || "",
+            CODE:c?.code || "",
+            "Part Name":c?.part_name || "",
+            Type:m.movement_type,
+            Quantity:m.quantity,
+            Remark:m.remark || ""
+        };
+    });
+
+    downloadExcel(data, "TNC_Spare_Parts_History.xlsx", "History");
+}
+
+function downloadExcel(data, filename, sheetName) {
+    if (!data.length) return toast("ไม่มีข้อมูลสำหรับ Export");
+
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, filename);
+}
+
+/* =====================================================
+   IMPORT MOVEMENT EXCEL
+   Columns:
+   Part No | CODE | Type | Quantity | Date | Remark
+===================================================== */
+
+async function importHistory(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, {type:"array", cellDates:true});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, {defval:""});
+
+        if (!rows.length) throw new Error("ไม่พบข้อมูลในไฟล์");
+
+        const normalized = value =>
+            String(value ?? "").trim().toLowerCase().replace(/[\s_-]+/g,"");
+
+        const get = (row, names) => {
+            const key = Object.keys(row).find(k =>
+                names.includes(normalized(k))
+            );
+            return key ? row[key] : "";
+        };
+
+        const records = [];
+
+        for (let i=0; i<rows.length; i++) {
+            const r = rows[i];
+
+            const partNo = String(get(r,["partno"]) || "").trim();
+            const code = String(get(r,["code"]) || "").trim();
+            const type = String(get(r,["type","movementtype"]) || "").trim().toUpperCase();
+            const qty = Number(get(r,["quantity","qty"]));
+            const rawDate = get(r,["date","movementdate"]);
+            const remark = String(get(r,["remark","remarks"]) || "").trim();
+
+            if (!partNo && !code && !type && !qty) continue;
+
+            if (!partNo || !code) {
+                throw new Error(`แถว ${i+2}: กรุณาระบุ Part No และ CODE`);
+            }
+
+            if (!["IN","OUT"].includes(type)) {
+                throw new Error(`แถว ${i+2}: Type ต้องเป็น IN หรือ OUT`);
+            }
+
+            if (!Number.isInteger(qty) || qty <= 0) {
+                throw new Error(`แถว ${i+2}: Quantity ไม่ถูกต้อง`);
+            }
+
+            const part = parts.find(p => p.part_no === partNo);
+            if (!part) throw new Error(`แถว ${i+2}: ไม่พบ PART ${partNo}`);
+
+            const codeRow = codes.find(c =>
+                c.part_id === part.id && c.code === code
+            );
+
+            if (!codeRow) {
+                throw new Error(`แถว ${i+2}: ไม่พบ CODE ${code} ใน PART ${partNo}`);
+            }
+
+            let movementDate = today();
+
+            if (rawDate instanceof Date) {
+                movementDate = rawDate.toISOString().slice(0,10);
+            } else if (rawDate) {
+                const d = new Date(rawDate);
+                if (!Number.isNaN(d.getTime())) {
+                    movementDate = d.toISOString().slice(0,10);
+                } else {
+                    movementDate = String(rawDate).trim();
+                }
+            }
+
+            records.push({
+                code_id:codeRow.id,
+                movement_type:type,
+                quantity:qty,
+                movement_date:movementDate,
+                remark:remark || null
+            });
+        }
+
+        if (!records.length) throw new Error("ไม่มีรายการที่นำเข้าได้");
+
+        const confirmImport = confirm(
+            `พบข้อมูล ${records.length} รายการ\nต้องการนำเข้า Stock Movement หรือไม่?`
+        );
+
+        if (!confirmImport) return;
+
+        const {error} = await db
+            .from(TABLES.movements)
+            .insert(records);
+
+        if (error) throw error;
+
+        toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
+        await refreshAll();
+
+    } catch (error) {
+        console.error(error);
+        alert("Import ไม่สำเร็จ:\n" + error.message);
+    } finally {
+        event.target.value = "";
+    }
+}
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+    refreshAll();
+});
+</script>
+
+</body>
+</html>
