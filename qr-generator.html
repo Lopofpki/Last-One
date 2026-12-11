@@ -69,9 +69,10 @@ button,input,select{font:inherit}button{cursor:pointer}.header{background:#101b3
 <div class="form-group"><label>ประเภทปลายทาง</label><select id="routePreset" class="field-control" style="width:100%"><option value="daily">Daily Report</option><option value="pm">PM Checklist</option><option value="spare">Spare Parts</option><option value="custom">กำหนด URL เอง</option></select></div>
 <div class="form-group" style="grid-column:1/-1"><label>URL ปลายทาง</label><input id="routeUrl" placeholder="https://example.com/page.html"></div>
 <div class="form-group"><label>ชื่อ Parameter ของ PART</label><select id="routeParam" class="field-control" style="width:100%"><option value="part">part</option><option value="p">p</option><option value="id">id</option></select></div>
+<div class="form-group" id="routeProcessGroup" style="display:none"><label>ล็อก PROCESS สำหรับ QR นี้</label><select id="routeProcess" class="field-control" style="width:100%"><option value="">-- เลือก Process --</option></select></div>
 <div class="form-group"><label>สถานะ</label><select id="routeActive" class="field-control" style="width:100%"><option value="true">เปิดใช้งาน</option><option value="false">ปิดใช้งาน</option></select></div>
 </div>
-<div class="route-form-note">ระบบจะเติม PART NO ลงใน URL ให้อัตโนมัติเมื่อสร้าง QR เช่น ?part=606402600C หรือ ?p=606402600C คุณสามารถแก้ URL ให้ตรงกับหน้าเว็บที่ใช้งานจริงได้</div>
+<div class="route-form-note">ระบบจะเติม PART NO ลงใน URL ให้อัตโนมัติ และสำหรับ Daily Report ต้องเลือก Process เพื่อให้ QR ล็อก Process เช่น ?part=65952400C&process=1</div>
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" id="routeSaveButton" onclick="saveQrRoute()">บันทึก QR</button><button class="btn btn-light" onclick="resetRouteForm()">ล้างฟอร์ม</button></div>
 </div>
 <div class="section"><div class="section-title">QR ที่บันทึกไว้สำหรับ PART นี้</div><div id="savedRouteList" class="route-list"><div class="muted">กำลังโหลด...</div></div></div>
@@ -89,7 +90,7 @@ const PROCESS_TABLE = "tnc_spare_part_processes";
 /* QR Generator อยู่โฟลเดอร์หลัก ส่วนหน้า Spare Parts อยู่ใน Spare-part */
 const QR_TARGET = "https://lopofpki.github.io/Spare-part/spare-parts.html?p=";
 
-let db=null,parts=[],codes=[],processes=[],qrRoutes=[],editPartId=null,formCodes=[],formPartProcesses=[],busy=false,routePartId=null,editingRouteId=null;
+let db=null,parts=[],codes=[],processes=[],commonProcesses=[],qrRoutes=[],editPartId=null,formCodes=[],formPartProcesses=[],busy=false,routePartId=null,editingRouteId=null;
 
 function getDB(){
     if(window.TNC?.db) return window.TNC.db;
@@ -110,17 +111,19 @@ async function loadAll(){
     if(!db){byId("partTable").innerHTML='<tr><td colspan="7" class="empty">ไม่พบ Supabase Client ตรวจสอบ ./assets/js/supabase.js</td></tr>';return}
     byId("partTable").innerHTML='<tr><td colspan="7" class="loading">กำลังโหลดข้อมูล...</td></tr>';
     try{
-        const [pr,cr,xr,qr]=await Promise.all([
+        const [pr,cr,xr,cpr,qr]=await Promise.all([
             db.from(PART_TABLE).select("*").order("created_at",{ascending:true}),
             db.from(CODE_TABLE).select("*").order("created_at",{ascending:true}),
             db.from(PROCESS_TABLE).select("*").order("created_at",{ascending:true}),
+            db.from("tnc_part_processes").select("id,part_id,process_name").order("process_name",{ascending:true}),
             db.from("tnc_part_qr_routes").select("*").order("created_at",{ascending:true})
         ]);
         if(pr.error) throw new Error("PART: "+pr.error.message);
         if(cr.error) throw new Error("CODE: "+cr.error.message);
         if(xr.error) throw new Error("PROCESS: "+xr.error.message+" (ตรวจสอบว่าตารางมีคอลัมน์ code_id แล้วหรือยัง)");
+        if(cpr.error) throw new Error("PART PROCESS: "+cpr.error.message+" (ตรวจสอบตาราง tnc_part_processes)");
         if(qr.error) throw new Error("QR ROUTES: "+qr.error.message+" (กรุณารัน SQL สร้างตาราง tnc_part_qr_routes ก่อน)");
-        parts=pr.data||[];codes=cr.data||[];processes=xr.data||[];qrRoutes=qr.data||[];
+        parts=pr.data||[];codes=cr.data||[];processes=xr.data||[];commonProcesses=cpr.data||[];qrRoutes=qr.data||[];
         updateStats();updateCustomerFilter();renderTable();
     }catch(e){console.error(e);byId("partTable").innerHTML=`<tr><td colspan="7" class="empty">${escapeHTML(e.message)}</td></tr>`;toast("โหลดข้อมูลไม่สำเร็จ: "+e.message)}
 }
@@ -267,11 +270,19 @@ function closeDetail(){byId("detailOverlay").classList.remove("show")}
 
 /* QR ROUTE MANAGER: multiple QR destinations per PART */
 const QR_PRESETS={
-    // อ้างอิงเส้นทางจาก TNC Maintenance Portal ล่าสุด
-    daily:{name:"DAILY REPORT",url:"https://lopofpki.github.io/Daily%20Report.html",param:"part"},
-    pm:{name:"PM CHECKLIST",url:"https://lopofpki.github.io/Pm/PM%20Checklist.html",param:"id"},
-    spare:{name:"SPARE PARTS",url:"https://lopofpki.github.io/Spare-part/spare-parts.html",param:"p"}
+    daily:{name:"DAILY REPORT",url:"https://lopofpki.github.io/Last-One/Daily%20Report.html",param:"part"},
+    pm:{name:"PM CHECKLIST",url:"https://lopofpki.github.io/Last-One/Pm/pm-check.html",param:"id"},
+    spare:{name:"SPARE PARTS",url:"https://lopofpki.github.io/Last-One/Spare/spare-parts.html",param:"p"}
 };
+function isDailyRoute(){return byId("routePreset").value==="daily" || /Daily%20Report\.html|Daily Report\.html/i.test(byId("routeUrl").value);}
+function renderRouteProcessOptions(selected=""){
+    const box=byId("routeProcessGroup"),select=byId("routeProcess");
+    const list=commonProcesses.filter(x=>String(x.part_id)===String(routePartId));
+    box.style.display=isDailyRoute()?"flex":"none";
+    select.innerHTML='<option value="">-- เลือก Process --</option>'+list.map(x=>`<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`).join("");
+    if(selected)select.value=selected;
+    if(isDailyRoute()&&!list.length)select.innerHTML='<option value="">PART นี้ยังไม่มี Process ใน tnc_part_processes</option>';
+}
 function getPartRoutes(partId){return qrRoutes.filter(r=>String(r.part_id)===String(partId));}
 function openQrManager(id){
     const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
@@ -285,13 +296,22 @@ function applyRoutePreset(){
     if(QR_PRESETS[key]){
         const x=QR_PRESETS[key];byId("routeName").value=x.name;byId("routeUrl").value=x.url;byId("routeParam").value=x.param;
     }
+    renderRouteProcessOptions();
 }
 function resetRouteForm(){
     editingRouteId=null;byId("routeTitle").textContent="กำหนดปลายทาง QR";byId("routeName").value="";byId("routePreset").value="daily";applyRoutePreset();byId("routeActive").value="true";byId("routeSaveButton").textContent="บันทึก QR";
 }
 function editQrRoute(id){
     const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r)return;
-    editingRouteId=r.id;byId("routeTitle").textContent="แก้ไขปลายทาง QR";byId("routeName").value=r.qr_name||"";byId("routeUrl").value=r.target_url||"";byId("routeParam").value=r.part_param||"part";byId("routeActive").value=String(r.active!==false);byId("routePreset").value="custom";byId("routeSaveButton").textContent="บันทึกการแก้ไข";
+    editingRouteId=r.id;byId("routeTitle").textContent="แก้ไขปลายทาง QR";byId("routeName").value=r.qr_name||"";byId("routeUrl").value=r.target_url||"";byId("routeParam").value=r.part_param||"part";byId("routeActive").value=String(r.active!==false);byId("routePreset").value="custom";
+    let savedProcess="";try{savedProcess=new URL(r.target_url,location.href).searchParams.get("process")||"";}catch(e){}
+    // URL ปลายทางที่เป็น Daily Report จะแสดงช่อง Process แม้เคยบันทึกเป็น Custom
+    if((r.target_url||"").includes("Daily%20Report.html")||(r.target_url||"").includes("Daily Report.html")){
+        byId("routePreset").value="daily";
+        byId("routeUrl").value=QR_PRESETS.daily.url;
+        byId("routeParam").value="part";
+    }
+    renderRouteProcessOptions(savedProcess);byId("routeSaveButton").textContent="บันทึกการแก้ไข";
 }
 function renderSavedRoutes(){
     const list=getPartRoutes(routePartId),box=byId("savedRouteList");
@@ -309,6 +329,14 @@ async function saveQrRoute(){
     if(!qr_name||!target_url){toast("กรุณากรอกชื่อ QR และ URL ปลายทาง");return;}
     let parsed;try{parsed=new URL(target_url,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
     if(!["http:","https:"].includes(parsed.protocol)){toast("URL ต้องขึ้นต้นด้วย http:// หรือ https://");return;}
+    if(isDailyRoute()){
+        const selectedProcess=byId("routeProcess").value;
+        const valid=commonProcesses.some(x=>String(x.part_id)===String(routePartId)&&String(x.process_name)===String(selectedProcess));
+        if(!selectedProcess||!valid){toast("กรุณาเลือก Process ที่มีอยู่ในฐานข้อมูลกลางของ PART นี้");return;}
+        parsed.searchParams.set("process",selectedProcess);
+    }else{
+        parsed.searchParams.delete("process");
+    }
     const payload={part_id:routePartId,qr_name,target_url:parsed.href,part_param,active};
     const button=byId("routeSaveButton");button.disabled=true;
     try{
@@ -326,7 +354,12 @@ async function deleteQrRoute(id){
     catch(e){toast("ลบ QR ไม่สำเร็จ: "+e.message)}
 }
 function buildRouteUrl(route,part){
-    const u=new URL(route.target_url,location.href);u.searchParams.set(route.part_param||"part",part.part_no);return u.href;
+    const u=new URL(route.target_url,location.href);
+    if(u.hostname==="lopofpki.github.io" && !u.pathname.startsWith("/Last-One/")){
+        u.pathname="/Last-One"+(u.pathname.startsWith("/")?u.pathname:"/"+u.pathname);
+    }
+    u.searchParams.set(route.part_param||"part",part.part_no);
+    return u.href;
 }
 function generateSavedRoute(id){
     const route=qrRoutes.find(x=>String(x.id)===String(id));const part=parts.find(x=>String(x.id)===String(route?.part_id));
@@ -356,7 +389,8 @@ function downloadAllQR(){
     cards.forEach(card=>{const canvas=card.querySelector("canvas"),img=card.querySelector("img"),src=canvas?canvas.toDataURL("image/png"):img?.src;if(!src)return;const a=document.createElement("a"),no=card.querySelector("strong")?.textContent||"PART",name=card.querySelectorAll("small")[0]?.textContent||"QR";a.href=src;a.download=`QR-${no}-${name.replace(/[^a-z0-9ก-๙_-]/gi,'_')}.png`;document.body.appendChild(a);a.click();a.remove()});
     toast("เริ่มดาวน์โหลด QR แล้ว");
 }
-byId("routePreset").addEventListener("change",()=>{if(byId("routePreset").value!=="custom")applyRoutePreset()});
+byId("routePreset").addEventListener("change",()=>{if(byId("routePreset").value!=="custom")applyRoutePreset();else renderRouteProcessOptions()});
+byId("routeUrl").addEventListener("change",()=>renderRouteProcessOptions());
 window.addEventListener("DOMContentLoaded",()=>{db=getDB();loadAll()});
 </script>
 <script src="./assets/js/tnc-portal.js"></script>
