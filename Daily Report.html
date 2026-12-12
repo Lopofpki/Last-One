@@ -313,37 +313,66 @@ async function loadQrData(){
     }
 }
 
-function calculateDuration(){
-    const start=$("start_time").value;
-    const end=$("end_time").value;
-    if(!start||!end)return;
-
-    const [sh,sm]=start.split(":").map(Number);
-    const [eh,em]=end.split(":").map(Number);
-    let a=sh*60+sm;
-    let b=eh*60+em;
-    if(b<a)b+=1440;
-    $("duration_minutes").value=b-a;
+function normalize24HourTime(input){
+    // รองรับทั้งการพิมพ์ 0830 และ 08:30 หรือวางค่า 08:30
+    const raw=input.value.trim();
+    let formatted="";
+    if(raw.includes(":")){
+        const parts=raw.split(":",2);
+        const hour=(parts[0]||"").replace(/\D/g,"").slice(0,2);
+        const minute=(parts[1]||"").replace(/\D/g,"").slice(0,2);
+        formatted=hour+":"+minute;
+    }else{
+        const digits=raw.replace(/\D/g,"").slice(0,4);
+        formatted=digits.length>2 ? digits.slice(0,2)+":"+digits.slice(2) : digits;
+    }
+    input.value=formatted;
 }
 
 function validate24HourTime(input){
-    const value = input.value.trim();
-    if(!value) {
+    const value=input.value.trim();
+    if(!value){
         input.setCustomValidity("");
         return true;
     }
-    const valid = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(value);
-    input.setCustomValidity(valid ? "" : "กรุณากรอกเวลาแบบ 24 ชั่วโมง HH:MM เช่น 08:30 หรือ 17:45");
+    const valid=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+    input.setCustomValidity(valid ? "" : "เวลาไม่ถูกต้อง กรุณากรอก HH:MM เช่น 08:30 หรือ 17:45 (00:00–23:59)");
     return valid;
+}
+
+function calculateDuration(){
+    const startInput=$("start_time");
+    const endInput=$("end_time");
+    const start=startInput.value.trim();
+    const end=endInput.value.trim();
+
+    if(!start || !end || !validate24HourTime(startInput) || !validate24HourTime(endInput)){
+        $("duration_minutes").value="";
+        return;
+    }
+
+    const [sh,sm]=start.split(":").map(Number);
+    const [eh,em]=end.split(":").map(Number);
+    const startMinutes=sh*60+sm;
+    let endMinutes=eh*60+em;
+
+    // รองรับงานที่ข้ามเที่ยงคืน เช่น 23:30 ถึง 00:30
+    if(endMinutes<startMinutes) endMinutes+=1440;
+    $("duration_minutes").value=endMinutes-startMinutes;
 }
 
 ["start_time","end_time"].forEach(id=>{
     const input=$(id);
     input.addEventListener("input",()=>{
-        input.value=input.value.replace(/[^0-9:]/g,"").slice(0,5);
+        normalize24HourTime(input);
         validate24HourTime(input);
+        calculateDuration();
     });
     input.addEventListener("change",()=>{
+        validate24HourTime(input);
+        calculateDuration();
+    });
+    input.addEventListener("blur",()=>{
         validate24HourTime(input);
         calculateDuration();
     });
