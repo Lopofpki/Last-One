@@ -33,7 +33,7 @@ button,input,select{font:inherit}button{cursor:pointer}.header{background:#101b3
 <link rel="stylesheet" href="./assets/css/tnc-portal.css">
 </head>
 <body>
-<header class="header"><div class="header-inner"><div><div class="brand-title">TNC | QR GENERATOR</div><div class="brand-sub">ระบบจัดการ PART / CODE / PROCESS และ QR CODE</div></div><button class="btn btn-primary" onclick="openNewPart()">+ เพิ่มข้อมูลใหม่</button></div></header>
+<header class="header"><div class="header-inner"><div><div class="brand-title">TNC | QR GENERATOR</div><div class="brand-sub">ระบบจัดการ PART / CODE / PROCESS และ QR CODE</div></div><div class="actions" style="align-items:center"><span id="adminStatus" style="font-size:12px;color:#cbd5e1">โหมดผู้เยี่ยมชม</span><button class="btn btn-light" id="loginButton" onclick="openLogin()">Admin Login</button><button class="btn btn-light" id="logoutButton" style="display:none" onclick="adminLogout()">ออกจากระบบ</button><button class="btn btn-primary" id="addPartButton" style="display:none" onclick="openNewPart()">+ เพิ่มข้อมูลใหม่</button></div></div></header>
 <main class="container">
 <div class="stats">
 <div class="stat"><div class="stat-label">TOTAL PART</div><div class="stat-number" id="statParts">0</div></div>
@@ -79,6 +79,7 @@ button,input,select{font:inherit}button{cursor:pointer}.header{background:#101b3
 </div>
 <div class="modal-foot"><button class="btn btn-light" onclick="closeRouteManager()">ปิด</button></div>
 </div></div>
+<div class="overlay" id="loginOverlay"><div class="modal small"><div class="modal-head"><h2>Admin Login</h2><button class="close" onclick="closeLogin()">×</button></div><form class="modal-body" onsubmit="adminLogin(event)"><div class="form-group"><label>อีเมลผู้ดูแล</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@email.com"></div><div class="form-group" style="margin-top:13px"><label>รหัสผ่าน</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="รหัสผ่าน Supabase Auth"></div><p class="muted" style="font-size:12px;line-height:1.6;margin-top:14px">บัญชีที่เข้าสู่ระบบต้องได้รับสิทธิ์ในตารางผู้ดูแลของระบบก่อน จึงจะจัดการ PART / CODE / PROCESS และ QR ได้</p><div class="modal-foot" style="padding:15px 0 0;margin-top:16px"><button type="button" class="btn btn-light" onclick="closeLogin()">ยกเลิก</button><button type="submit" class="btn btn-primary" id="loginSubmit">เข้าสู่ระบบ</button></div></form></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -90,7 +91,7 @@ const PROCESS_TABLE = "tnc_spare_part_processes";
 /* QR Generator อยู่โฟลเดอร์หลัก ส่วนหน้า Spare Parts อยู่ใน Spare-part */
 const QR_TARGET = "https://lopofpki.github.io/Last-One/Spare-part/spare-parts.html?p=";
 
-let db=null,parts=[],codes=[],processes=[],commonProcesses=[],qrRoutes=[],editPartId=null,formCodes=[],formPartProcesses=[],busy=false,routePartId=null,editingRouteId=null;
+let db=null,parts=[],codes=[],processes=[],commonProcesses=[],qrRoutes=[],editPartId=null,formCodes=[],formPartProcesses=[],busy=false,routePartId=null,editingRouteId=null,isAdmin=false,currentUser=null;
 
 function getDB(){
     if(window.TNC?.db) return window.TNC.db;
@@ -100,6 +101,42 @@ function getDB(){
     return null;
 }
 function byId(id){return document.getElementById(id)}
+function requireAdmin(){if(!isAdmin){toast("กรุณาเข้าสู่ระบบ Admin ก่อนจัดการข้อมูล");openLogin();return false}return true}
+function openLogin(){if(isAdmin){toast("เข้าสู่ระบบ Admin อยู่แล้ว");return}byId("loginOverlay").classList.add("show")}
+function closeLogin(){byId("loginOverlay").classList.remove("show")}
+function setAdminUI(value,user=null){
+    isAdmin=!!value;currentUser=user;
+    byId("adminStatus").textContent=isAdmin?"Admin: "+(user?.email||""):"โหมดผู้เยี่ยมชม · ดูข้อมูลได้เท่านั้น";
+    byId("loginButton").style.display=isAdmin?"none":"inline-block";
+    byId("logoutButton").style.display=isAdmin?"inline-block":"none";
+    byId("addPartButton").style.display=isAdmin?"inline-block":"none";
+    renderTable();
+}
+async function verifyAdminSession(){
+    if(!db?.auth){setAdminUI(false);return}
+    try{
+        const {data,error}=await db.auth.getSession();if(error)throw error;
+        const session=data?.session;
+        if(!session){setAdminUI(false);return}
+        const {data:row,error:checkError}=await db.from("tnc_admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+        if(checkError)throw checkError;
+        if(!row){await db.auth.signOut();setAdminUI(false);toast("บัญชีนี้ยังไม่ได้รับสิทธิ์ Admin");return}
+        setAdminUI(true,session.user);
+    }catch(e){console.error("Admin verification failed",e);setAdminUI(false);toast("ตรวจสอบสิทธิ์ Admin ไม่สำเร็จ: "+e.message)}
+}
+async function adminLogin(event){
+    event.preventDefault();if(!db)db=getDB();if(!db?.auth){toast("Supabase Auth ไม่พร้อมใช้งาน");return}
+    const email=byId("adminEmail").value.trim(),password=byId("adminPassword").value,button=byId("loginSubmit");
+    button.disabled=true;button.textContent="กำลังตรวจสอบ...";
+    try{
+        const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+        const {data:row,error:checkError}=await db.from("tnc_admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+        if(checkError)throw checkError;
+        if(!row){await db.auth.signOut();throw new Error("บัญชีนี้ไม่มีสิทธิ์ Admin")}
+        setAdminUI(true,data.user);closeLogin();byId("adminPassword").value="";toast("เข้าสู่ระบบ Admin สำเร็จ");renderTable();
+    }catch(e){console.error(e);toast("เข้าสู่ระบบไม่สำเร็จ: "+e.message)}finally{button.disabled=false;button.textContent="เข้าสู่ระบบ"}
+}
+async function adminLogout(){if(!db?.auth)return;try{const {error}=await db.auth.signOut();if(error)throw error;setAdminUI(false);["editOverlay","routeOverlay"].forEach(id=>byId(id).classList.remove("show"));toast("ออกจากระบบแล้ว")}catch(e){toast("ออกจากระบบไม่สำเร็จ: "+e.message)}}
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function toast(message){const el=byId("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
 function getPartCodes(partId){return codes.filter(c=>String(c.part_id)===String(partId))}
@@ -144,7 +181,7 @@ function renderTable(){
     if(!list.length){byId("partTable").innerHTML='<tr><td colspan="7" class="empty">ไม่พบข้อมูล</td></tr>';return}
     byId("partTable").innerHTML=list.map((p,i)=>{
         const pc=getPartCodes(p.id),proc=getPartProcesses(p.id).length+pc.reduce((n,c)=>n+getCodeProcesses(c.id).length,0);
-        return `<tr><td>${i+1}</td><td>${escapeHTML(p.customer||"-")}</td><td class="part-no">${escapeHTML(p.part_no||"-")}</td><td>${pc.length} CODE</td><td>${proc} Process</td><td><button class="btn btn-light btn-small" data-action="qr" data-id="${escapeHTML(p.id)}">QR ตั้งค่า (${qrRoutes.filter(r=>String(r.part_id)===String(p.id)).length})</button></td><td><div class="actions"><button class="btn btn-light btn-small" data-action="view" data-id="${escapeHTML(p.id)}">ดู</button><button class="btn btn-primary btn-small" data-action="edit" data-id="${escapeHTML(p.id)}">แก้ไข</button><button class="btn btn-danger btn-small" data-action="delete" data-id="${escapeHTML(p.id)}">ลบ</button></div></td></tr>`;
+        return `<tr><td>${i+1}</td><td>${escapeHTML(p.customer||"-")}</td><td class="part-no">${escapeHTML(p.part_no||"-")}</td><td>${pc.length} CODE</td><td>${proc} Process</td><td>${isAdmin?`<button class="btn btn-light btn-small" data-action="qr" data-id="${escapeHTML(p.id)}">QR ตั้งค่า (${qrRoutes.filter(r=>String(r.part_id)===String(p.id)).length})</button>`:`<span class="muted">${qrRoutes.filter(r=>String(r.part_id)===String(p.id)).length} QR</span>`}</td><td><div class="actions"><button class="btn btn-light btn-small" data-action="view" data-id="${escapeHTML(p.id)}">ดู</button>${isAdmin?`<button class="btn btn-primary btn-small" data-action="edit" data-id="${escapeHTML(p.id)}">แก้ไข</button><button class="btn btn-danger btn-small" data-action="delete" data-id="${escapeHTML(p.id)}">ลบ</button>`:`<span class="muted">Admin เท่านั้น</span>`}</div></td></tr>`;
     }).join("");
 }
 byId("partTable").addEventListener("click",async e=>{
@@ -154,7 +191,7 @@ byId("partTable").addEventListener("click",async e=>{
 });
 
 /* Form state */
-function openNewPart(){editPartId=null;formCodes=[];formPartProcesses=[];byId("editTitle").textContent="เพิ่มข้อมูล PART ใหม่";byId("partCustomer").value="";byId("partNo").value="";renderPartProcesses();renderCodeForm();byId("editOverlay").classList.add("show")}
+function openNewPart(){if(!requireAdmin())return;editPartId=null;formCodes=[];formPartProcesses=[];byId("editTitle").textContent="เพิ่มข้อมูล PART ใหม่";byId("partCustomer").value="";byId("partNo").value="";renderPartProcesses();renderCodeForm();byId("editOverlay").classList.add("show")}
 function closeEdit(){if(!busy)byId("editOverlay").classList.remove("show")}
 function addPartProcess(){formPartProcesses.push({id:null,process_name:""});renderPartProcesses()}
 function removePartProcess(i){formPartProcesses.splice(i,1);renderPartProcesses()}
@@ -187,6 +224,7 @@ document.addEventListener("input",e=>{
     if(el.dataset.codeProcess!==undefined){const i=+el.dataset.codeProcess,j=+el.dataset.processIndex;if(formCodes[i]?.processes[j])formCodes[i].processes[j].process_name=el.value}
 });
 async function openEditPart(id){
+    if(!requireAdmin())return;
     const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
     editPartId=p.id;byId("editTitle").textContent="แก้ไข PART";byId("partCustomer").value=p.customer||"";byId("partNo").value=p.part_no||"";
     formPartProcesses=getPartProcesses(id).map(x=>({id:x.id,process_name:x.process_name||""}));
@@ -216,6 +254,7 @@ async function saveProcessList(list,partId,codeId=null){
     }
 }
 async function savePart(){
+    if(!requireAdmin())return;
     if(busy)return;if(!db)db=getDB();if(!db){toast("ไม่พบ Supabase Client");return}
     const customer=byId("partCustomer").value.trim(),partNo=byId("partNo").value.trim();
     if(!customer||!partNo){toast("กรุณากรอก Customer และ Part No");return}
@@ -247,6 +286,7 @@ async function savePart(){
     finally{busy=false;byId("saveButton").disabled=false;byId("saveButton").textContent="บันทึกข้อมูลทั้งหมด"}
 }
 async function deletePart(id){
+    if(!requireAdmin())return;
     const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
     if(!confirm(`ยืนยันลบ PART ${p.part_no} ?\nข้อมูล CODE และ Process ที่อยู่ภายใต้ PART นี้จะถูกลบด้วย`))return;
     try{
@@ -323,6 +363,7 @@ async function refreshRouteProcessOptions(selected=""){
 }
 function getPartRoutes(partId){return qrRoutes.filter(r=>String(r.part_id)===String(partId));}
 function openQrManager(id){
+    if(!requireAdmin())return;
     const p=parts.find(x=>String(x.id)===String(id));if(!p)return;
     routePartId=p.id;editingRouteId=null;
     byId("routePartInfo").innerHTML=`<b>${escapeHTML(p.customer||"")}</b> · <span class="part-no">${escapeHTML(p.part_no||"")}</span>`;
@@ -340,6 +381,7 @@ function resetRouteForm(){
     editingRouteId=null;byId("routeTitle").textContent="กำหนดปลายทาง QR";byId("routeName").value="";byId("routePreset").value="custom";byId("routeUrl").value="";byId("routeParam").value="part";byId("routeProcess").innerHTML="<option value=\"\">-- ไม่ใช้ Process --</option>";byId("routeProcessGroup").style.display="none";byId("routeActive").value="true";byId("routeSaveButton").textContent="บันทึก QR";
 }
 function editQrRoute(id){
+    if(!requireAdmin())return;
     const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r)return;
     editingRouteId=r.id;byId("routeTitle").textContent="แก้ไขปลายทาง QR";byId("routeName").value=r.qr_name||"";byId("routeUrl").value=r.target_url||"";byId("routeParam").value=r.part_param||"part";byId("routeActive").value=String(r.active!==false);byId("routePreset").value="custom";
     let savedProcess="";try{savedProcess=new URL(r.target_url,location.href).searchParams.get("process")||"";}catch(e){}
@@ -358,10 +400,11 @@ function renderSavedRoutes(){
     box.innerHTML=list.map(r=>{
         let preview=r.target_url;
         if(part){try{preview=buildRouteUrl(r,part)}catch(e){}}
-        return `<div class="route-item"><div class="route-meta"><b>${escapeHTML(r.qr_name)} <span class="route-status ${r.active===false?'off':''}">${r.active===false?'ปิดใช้งาน':'เปิดใช้งาน'}</span></b><small>${escapeHTML(preview)}</small></div><div class="route-actions"><button class="btn btn-primary btn-small" onclick="generateSavedRoute('${escapeHTML(r.id)}')">สร้าง QR</button><button class="btn btn-light btn-small" onclick="editQrRoute('${escapeHTML(r.id)}')">แก้ไข</button><button class="btn btn-danger btn-small" onclick="deleteQrRoute('${escapeHTML(r.id)}')">ลบ</button></div></div>`;
+        return `<div class="route-item"><div class="route-meta"><b>${escapeHTML(r.qr_name)} <span class="route-status ${r.active===false?'off':''}">${r.active===false?'ปิดใช้งาน':'เปิดใช้งาน'}</span></b><small>${escapeHTML(preview)}</small></div><div class="route-actions"><button class="btn btn-primary btn-small" onclick="generateSavedRoute('${escapeHTML(r.id)}')">สร้าง QR</button>${isAdmin?`<button class="btn btn-light btn-small" onclick="editQrRoute('${escapeHTML(r.id)}')">แก้ไข</button><button class="btn btn-danger btn-small" onclick="deleteQrRoute('${escapeHTML(r.id)}')">ลบ</button>`:''}</div></div>`;
     }).join("");
 }
 async function saveQrRoute(){
+    if(!requireAdmin())return;
     if(!db)db=getDB();if(!db||!routePartId)return;
     const qr_name=byId("routeName").value.trim(),target_url=byId("routeUrl").value.trim(),part_param=byId("routeParam").value,active=byId("routeActive").value==="true";
     if(!qr_name||!target_url){toast("กรุณากรอกชื่อ QR และ URL ปลายทาง");return;}
@@ -387,6 +430,7 @@ async function saveQrRoute(){
     }catch(e){console.error(e);toast("บันทึก QR ไม่สำเร็จ: "+e.message)}finally{button.disabled=false;}
 }
 async function deleteQrRoute(id){
+    if(!requireAdmin())return;
     const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r||!confirm(`ลบ QR ${r.qr_name} ของ PART นี้หรือไม่?`))return;
     try{const {error}=await db.from("tnc_part_qr_routes").delete().eq("id",id);if(error)throw error;qrRoutes=qrRoutes.filter(x=>String(x.id)!==String(id));renderSavedRoutes();renderTable();toast("ลบ QR เรียบร้อย");}
     catch(e){toast("ลบ QR ไม่สำเร็จ: "+e.message)}
@@ -441,7 +485,10 @@ function downloadAllQR(){
 }
 byId("routePreset").addEventListener("change",()=>{if(byId("routePreset").value!=="custom")applyRoutePreset();else renderRouteProcessOptions()});
 byId("routeUrl").addEventListener("change",()=>renderRouteProcessOptions());
-window.addEventListener("DOMContentLoaded",()=>{db=getDB();loadAll()});
+window.addEventListener("DOMContentLoaded",async()=>{
+    db=getDB();setAdminUI(false);await verifyAdminSession();await loadAll();
+    if(db?.auth)db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>verifyAdminSession(),0)});
+});
 </script>
 <script src="./assets/js/tnc-portal.js"></script>
 </body>
