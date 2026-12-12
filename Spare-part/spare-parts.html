@@ -54,6 +54,40 @@
 const SUPABASE_URL="https://aoweizrhzkyyjzkjelpe.supabase.co";
 const SUPABASE_KEY="sb_publishable_IqhzkoMpPW_XyCbHsfyC9w_8EfPKJNX";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* ให้ Back UP.js ใช้ Supabase client ตัวเดียวกับหน้านี้ */
+window.TNC=window.TNC||{};
+window.TNC.db=db;
+
+/* โหลดไฟล์ Backup กลางเพียงไฟล์เดียว */
+let centralBackupPromise=null;
+function loadCentralBackup(){
+ if(window.TNC.backup?.enqueue)return Promise.resolve(true);
+ if(centralBackupPromise)return centralBackupPromise;
+ centralBackupPromise=new Promise(resolve=>{
+  const script=document.createElement("script");
+  script.src="../assets/js/Back%20UP.js";
+  script.onload=()=>resolve(!!window.TNC.backup?.enqueue);
+  script.onerror=()=>{console.error("[TNC Backup] โหลด ../assets/js/Back UP.js ไม่สำเร็จ");resolve(false)};
+  document.head.appendChild(script);
+ });
+ return centralBackupPromise;
+}
+
+/* Backup เป็นงานเสริม: หากเข้าคิวไม่ได้ จะไม่ย้อนผลการบันทึกหลัก */
+async function enqueueBackup(source,record){
+ if(!record||record.id===undefined||record.id===null)return;
+ try{
+  const ready=await loadCentralBackup();
+  if(!ready){console.warn("[TNC Backup] ยังเรียกใช้ระบบ Backup กลางไม่ได้");return}
+  await window.TNC.backup.enqueue(source,record.id,record);
+  console.log("[TNC Backup] เพิ่มเข้าคิวแล้ว:",source,record.id);
+ }catch(e){
+  console.error("[TNC Backup] เพิ่มเข้าคิวไม่สำเร็จ:",e);
+  toast("บันทึกข้อมูลหลักสำเร็จ แต่เพิ่มคิว Backup ไม่สำเร็จ: "+(e.message||e));
+ }
+}
+
 const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",movements:"tnc_spare_stock_movements",processes:"tnc_spare_part_processes"};
 let parts=[],codes=[],inventory=[],movements=[],currentPart=null,currentCode=null,movementType="IN",qrCurrentPart=null,busy=false;
 const $=id=>document.getElementById(id);
@@ -132,7 +166,23 @@ function showPartHistory(){if(!currentPart)return;$("historySearch").value=curre
 function openMovement(type){if(!currentPart)return toast("กรุณาเลือก PART ก่อน");const list=inventory.filter(r=>same(r.part_id,currentPart.id));if(!list.length)return;$("movementCode").innerHTML=list.map(r=>`<option value="${r.code_id}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name)}</option>`).join("");$("movementCode").value=currentCode?String(currentCode.code_id):String(list[0].code_id);$("movementQty").value="";$("movementRemark").value="";$("movementDate").value=today();setMovementType(type);updateMovementInfo();openModal("movementModal")}
 function setMovementType(t){movementType=t;$("typeIN").classList.toggle("active",t==="IN");$("typeOUT").classList.toggle("active",t==="OUT");$("movementTitle").textContent=t==="IN"?"STOCK IN":"STOCK OUT";$("saveMovementBtn").className="btn "+(t==="IN"?"btn-green":"btn-red");$("saveMovementBtn").textContent=t==="IN"?"บันทึกรับเข้า":"บันทึกเบิกออก"}
 function updateMovementInfo(){const r=inventory.find(x=>same(x.code_id,$("movementCode").value));if(!r)return;$("movementInfo").innerHTML=`<strong>${escapeHTML(r.part_no)}</strong><br>CODE: ${escapeHTML(r.code)}<br>Part Name: ${escapeHTML(r.part_name||"-")}<br>Balance ปัจจุบัน: <strong>${number(r.balance)}</strong>`}
-async function saveMovement(){const codeId=$("movementCode").value,qty=Number($("movementQty").value),date=$("movementDate").value,remark=$("movementRemark").value.trim(),r=inventory.find(x=>same(x.code_id,codeId));if(!r)return toast("ไม่พบ CODE");if(!Number.isInteger(qty)||qty<=0)return toast("กรุณาระบุจำนวนให้ถูกต้อง");if(!date)return toast("กรุณาเลือกวันที่");if(movementType==="OUT"&&qty>r.balance)return toast("ยอดคงเหลือไม่เพียงพอ");const b=$("saveMovementBtn");b.disabled=true;b.textContent="กำลังบันทึก...";try{const{error}=await db.from(TABLES.movements).insert({code_id:codeId,movement_type:movementType,quantity:qty,movement_date:date,remark:remark||null});if(error)throw error;closeModal("movementModal");toast("บันทึกข้อมูลเรียบร้อย");await refreshAll();if(currentPart){const p=parts.find(x=>same(x.id,currentPart.id));if(p)openPart(p.id)}}catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message)}finally{b.disabled=false;setMovementType(movementType)}}
+async function saveMovement(){
+ const codeId=$("movementCode").value,qty=Number($("movementQty").value),date=$("movementDate").value,remark=$("movementRemark").value.trim(),r=inventory.find(x=>same(x.code_id,codeId));
+ if(!r)return toast("ไม่พบ CODE");
+ if(!Number.isInteger(qty)||qty<=0)return toast("กรุณาระบุจำนวนให้ถูกต้อง");
+ if(!date)return toast("กรุณาเลือกวันที่");
+ if(movementType==="OUT"&&qty>r.balance)return toast("ยอดคงเหลือไม่เพียงพอ");
+ const b=$("saveMovementBtn");b.disabled=true;b.textContent="กำลังบันทึก...";
+ try{
+  const{data,error}=await db.from(TABLES.movements).insert({code_id:codeId,movement_type:movementType,quantity:qty,movement_date:date,remark:remark||null}).select("*").single();
+  if(error)throw error;
+  closeModal("movementModal");toast("บันทึกข้อมูลเรียบร้อย");
+  await enqueueBackup("SPARE_PARTS_STOCK_MOVEMENTS",data);
+  await refreshAll();
+  if(currentPart){const p=parts.find(x=>same(x.id,currentPart.id));if(p)openPart(p.id)}
+ }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message)}
+ finally{b.disabled=false;setMovementType(movementType)}
+}
 
 /* QR */
 function openQR(){if(!currentPart)return;qrCurrentPart=currentPart;$("qrPartNo").textContent=currentPart.part_no;$("qrCustomer").textContent=currentPart.customer;$("qrBox").innerHTML="";const u=new URL(location.href);u.search="";u.searchParams.set("p",currentPart.part_no);new QRCode($("qrBox"),{text:u.toString(),width:210,height:210,colorDark:"#172033",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.H});openModal("qrModal")}
@@ -145,7 +195,45 @@ function renderHistory(){if(!$("historyTable"))return;const s=($("historySearch"
 function downloadExcel(data,name,sheet){if(!data.length)return toast("ไม่มีข้อมูลสำหรับ Export");const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);XLSX.writeFile(wb,name)}
 function exportInventory(){downloadExcel(inventory.map((r,i)=>({No:i+1,Customer:r.customer,"Part No":r.part_no,CODE:r.code,"Part Name":r.part_name,Standard:r.standard,In:r.in_qty,Out:r.out_qty,Balance:r.balance,Min:r.min_qty,Status:r.status})),"TNC_Spare_Parts_Inventory.xlsx","Inventory")}
 function exportHistory(){downloadExcel(movements.map((m,i)=>{const c=codes.find(x=>same(x.id,m.code_id)),p=c?parts.find(x=>same(x.id,c.part_id)):null;return{No:i+1,Date:m.movement_date,Customer:p?.customer||"", "Part No":p?.part_no||"",CODE:c?.code||"","Part Name":c?.part_name||"",Type:m.movement_type,Quantity:m.quantity,Remark:m.remark||""}}),"TNC_Spare_Parts_History.xlsx","History")}
-async function importHistory(ev){const file=ev.target.files[0];if(!file)return;try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});if(!rows.length)throw Error("ไม่พบข้อมูลในไฟล์");const norm=v=>String(v??"").trim().toLowerCase().replace(/[\s_-]+/g,""),get=(r,n)=>{const k=Object.keys(r).find(x=>n.includes(norm(x)));return k?r[k]:""};const records=[];for(let i=0;i<rows.length;i++){const r=rows[i],pn=String(get(r,["partno"])).trim(),code=String(get(r,["code"])).trim(),type=String(get(r,["type","movementtype"])).trim().toUpperCase(),qty=Number(get(r,["quantity","qty"])),raw=get(r,["date","movementdate"]),remark=String(get(r,["remark","remarks"])).trim();if(!pn&&!code&&!type&&!qty)continue;if(!pn||!code)throw Error(`แถว ${i+2}: กรุณาระบุ Part No และ CODE`);if(!["IN","OUT"].includes(type))throw Error(`แถว ${i+2}: Type ต้องเป็น IN หรือ OUT`);if(!Number.isInteger(qty)||qty<=0)throw Error(`แถว ${i+2}: Quantity ไม่ถูกต้อง`);const p=parts.find(x=>String(x.part_no)===pn);if(!p)throw Error(`แถว ${i+2}: ไม่พบ PART ${pn}`);const c=codes.find(x=>same(x.part_id,p.id)&&String(x.code)===code);if(!c)throw Error(`แถว ${i+2}: ไม่พบ CODE ${code} ใน PART ${pn}`);let date=today();if(raw instanceof Date)date=raw.toISOString().slice(0,10);else if(raw){const dt=new Date(raw);if(!isNaN(dt))date=dt.toISOString().slice(0,10);else date=String(raw).trim()}records.push({code_id:c.id,movement_type:type,quantity:qty,movement_date:date,remark:remark||null})}if(!records.length)throw Error("ไม่มีรายการที่นำเข้าได้");if(!confirm(`พบข้อมูล ${records.length} รายการ ต้องการนำเข้า Stock Movement หรือไม่?`))return;const{error}=await db.from(TABLES.movements).insert(records);if(error)throw error;toast(`นำเข้าสำเร็จ ${records.length} รายการ`);await refreshAll()}catch(e){console.error(e);alert("Import ไม่สำเร็จ:\n"+e.message)}finally{ev.target.value=""}}
+async function importHistory(ev){
+ const file=ev.target.files[0];if(!file)return;
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+  if(!rows.length)throw Error("ไม่พบข้อมูลในไฟล์");
+  const norm=v=>String(v??"").trim().toLowerCase().replace(/[\s_-]+/g,"");
+  const get=(r,n)=>{const k=Object.keys(r).find(x=>n.includes(norm(x)));return k?r[k]:""};
+  const records=[];
+  for(let i=0;i<rows.length;i++){
+   const r=rows[i],pn=String(get(r,["partno"])).trim(),code=String(get(r,["code"])).trim(),type=String(get(r,["type","movementtype"])).trim().toUpperCase(),qty=Number(get(r,["quantity","qty"])),raw=get(r,["date","movementdate"]),remark=String(get(r,["remark","remarks"])).trim();
+   if(!pn&&!code&&!type&&!qty)continue;
+   if(!pn||!code)throw Error(`แถว ${i+2}: กรุณาระบุ Part No และ CODE`);
+   if(!["IN","OUT"].includes(type))throw Error(`แถว ${i+2}: Type ต้องเป็น IN หรือ OUT`);
+   if(!Number.isInteger(qty)||qty<=0)throw Error(`แถว ${i+2}: Quantity ไม่ถูกต้อง`);
+   const p=parts.find(x=>String(x.part_no)===pn);
+   if(!p)throw Error(`แถว ${i+2}: ไม่พบ PART ${pn}`);
+   const c=codes.find(x=>same(x.part_id,p.id)&&String(x.code)===code);
+   if(!c)throw Error(`แถว ${i+2}: ไม่พบ CODE ${code} ใน PART ${pn}`);
+   let date=today();
+   if(raw instanceof Date)date=raw.toISOString().slice(0,10);
+   else if(raw){const dt=new Date(raw);if(!isNaN(dt))date=dt.toISOString().slice(0,10);else date=String(raw).trim()}
+   records.push({code_id:c.id,movement_type:type,quantity:qty,movement_date:date,remark:remark||null});
+  }
+  if(!records.length)throw Error("ไม่มีรายการที่นำเข้าได้");
+  if(!confirm(`พบข้อมูล ${records.length} รายการ ต้องการนำเข้า Stock Movement หรือไม่?`))return;
+  const{data,error}=await db.from(TABLES.movements).insert(records).select("*");
+  if(error)throw error;
+  toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
+  if(data?.length){
+   const results=await Promise.allSettled(data.map(record=>enqueueBackup("SPARE_PARTS_STOCK_MOVEMENTS",record)));
+   const failed=results.filter(x=>x.status==="rejected").length;
+   if(failed)console.warn("Backup enqueue failed:",failed);
+  }
+  await refreshAll();
+ }catch(e){console.error(e);alert("Import ไม่สำเร็จ:
+"+e.message)}
+ finally{ev.target.value=""}
+}
 document.addEventListener("DOMContentLoaded",refreshAll);
 </script>
 </body>
