@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f3f6fc">
+<title>TNC | Google Drive Backup Test</title>
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--text:#172033;--muted:#687386;--line:#e3e8f1;--blue:#2563eb;--green:#15803d;--red:#b91c1c;--shadow:0 12px 35px rgba(25,45,85,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif;line-height:1.55}.wrap{max-width:760px;margin:36px auto;padding:0 16px}.top{margin-bottom:20px}.brand{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--blue)}h1{font-size:27px;margin:6px 0 4px}.sub{color:var(--muted);font-size:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:15px 0;box-shadow:var(--shadow)}.warning{border-left:4px solid #d97706;background:#fffbeb;color:#854d0e;padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin-bottom:14px}.field.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #d7deea;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}textarea{min-height:90px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}button{border:0;border-radius:11px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white;flex:1}.secondary{background:#eef2f8;color:#344054}.primary:disabled{opacity:.6;cursor:wait}.status{display:none;margin-top:16px;padding:13px 14px;border-radius:11px;font-size:14px;white-space:pre-wrap}.status.show{display:block}.status.info{background:#eff6ff;color:#1d4ed8}.status.ok{background:#f0fdf4;color:#166534}.status.err{background:#fef2f2;color:#991b1b}.steps{padding-left:20px;margin:8px 0;color:var(--muted);font-size:13px}.links a{color:var(--blue);text-decoration:none;font-weight:700}.links a:hover{text-decoration:underline}.footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 35px}@media(max-width:560px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">TNC | MAINTENANCE SYSTEM</div>
+    <h1>Google Drive Backup Test</h1>
+    <div class="sub">ทดสอบส่งข้อมูลจากหน้าเว็บไปยัง Google Sheets ส่วนตัว</div>
+  </header>
+
+  <section class="card">
+    <div class="warning"><b>โหมดทดสอบเท่านั้น</b><br>หน้านี้ส่งข้อมูลตัวอย่างไปยัง Google Drive ส่วนตัว ไม่เชื่อม Supabase และยังไม่ใช่ระบบใช้งานจริง อย่าใช้รหัสผ่าน Google หรือข้อมูลลับอื่น ๆ ในช่องรหัสทดสอบ</div>
+    <form id="testForm">
+      <div class="field full">
+        <label for="secret">รหัสทดสอบ (SECRET)</label>
+        <input id="secret" type="password" autocomplete="off" placeholder="กรอกรหัส SECRET ที่ตั้งไว้ใน Code.gs" required>
+        <div class="hint">ใช้ค่าเดียวกับ CONFIG.SECRET ใน Apps Script เท่านั้น</div>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="type">ประเภทข้อมูล</label>
+          <select id="type">
+            <option value="DAILY_REPORT">Daily Report</option>
+            <option value="PM_CHECKLIST">PM Checklist</option>
+            <option value="SPARE_PARTS">Spare Parts</option>
+            <option value="STOCK_MOVEMENTS">Stock Movements</option>
+            <option value="PART_PROCESS_QR">PART / PROCESS / QR</option>
+            <option value="TEST">Test Log</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customer">Customer</label>
+          <input id="customer" value="ATH" required>
+        </div>
+        <div class="field">
+          <label for="partNo">Part No</label>
+          <input id="partNo" value="65952400C" required>
+        </div>
+        <div class="field">
+          <label for="process">Process</label>
+          <input id="process" value="1">
+        </div>
+        <div class="field full">
+          <label for="remark">หมายเหตุ</label>
+          <textarea id="remark">ทดสอบส่งข้อมูลจากหน้าเว็บ TNC เข้า Google Drive</textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="sendBtn" type="submit">ส่งข้อมูลทดสอบไป Google Drive</button>
+        <button class="secondary" type="button" id="resetBtn">ล้างข้อมูล</button>
+      </div>
+    </form>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <b>ตรวจสอบผลใน Google Sheets</b>
+    <ol class="steps">
+      <li>กดปุ่มส่งข้อมูลด้านบนและรอข้อความแจ้งผล</li>
+      <li>เปิด Google Sheets แล้วดูแท็บตามประเภทข้อมูลที่เลือก</li>
+      <li>ตรวจว่ามี ID ใหม่ พร้อม Customer, Part No และหมายเหตุในคอลัมน์ข้อมูล JSON</li>
+    </ol>
+    <div class="links"><a href="https://docs.google.com/spreadsheets/d/1i3Dozs22Zx-cHHShlYEM08C5uDmbd-h9q_sDiRyDHgQ/edit" target="_blank" rel="noopener">เปิด TEST DATA ใน Google Sheets ↗</a></div>
+    <div class="hint" style="margin-top:12px">หมายเหตุทางเทคนิค: เบราว์เซอร์ส่งคำขอแบบ no-cors เพื่อหลีกเลี่ยง preflight ของ Google Apps Script จึงอ่านผลตอบกลับจากเซิร์ฟเวอร์โดยตรงไม่ได้ ข้อความ “ส่งคำขอแล้ว” ไม่ใช่การยืนยันว่าบันทึกสำเร็จ ต้องตรวจแถวข้อมูลในชีตอีกครั้ง</div>
+  </section>
+  <div class="footer">TNC Maintenance · Private Drive Test</div>
+</div>
+<script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwiQzq-JJ8xKoYrlNSki6maTLzYA4uF5thXjVSZxUG5aZgqYXDEoa588XVuYG687dom/exec";
+const form = document.getElementById('testForm');
+const sendBtn = document.getElementById('sendBtn');
+const statusBox = document.getElementById('status');
+function showStatus(message, type) {
+  statusBox.textContent = message;
+  statusBox.className = 'status show ' + type;
+}
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const secret = document.getElementById('secret').value.trim();
+  if (!secret) {
+    showStatus('กรุณากรอกรหัสทดสอบก่อนส่งข้อมูล', 'err');
+    return;
+  }
+  const id = 'WEB-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+  const payload = {
+    secret,
+    id,
+    type: document.getElementById('type').value,
+    customer: document.getElementById('customer').value.trim(),
+    part_no: document.getElementById('partNo').value.trim(),
+    process: document.getElementById('process').value.trim(),
+    remark: document.getElementById('remark').value.trim(),
+    source: 'TNC_DRIVE_TEST_PAGE',
+    client_created_at: new Date().toISOString()
+  };
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'กำลังส่งข้อมูล...';
+  showStatus('กำลังส่งคำขอไปยัง Google Apps Script...\nID: ' + id, 'info');
+  try {
+    await fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    showStatus('ส่งคำขอจากหน้าเว็บแล้ว\nID: ' + id + '\n\nเบราว์เซอร์ไม่สามารถอ่านผลตอบกลับของ Google Apps Script ในโหมดนี้ได้ กรุณาเปิด TEST DATA แล้วตรวจแท็บที่เลือกว่ามี ID นี้หรือไม่ หากพบแถวข้อมูล แสดงว่าทดสอบผ่าน', 'ok');
+  } catch (error) {
+    showStatus('ส่งคำขอไม่สำเร็จ: ' + (error && error.message ? error.message : String(error)), 'err');
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'ส่งข้อมูลทดสอบไป Google Drive';
+  }
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  form.reset();
+  document.getElementById('customer').value = 'ATH';
+  document.getElementById('partNo').value = '65952400C';
+  document.getElementById('process').value = '1';
+  document.getElementById('remark').value = 'ทดสอบส่งข้อมูลจากหน้าเว็บ TNC เข้า Google Drive';
+  statusBox.className = 'status';
+  statusBox.textContent = '';
+});
+</script>
+</body>
+</html>
