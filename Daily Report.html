@@ -9,7 +9,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./assets/js/supabase.js"></script>
-<script src="./assets/js/backup.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -388,43 +387,16 @@ $("reportForm").addEventListener("submit",async function(e){
             remarks:$("remarks").value.trim()||null
         };
 
-        // 1. บันทึกข้อมูลหลักลง Supabase
-        const {data:savedReport,error}=await db
+        // บันทึกข้อมูลหลัก; Trigger ในฐานข้อมูลจะเพิ่มรายการเข้า Backup Queue อัตโนมัติ
+        const {error}=await db
             .from("die_maintenance_reports")
-            .insert(payload)
-            .select("id")
-            .single();
+            .insert(payload);
 
         if(error)throw error;
 
-        if(!savedReport?.id){
-            throw new Error("บันทึก Supabase แล้ว แต่ไม่ได้รับ ID ของรายงาน");
-        }
-
-        // 2. เก็บสำเนาใน Backup Queue
-        let backupMessage = "";
-
-        try{
-            if(!window.TNC?.backup?.enqueue){
-                throw new Error("ไม่พบระบบ Backup กลาง");
-            }
-
-            await window.TNC.backup.enqueue(
-                "DAILY_REPORT",
-                savedReport.id,
-                payload
-            );
-
-            backupMessage=" และจัดเก็บสำเนารอส่งไป Google Drive แล้ว";
-
-        }catch(backupError){
-            console.error("[TNC Backup] Error:",backupError);
-            backupMessage=" แต่จัดเก็บสำเนา Backup ไม่สำเร็จ กรุณาแจ้งผู้ดูแลระบบ";
-        }
-
         showMessage(
-            "บันทึกรายงานลง Supabase เรียบร้อยแล้ว"+backupMessage,
-            backupMessage.includes("ไม่สำเร็จ")?"error":"success"
+            "บันทึกรายงานเรียบร้อยแล้ว และจัดเข้าคิวสำรองข้อมูลอัตโนมัติแล้ว",
+            "success"
         );
 
         // 3. ล้างเฉพาะข้อมูลการซ่อมหลังบันทึกสำเร็จ
