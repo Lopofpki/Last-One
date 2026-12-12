@@ -230,8 +230,7 @@ async function importHistory(ev){
    if(failed)console.warn("Backup enqueue failed:",failed);
   }
   await refreshAll();
- }catch(e){console.error(e);alert("Import ไม่สำเร็จ:
-"+e.message)}
+ }catch(e){console.error(e);alert("Import ไม่สำเร็จ:\\n"+e.message)}
  finally{ev.target.value=""}
 }
 document.addEventListener("DOMContentLoaded",refreshAll);
