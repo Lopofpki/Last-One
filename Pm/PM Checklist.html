@@ -8,6 +8,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/js/supabase.js"></script>
+<script src="../assets/js/backup.js"></script>
 
 <style>
 :root{
@@ -266,7 +267,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </div>
 
 <script>
-const db = window.TNC?.db || window.supabaseClient || window.supabase || null;
+const db = window.TNC?.db || null;
 
 let databaseReady = false;
 let partLoaded = false;
@@ -360,7 +361,6 @@ async function getProcessesByPartId(partId) {
         .order("id", { ascending: true });
 
     if (error) throw error;
-
     return data || [];
 }
 
@@ -742,13 +742,6 @@ async function saveChecklist() {
         return;
     }
 
-    /*
-      โครงสร้างตรงกับ tnc_pm_checklists:
-      process_id, part_no, customer, process_name,
-      pm_plan, pm_tool, die_prog, die_single, die_comp,
-      plate_new, plate_old, results และข้อมูลสรุป
-    */
-
     const record = {
         process_id: currentProcessId,
         part_no: currentPart.part_no,
@@ -789,6 +782,7 @@ async function saveChecklist() {
         resetButton.disabled = true;
         saveButton.textContent = "กำลังบันทึกข้อมูล...";
 
+        // 1. บันทึกข้อมูลหลักลง Supabase
         const { data, error } = await db
             .from("tnc_pm_checklists")
             .insert([record])
@@ -797,6 +791,30 @@ async function saveChecklist() {
 
         if (error) throw error;
 
+        if (!data?.id) {
+            throw new Error("บันทึกข้อมูลแล้ว แต่ไม่ได้รับ ID จาก Supabase");
+        }
+
+        // 2. จัดเก็บสำเนาเข้า Backup Queue
+        let backupStatus = "จัดเก็บสำเนา Backup สำเร็จ";
+
+        try {
+            if (!window.TNC?.backup?.enqueue) {
+                throw new Error("ไม่พบระบบ Backup กลาง");
+            }
+
+            await window.TNC.backup.enqueue(
+                "PM_CHECKLIST",
+                data.id,
+                record
+            );
+
+        } catch (backupError) {
+            console.error("[TNC Backup] PM error:", backupError);
+            backupStatus = "คำเตือน: บันทึกข้อมูลหลักแล้ว แต่จัดเก็บ Backup ไม่สำเร็จ กรุณาแจ้งผู้ดูแล";
+        }
+
+        // 3. แจ้งผลการบันทึก
         alert(
             "บันทึกผลการตรวจสอบเรียบร้อยแล้ว\n\n" +
             "PART: " + record.part_no + "\n" +
@@ -805,7 +823,9 @@ async function saveChecklist() {
             "ผิดปกติ: " + defectCount + " รายการ\n" +
             "N/A: " + naCount + " รายการ\n" +
             "ยังไม่ตรวจ: " + pendingCount + " รายการ\n" +
-            "ระยะเวลา: " + (durationMinutes === null ? "ไม่ได้ระบุ" : durationMinutes + " นาที")
+            "ระยะเวลา: " + (durationMinutes === null ? "ไม่ได้ระบุ" : durationMinutes + " นาที") +
+            "\n\n" + backupStatus +
+            "\n\nข้อมูลสำรองจะรอเชื่อมต่อ Google Drive บริษัท"
         );
 
         window.location.href = "./PM%20History.html";
@@ -858,7 +878,7 @@ function clearChecklistForm() {
     updateSummary();
 
     saving = false;
-    document.getElementById("saveButton").disabled = false;
+    document.getElementById("saveButton").disabled = !partLoaded;
     document.getElementById("saveButton").textContent = "💾 บันทึกผลการตรวจสอบ";
     document.getElementById("resetButton").disabled = false;
 }
