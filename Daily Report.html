@@ -204,6 +204,12 @@ const db = window.TNC?.db;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
+/* Google Drive TEST Backup */
+const DRIVE_BACKUP = {
+    url: "https://script.google.com/macros/s/AKfycbwiQzq-JJ8xKoYrlNSki6maTLzYA4uF5thXjVSZxUG5aZgqYXDEoa588XVuYG687dom/exec",
+    secret: "TNC-TEST-2026-CHANGE-ME"
+};
+
 const qrPartNo = (params.get("part") || "").trim();
 const qrProcess = (params.get("process") || "").trim();
 
@@ -346,6 +352,34 @@ $("reportForm").addEventListener("reset",function(){
     },0);
 });
 
+/* ส่งข้อมูลสำรองไป Google Drive */
+async function backupToGoogleDrive(reportId,payload){
+    const backupData = {
+        secret: DRIVE_BACKUP.secret,
+        id: "DAILY-" + reportId,
+        type: "DAILY_REPORT",
+        source: "TNC Daily Report",
+        supabase_id: reportId,
+        ...payload
+    };
+
+    const response = await fetch(DRIVE_BACKUP.url,{
+        method:"POST",
+        mode:"no-cors",
+        headers:{
+            "Content-Type":"text/plain;charset=utf-8"
+        },
+        body:JSON.stringify(backupData)
+    });
+
+    /*
+      no-cors จะไม่เปิดเผยผลตอบกลับจาก Apps Script
+      การ fetch สำเร็จจึงหมายถึงส่งคำขอออกไปแล้ว
+      ไม่ใช่การยืนยันว่า Google Sheets บันทึกสำเร็จ
+    */
+    return response;
+}
+
 $("reportForm").addEventListener("submit",async function(e){
     e.preventDefault();
 
@@ -387,14 +421,35 @@ $("reportForm").addEventListener("submit",async function(e){
             remarks:$("remarks").value.trim()||null
         };
 
-        const {error}=await db
+        // 1. บันทึกข้อมูลหลักลง Supabase
+        const {data:savedReport,error}=await db
             .from("die_maintenance_reports")
-            .insert(payload);
+            .insert(payload)
+            .select("id")
+            .single();
 
         if(error)throw error;
+        if(!savedReport?.id){
+            throw new Error("บันทึก Supabase แล้ว แต่ไม่ได้รับ ID ของรายงาน");
+        }
 
-        showMessage("บันทึกรายงานเรียบร้อยแล้ว","success");
+        // 2. ส่งข้อมูลสำรองไป Google Drive
+        let driveMessage="";
 
+        try{
+            await backupToGoogleDrive(savedReport.id,payload);
+            driveMessage=" และส่งคำขอสำรองไป Google Drive แล้ว (โปรดตรวจสอบในชีต)";
+        }catch(driveError){
+            console.error("Google Drive Backup Error:",driveError);
+            driveMessage=" แต่ส่งคำขอไป Google Drive ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ";
+        }
+
+        showMessage(
+            "บันทึกรายงานลง Supabase เรียบร้อยแล้ว"+driveMessage,
+            "success"
+        );
+
+        // 3. ล้างเฉพาะข้อมูลการซ่อมหลังบันทึกสำเร็จ
         $("technician").value="";
         $("start_time").value="";
         $("end_time").value="";
