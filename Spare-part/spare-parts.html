@@ -59,34 +59,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window.TNC=window.TNC||{};
 window.TNC.db=db;
 
-/* โหลดไฟล์ Backup กลางเพียงไฟล์เดียว */
-let centralBackupPromise=null;
-function loadCentralBackup(){
- if(window.TNC.backup?.enqueue)return Promise.resolve(true);
- if(centralBackupPromise)return centralBackupPromise;
- centralBackupPromise=new Promise(resolve=>{
-  const script=document.createElement("script");
-  script.src="../assets/js/Back%20UP.js";
-  script.onload=()=>resolve(!!window.TNC.backup?.enqueue);
-  script.onerror=()=>{console.error("[TNC Backup] โหลด ../assets/js/Back UP.js ไม่สำเร็จ");resolve(false)};
-  document.head.appendChild(script);
- });
- return centralBackupPromise;
-}
-
-/* Backup เป็นงานเสริม: หากเข้าคิวไม่ได้ จะไม่ย้อนผลการบันทึกหลัก */
-async function enqueueBackup(source,record){
- if(!record||record.id===undefined||record.id===null)return;
- try{
-  const ready=await loadCentralBackup();
-  if(!ready){console.warn("[TNC Backup] ยังเรียกใช้ระบบ Backup กลางไม่ได้");return}
-  await window.TNC.backup.enqueue(source,record.id,record);
-  console.log("[TNC Backup] เพิ่มเข้าคิวแล้ว:",source,record.id);
- }catch(e){
-  console.error("[TNC Backup] เพิ่มเข้าคิวไม่สำเร็จ:",e);
-  toast("บันทึกข้อมูลหลักสำเร็จ แต่เพิ่มคิว Backup ไม่สำเร็จ: "+(e.message||e));
- }
-}
+/* Backup Queue ถูกสร้างโดย Database Trigger เมื่อเพิ่ม Stock Movement */
 
 const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",movements:"tnc_spare_stock_movements",processes:"tnc_spare_part_processes"};
 let parts=[],codes=[],inventory=[],movements=[],currentPart=null,currentCode=null,movementType="IN",qrCurrentPart=null,busy=false;
@@ -176,8 +149,7 @@ async function saveMovement(){
  try{
   const{data,error}=await db.from(TABLES.movements).insert({code_id:codeId,movement_type:movementType,quantity:qty,movement_date:date,remark:remark||null}).select("*").single();
   if(error)throw error;
-  closeModal("movementModal");toast("บันทึกข้อมูลเรียบร้อย");
-  await enqueueBackup("SPARE_PARTS_STOCK_MOVEMENTS",data);
+  closeModal("movementModal");toast("บันทึกข้อมูลเรียบร้อย และเข้าคิวสำรองอัตโนมัติแล้ว");
   await refreshAll();
   if(currentPart){const p=parts.find(x=>same(x.id,currentPart.id));if(p)openPart(p.id)}
  }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message)}
@@ -223,12 +195,7 @@ async function importHistory(ev){
   if(!confirm(`พบข้อมูล ${records.length} รายการ ต้องการนำเข้า Stock Movement หรือไม่?`))return;
   const{data,error}=await db.from(TABLES.movements).insert(records).select("*");
   if(error)throw error;
-  toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
-  if(data?.length){
-   const results=await Promise.allSettled(data.map(record=>enqueueBackup("SPARE_PARTS_STOCK_MOVEMENTS",record)));
-   const failed=results.filter(x=>x.status==="rejected").length;
-   if(failed)console.warn("Backup enqueue failed:",failed);
-  }
+  toast(`นำเข้าสำเร็จ ${records.length} รายการ และเข้าคิวสำรองอัตโนมัติแล้ว`);
   await refreshAll();
  }catch(e){console.error(e);alert("Import ไม่สำเร็จ:\\n"+e.message)}
  finally{ev.target.value=""}
