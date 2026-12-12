@@ -8,7 +8,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/js/supabase.js"></script>
-<script src="../assets/js/backup.js"></script>
 
 <style>
 :root{
@@ -782,39 +781,16 @@ async function saveChecklist() {
         resetButton.disabled = true;
         saveButton.textContent = "กำลังบันทึกข้อมูล...";
 
-        // 1. บันทึกข้อมูลหลักลง Supabase
-        const { data, error } = await db
+        // บันทึกข้อมูลหลัก; Trigger ในฐานข้อมูลจะเพิ่มรายการเข้า Backup Queue อัตโนมัติ
+        const { error } = await db
             .from("tnc_pm_checklists")
-            .insert([record])
-            .select("id")
-            .single();
+            .insert([record]);
 
         if (error) throw error;
 
-        if (!data?.id) {
-            throw new Error("บันทึกข้อมูลแล้ว แต่ไม่ได้รับ ID จาก Supabase");
-        }
+        const backupStatus = "ข้อมูลถูกจัดเข้าคิวสำรองอัตโนมัติแล้ว";
 
-        // 2. จัดเก็บสำเนาเข้า Backup Queue
-        let backupStatus = "จัดเก็บสำเนา Backup สำเร็จ";
-
-        try {
-            if (!window.TNC?.backup?.enqueue) {
-                throw new Error("ไม่พบระบบ Backup กลาง");
-            }
-
-            await window.TNC.backup.enqueue(
-                "PM_CHECKLIST",
-                data.id,
-                record
-            );
-
-        } catch (backupError) {
-            console.error("[TNC Backup] PM error:", backupError);
-            backupStatus = "คำเตือน: บันทึกข้อมูลหลักแล้ว แต่จัดเก็บ Backup ไม่สำเร็จ กรุณาแจ้งผู้ดูแล";
-        }
-
-        // 3. แจ้งผลการบันทึก
+        // แจ้งผลการบันทึก
         alert(
             "บันทึกผลการตรวจสอบเรียบร้อยแล้ว\n\n" +
             "PART: " + record.part_no + "\n" +
@@ -828,7 +804,7 @@ async function saveChecklist() {
             "\n\nข้อมูลสำรองจะรอเชื่อมต่อ Google Drive บริษัท"
         );
 
-        window.location.href = "./PM%20History.html";
+        // คงอยู่หน้า Checklist เพราะ PM History เป็นหน้าสำหรับ Admin เท่านั้น
 
     } catch (error) {
         console.error("Save checklist error:", error);
