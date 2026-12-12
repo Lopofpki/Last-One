@@ -9,6 +9,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./assets/js/supabase.js"></script>
+<script src="./assets/js/backup.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -204,12 +205,6 @@ const db = window.TNC?.db;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
-/* Google Drive TEST Backup */
-const DRIVE_BACKUP = {
-    url: "https://script.google.com/macros/s/AKfycbwiQzq-JJ8xKoYrlNSki6maTLzYA4uF5thXjVSZxUG5aZgqYXDEoa588XVuYG687dom/exec",
-    secret: "TNC-TEST-2026-CHANGE-ME"
-};
-
 const qrPartNo = (params.get("part") || "").trim();
 const qrProcess = (params.get("process") || "").trim();
 
@@ -352,34 +347,6 @@ $("reportForm").addEventListener("reset",function(){
     },0);
 });
 
-/* ส่งข้อมูลสำรองไป Google Drive */
-async function backupToGoogleDrive(reportId,payload){
-    const backupData = {
-        secret: DRIVE_BACKUP.secret,
-        id: "DAILY-" + reportId,
-        type: "DAILY_REPORT",
-        source: "TNC Daily Report",
-        supabase_id: reportId,
-        ...payload
-    };
-
-    const response = await fetch(DRIVE_BACKUP.url,{
-        method:"POST",
-        mode:"no-cors",
-        headers:{
-            "Content-Type":"text/plain;charset=utf-8"
-        },
-        body:JSON.stringify(backupData)
-    });
-
-    /*
-      no-cors จะไม่เปิดเผยผลตอบกลับจาก Apps Script
-      การ fetch สำเร็จจึงหมายถึงส่งคำขอออกไปแล้ว
-      ไม่ใช่การยืนยันว่า Google Sheets บันทึกสำเร็จ
-    */
-    return response;
-}
-
 $("reportForm").addEventListener("submit",async function(e){
     e.preventDefault();
 
@@ -429,24 +396,35 @@ $("reportForm").addEventListener("submit",async function(e){
             .single();
 
         if(error)throw error;
+
         if(!savedReport?.id){
             throw new Error("บันทึก Supabase แล้ว แต่ไม่ได้รับ ID ของรายงาน");
         }
 
-        // 2. ส่งข้อมูลสำรองไป Google Drive
-        let driveMessage="";
+        // 2. เก็บสำเนาใน Backup Queue
+        let backupMessage = "";
 
         try{
-            await backupToGoogleDrive(savedReport.id,payload);
-            driveMessage=" และส่งคำขอสำรองไป Google Drive แล้ว (โปรดตรวจสอบในชีต)";
-        }catch(driveError){
-            console.error("Google Drive Backup Error:",driveError);
-            driveMessage=" แต่ส่งคำขอไป Google Drive ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ";
+            if(!window.TNC?.backup?.enqueue){
+                throw new Error("ไม่พบระบบ Backup กลาง");
+            }
+
+            await window.TNC.backup.enqueue(
+                "DAILY_REPORT",
+                savedReport.id,
+                payload
+            );
+
+            backupMessage=" และจัดเก็บสำเนารอส่งไป Google Drive แล้ว";
+
+        }catch(backupError){
+            console.error("[TNC Backup] Error:",backupError);
+            backupMessage=" แต่จัดเก็บสำเนา Backup ไม่สำเร็จ กรุณาแจ้งผู้ดูแลระบบ";
         }
 
         showMessage(
-            "บันทึกรายงานลง Supabase เรียบร้อยแล้ว"+driveMessage,
-            "success"
+            "บันทึกรายงานลง Supabase เรียบร้อยแล้ว"+backupMessage,
+            backupMessage.includes("ไม่สำเร็จ")?"error":"success"
         );
 
         // 3. ล้างเฉพาะข้อมูลการซ่อมหลังบันทึกสำเร็จ
