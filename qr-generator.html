@@ -152,13 +152,13 @@ async function loadAll(){
             db.from(PART_TABLE).select("*").order("created_at",{ascending:true}),
             db.from(CODE_TABLE).select("*").order("created_at",{ascending:true}),
             db.from(PROCESS_TABLE).select("*").order("created_at",{ascending:true}),
-            db.from("tnc_part_processes").select("id,part_id,process_name").order("process_name",{ascending:true}),
+            db.from("tnc_spare_part_processes").select("id,part_id,process_name,code_id").is("code_id",null).order("process_name",{ascending:true}),
             db.from("tnc_part_qr_routes").select("*").order("created_at",{ascending:true})
         ]);
         if(pr.error) throw new Error("PART: "+pr.error.message);
         if(cr.error) throw new Error("CODE: "+cr.error.message);
         if(xr.error) throw new Error("PROCESS: "+xr.error.message+" (ตรวจสอบว่าตารางมีคอลัมน์ code_id แล้วหรือยัง)");
-        if(cpr.error) throw new Error("PART PROCESS: "+cpr.error.message+" (ตรวจสอบตาราง tnc_part_processes)");
+        if(cpr.error) throw new Error("PART PROCESS: "+cpr.error.message+" (ตรวจสอบตาราง tnc_spare_part_processes)");
         if(qr.error) throw new Error("QR ROUTES: "+qr.error.message+" (กรุณารัน SQL สร้างตาราง tnc_part_qr_routes ก่อน)");
         parts=pr.data||[];codes=cr.data||[];processes=xr.data||[];commonProcesses=cpr.data||[];qrRoutes=qr.data||[];
         updateStats();updateCustomerFilter();renderTable();
@@ -338,9 +338,10 @@ async function refreshRouteProcessOptions(selected=""){
     select.disabled=true;
     select.innerHTML='<option value="">กำลังโหลด Process จากฐานข้อมูลกลาง...</option>';
     try{
-        const {data,error}=await db.from("tnc_part_processes")
-            .select("id,part_id,process_name")
+        const {data,error}=await db.from("tnc_spare_part_processes")
+            .select("id,part_id,process_name,code_id")
             .eq("part_id",partId)
+            .is("code_id",null)
             .order("process_name",{ascending:true});
         if(error)throw error;
         if(String(routePartId)!==String(partId))return;
@@ -348,7 +349,7 @@ async function refreshRouteProcessOptions(selected=""){
         commonProcesses=commonProcesses.filter(x=>String(x.part_id)!==String(partId)).concat(fresh);
         if(!fresh.length){
             select.innerHTML='<option value="">ไม่พบ Process สำหรับ PART ID '+escapeHTML(partId)+'</option>';
-            toast('ไม่พบ Process ใน tnc_part_processes สำหรับ PART ID '+partId);
+            toast('ไม่พบ PART Process ใน tnc_spare_part_processes สำหรับ PART ID '+partId);
         }else{
             select.innerHTML='<option value="">-- เลือก Process --</option>'+fresh.map(x=>`<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`).join("");
             if(selected && fresh.some(x=>String(x.process_name)===String(selected)))select.value=selected;
@@ -356,7 +357,7 @@ async function refreshRouteProcessOptions(selected=""){
     }catch(error){
         console.error('Load common PART processes failed:',error);
         select.innerHTML='<option value="">โหลด Process ไม่สำเร็จ: '+escapeHTML(error.message)+'</option>';
-        toast('อ่าน tnc_part_processes ไม่สำเร็จ: '+error.message);
+        toast('อ่าน tnc_spare_part_processes ไม่สำเร็จ: '+error.message);
     }finally{
         if(String(routePartId)===String(partId))select.disabled=false;
     }
