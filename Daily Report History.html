@@ -31,7 +31,14 @@ header{
     color:white;
     padding:22px 5%;
 }
-.header-inner{max-width:1200px;margin:auto}
+.header-inner{
+    max-width:1200px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
 header h1{margin:0;font-size:23px}
 header p{margin:7px 0 0;color:#bdc9d8;font-size:13px}
 .container{max-width:1400px;margin:25px auto;padding:0 15px}
@@ -69,6 +76,7 @@ button{
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#2563eb;color:white}
 .secondary{background:#e2e8f0;color:#334155}
+.danger{background:#fee2e2;color:#991b1b}
 .table-wrap{overflow-x:auto}
 table{
     width:100%;
@@ -118,26 +126,107 @@ td{line-height:1.6}
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:10px 25px;
 }
-.detail-item{
-    overflow-wrap:anywhere;
-}
-.detail-item strong{
-    color:#475569;
-}
+.detail-item{overflow-wrap:anywhere}
+.detail-item strong{color:#475569}
 .empty{text-align:center;padding:35px;color:#64748b}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
 .total-text{font-size:15px;font-weight:bold}
+
+/* AUTH */
+.auth-container{
+    max-width:460px;
+    margin:55px auto;
+    padding:0 15px;
+}
+.auth-card{
+    background:white;
+    border:1px solid #e5eaf1;
+    border-radius:14px;
+    padding:28px;
+    box-shadow:0 5px 25px #0000000d;
+}
+.auth-card h2{
+    margin:0 0 8px;
+    color:var(--navy);
+    font-size:21px;
+}
+.auth-description{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+    margin:0 0 22px;
+}
+.auth-label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin:15px 0 7px;
+}
+.auth-card button{width:100%;margin-top:18px}
+.auth-message{
+    margin-top:15px;
+    padding:12px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.6;
+    display:none;
+}
+.auth-message.error{
+    display:block;
+    color:#991b1b;
+    background:#fee2e2;
+}
+.auth-message.success{
+    display:block;
+    color:#166534;
+    background:#dcfce7;
+}
+.auth-message.info{
+    display:block;
+    color:#1e40af;
+    background:#dbeafe;
+}
+.auth-icon{
+    width:48px;
+    height:48px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#eff6ff;
+    color:#2563eb;
+    font-size:23px;
+    margin-bottom:17px;
+}
+#appContent{display:none}
+#logoutButton{display:none}
+.header-actions{display:flex;align-items:center;gap:10px}
+.admin-label{
+    color:#bbf7d0;
+    font-size:12px;
+    font-weight:bold;
+}
 @media(max-width:700px){
     .filters{grid-template-columns:1fr}
     header{padding:20px 17px}
     header h1{font-size:19px}
+    .header-inner{align-items:flex-start;flex-direction:column}
     .container{margin:15px auto}
     .card{padding:14px}
     .actions{display:grid;grid-template-columns:1fr 1fr}
     .actions button{width:100%}
     .detail-grid{grid-template-columns:1fr}
+    .auth-container{margin:30px auto}
+    .auth-card{padding:22px}
+    .header-actions{width:100%;justify-content:space-between}
 }
 </style>
+
 <link rel="stylesheet" href="./assets/css/tnc-portal.css">
 </head>
 
@@ -145,12 +234,89 @@ td{line-height:1.6}
 
 <header>
     <div class="header-inner">
-        <h1>MAINTENANCE HISTORY</h1>
-        <p>TNC | DIE MAINTENANCE DEPARTMENT</p>
+        <div>
+            <h1>MAINTENANCE HISTORY</h1>
+            <p>TNC | DIE MAINTENANCE DEPARTMENT</p>
+        </div>
+
+        <div class="header-actions" id="headerActions">
+            <span class="admin-label" id="adminLabel" style="display:none">
+                ADMIN ACCESS
+            </span>
+            <button class="danger" id="logoutButton" onclick="logout()">
+                ออกจากระบบ
+            </button>
+        </div>
     </div>
 </header>
 
-<div class="container">
+<!-- LOGIN -->
+<div class="auth-container" id="loginSection">
+    <div class="auth-card">
+        <div class="auth-icon">🔐</div>
+
+        <h2>Admin Login</h2>
+        <p class="auth-description">
+            กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแล TNC
+            เพื่อเข้าถึงข้อมูล Maintenance History
+        </p>
+
+        <form id="loginForm">
+            <label class="auth-label" for="email">อีเมล</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="กรอกอีเมล"
+                autocomplete="username"
+                required
+            >
+
+            <label class="auth-label" for="password">รหัสผ่าน</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="กรอกรหัสผ่าน"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" class="primary" id="loginButton">
+                เข้าสู่ระบบ
+            </button>
+        </form>
+
+        <div class="auth-message" id="authMessage"></div>
+    </div>
+</div>
+
+<!-- ACCESS DENIED -->
+<div class="auth-container" id="deniedSection" style="display:none">
+    <div class="auth-card">
+        <div class="auth-icon">⛔</div>
+        <h2>ไม่มีสิทธิ์เข้าถึง</h2>
+        <p class="auth-description">
+            บัญชีนี้เข้าสู่ระบบแล้ว แต่ไม่ได้รับอนุญาตให้เข้าถึง
+            Maintenance History ของ TNC
+        </p>
+        <button class="danger" onclick="logout()">
+            ออกจากระบบ
+        </button>
+    </div>
+</div>
+
+<!-- VERIFYING -->
+<div class="auth-container" id="loadingSection" style="display:none">
+    <div class="auth-card" style="text-align:center">
+        <div class="auth-icon" style="margin:0 auto 17px">⏳</div>
+        <h2>กำลังตรวจสอบสิทธิ์</h2>
+        <p class="auth-description" style="margin-bottom:0">
+            กรุณารอสักครู่ ระบบกำลังตรวจสอบบัญชีผู้ดูแล
+        </p>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="container" id="appContent">
 
     <div class="card">
         <div class="filters">
@@ -194,7 +360,7 @@ td{line-height:1.6}
 
                 <tbody id="historyBody">
                     <tr>
-                        <td colspan="13" class="empty">กำลังโหลด...</td>
+                        <td colspan="13" class="empty">กรุณาเข้าสู่ระบบ Admin</td>
                     </tr>
                 </tbody>
             </table>
@@ -205,9 +371,17 @@ td{line-height:1.6}
 
 <script>
 const db = window.TNC?.db;
+
 let allRecords = [];
+let isAdminVerified = false;
+let authCheckToken = 0;
+let authSubscription = null;
 
 const $ = id => document.getElementById(id);
+
+/* =========================
+   COMMON
+========================= */
 
 function escapeHTML(value){
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -236,7 +410,224 @@ function formatTime(value){
     return escapeHTML(String(value).slice(0,5));
 }
 
+function showAuthMessage(message,type="error"){
+    const box = $("authMessage");
+    box.textContent = message;
+    box.className = `auth-message ${type}`;
+}
+
+function hideAuthMessage(){
+    const box = $("authMessage");
+    box.textContent = "";
+    box.className = "auth-message";
+}
+
+function showLogin(){
+    $("loginSection").style.display = "block";
+    $("deniedSection").style.display = "none";
+    $("loadingSection").style.display = "none";
+    $("appContent").style.display = "none";
+    $("logoutButton").style.display = "none";
+    $("adminLabel").style.display = "none";
+
+    isAdminVerified = false;
+    allRecords = [];
+
+    $("historyBody").innerHTML =
+        '<tr><td colspan="13" class="empty">กรุณาเข้าสู่ระบบ Admin</td></tr>';
+
+    $("total").textContent = "กรุณาเข้าสู่ระบบ";
+}
+
+function showLoading(){
+    $("loginSection").style.display = "none";
+    $("deniedSection").style.display = "none";
+    $("loadingSection").style.display = "block";
+    $("appContent").style.display = "none";
+    $("logoutButton").style.display = "none";
+    $("adminLabel").style.display = "none";
+}
+
+function showDenied(){
+    $("loginSection").style.display = "none";
+    $("deniedSection").style.display = "block";
+    $("loadingSection").style.display = "none";
+    $("appContent").style.display = "none";
+    $("logoutButton").style.display = "inline-block";
+    $("adminLabel").style.display = "none";
+
+    isAdminVerified = false;
+    allRecords = [];
+}
+
+/* =========================
+   AUTHENTICATION
+========================= */
+
+async function verifyAdmin(session){
+    const token = ++authCheckToken;
+
+    if(!session?.user){
+        showLogin();
+        return false;
+    }
+
+    showLoading();
+
+    if(!db){
+        showLogin();
+        showAuthMessage("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js");
+        return false;
+    }
+
+    try{
+        const {data,error} = await db.rpc("is_tnc_admin");
+
+        if(token !== authCheckToken) return false;
+
+        if(error){
+            console.error("Admin verification error:",error);
+            showLogin();
+            showAuthMessage("ตรวจสอบสิทธิ์ไม่สำเร็จ: " + error.message);
+            return false;
+        }
+
+        if(data !== true){
+            showDenied();
+            return false;
+        }
+
+        isAdminVerified = true;
+
+        $("loginSection").style.display = "none";
+        $("deniedSection").style.display = "none";
+        $("loadingSection").style.display = "none";
+        $("appContent").style.display = "block";
+        $("logoutButton").style.display = "inline-block";
+        $("adminLabel").style.display = "inline-block";
+
+        await loadHistory();
+
+        return true;
+
+    }catch(error){
+        console.error(error);
+
+        if(token === authCheckToken){
+            showLogin();
+            showAuthMessage("เกิดข้อผิดพลาดในการตรวจสอบสิทธิ์: " + error.message);
+        }
+
+        return false;
+    }
+}
+
+async function login(event){
+    event.preventDefault();
+
+    if(!db){
+        showAuthMessage("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js");
+        return;
+    }
+
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const button = $("loginButton");
+
+    if(!email || !password){
+        showAuthMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "กำลังเข้าสู่ระบบ...";
+    hideAuthMessage();
+
+    try{
+        const {data,error} = await db.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if(error) throw error;
+
+        if(!data.session){
+            throw new Error("ไม่พบ Session หลังเข้าสู่ระบบ");
+        }
+
+        await verifyAdmin(data.session);
+
+    }catch(error){
+        console.error("Login error:",error);
+        showLogin();
+        showAuthMessage("เข้าสู่ระบบไม่สำเร็จ: " + error.message);
+    }finally{
+        button.disabled = false;
+        button.textContent = "เข้าสู่ระบบ";
+    }
+}
+
+async function logout(){
+    if(!db) return;
+
+    authCheckToken++;
+    isAdminVerified = false;
+    allRecords = [];
+
+    showLogin();
+    $("email").value = "";
+    $("password").value = "";
+    hideAuthMessage();
+
+    try{
+        const {error} = await db.auth.signOut();
+
+        if(error){
+            console.error("Logout error:",error);
+            showAuthMessage("ออกจากระบบไม่สำเร็จ: " + error.message);
+        }
+    }catch(error){
+        console.error(error);
+        showAuthMessage("เกิดข้อผิดพลาดขณะออกจากระบบ");
+    }
+}
+
+async function initializeAuth(){
+    if(!db){
+        showLogin();
+        showAuthMessage("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js");
+        return;
+    }
+
+    showLoading();
+
+    const {data} = db.auth.onAuthStateChange((event,session)=>{
+        if(event === "SIGNED_OUT"){
+            authCheckToken++;
+            showLogin();
+            return;
+        }
+
+        if(
+            event === "SIGNED_IN" ||
+            event === "INITIAL_SESSION" ||
+            event === "TOKEN_REFRESHED" ||
+            event === "USER_UPDATED"
+        ){
+            verifyAdmin(session);
+        }
+    });
+
+    authSubscription = data?.subscription || null;
+}
+
+/* =========================
+   HISTORY
+========================= */
+
 function render(records){
+    if(!isAdminVerified) return;
+
     const body = $("historyBody");
 
     $("total").textContent =
@@ -248,7 +639,7 @@ function render(records){
         return;
     }
 
-    body.innerHTML = records.map((r,index) => `
+    body.innerHTML = records.map(r => `
         <tr>
             <td>${formatDate(r.report_date)}</td>
             <td>${escapeHTML(r.customer || "-")}</td>
@@ -276,6 +667,8 @@ function render(records){
 }
 
 function applyFilters(){
+    if(!isAdminVerified) return;
+
     const keyword = $("search").value.trim().toLowerCase();
     const from = $("dateFrom").value;
     const to = $("dateTo").value;
@@ -303,6 +696,8 @@ function applyFilters(){
 }
 
 async function loadHistory(){
+    if(!isAdminVerified) return;
+
     const body = $("historyBody");
 
     if(!db){
@@ -330,11 +725,16 @@ async function loadHistory(){
 
         if(error) throw error;
 
+        // ป้องกันการนำข้อมูลมาแสดง หากสิทธิ์ถูกยกเลิกระหว่างโหลด
+        if(!isAdminVerified) return;
+
         allRecords = data || [];
         applyFilters();
 
     }catch(error){
         console.error(error);
+
+        if(!isAdminVerified) return;
 
         body.innerHTML = `
             <tr>
@@ -349,17 +749,25 @@ async function loadHistory(){
 }
 
 function clearFilters(){
+    if(!isAdminVerified) return;
+
     $("search").value = "";
     $("dateFrom").value = "";
     $("dateTo").value = "";
     render(allRecords);
 }
 
+/* =========================
+   EVENTS
+========================= */
+
+$("loginForm").addEventListener("submit",login);
+
 $("search").addEventListener("input",applyFilters);
 $("dateFrom").addEventListener("change",applyFilters);
 $("dateTo").addEventListener("change",applyFilters);
 
-loadHistory();
+initializeAuth();
 </script>
 
 <script src="./assets/js/tnc-portal.js"></script>
