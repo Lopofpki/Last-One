@@ -72,7 +72,7 @@ button,input,select{font:inherit}button{cursor:pointer}.header{background:#101b3
 <div class="form-group" id="routeProcessGroup" style="display:none"><label>ล็อก PROCESS สำหรับ QR นี้</label><select id="routeProcess" class="field-control" style="width:100%"><option value="">-- เลือก Process --</option></select></div>
 <div class="form-group"><label>สถานะ</label><select id="routeActive" class="field-control" style="width:100%"><option value="true">เปิดใช้งาน</option><option value="false">ปิดใช้งาน</option></select></div>
 </div>
-<div class="route-form-note">ระบบจะเติม PART NO ลงใน URL ให้อัตโนมัติ และสำหรับ Daily Report ต้องเลือก Process เพื่อให้ QR ล็อก Process เช่น ?part=65952400C&process=1</div>
+<div class="route-form-note">ระบบจะเติม PART NO ลงใน URL ให้อัตโนมัติ สำหรับ Daily Report และ PM Checklist ต้องเลือก Process ก่อนบันทึก QR เพื่อให้ QR ล็อก Process ที่เลือกไว้ โดย PM จะส่ง process_id ไปกับ URL</div>
 <div class="actions" style="margin-top:14px"><button class="btn btn-primary" id="routeSaveButton" onclick="saveQrRoute()">บันทึก QR</button><button class="btn btn-light" onclick="resetRouteForm()">ล้างฟอร์ม</button></div>
 </div>
 <div class="section"><div class="section-title">QR ที่บันทึกไว้สำหรับ PART นี้</div><div id="savedRouteList" class="route-list"><div class="muted">กำลังโหลด...</div></div></div>
@@ -152,7 +152,7 @@ async function loadAll(){
             db.from(PART_TABLE).select("*").order("created_at",{ascending:true}),
             db.from(CODE_TABLE).select("*").order("created_at",{ascending:true}),
             db.from(PROCESS_TABLE).select("*").order("created_at",{ascending:true}),
-            db.from("tnc_spare_part_processes").select("id,part_id,process_name,code_id").is("code_id",null).order("process_name",{ascending:true}),
+            db.from(PROCESS_TABLE).select("id,part_id,process_name,code_id").is("code_id",null).order("process_name",{ascending:true}),
             db.from("tnc_part_qr_routes").select("*").order("created_at",{ascending:true})
         ]);
         if(pr.error) throw new Error("PART: "+pr.error.message);
@@ -321,24 +321,29 @@ function detectRoutePreset(url){
     if(/\/(?:Spare-part|Spare|spare)\/spare-parts\.html/i.test(value))return "spare";
     return "custom";
 }
-function isDailyRoute(){return byId("routePreset").value==="daily" || /Daily(?:%20| )Report\.html/i.test(byId("routeUrl").value);}
+function isDailyRoute(){
+    return byId("routePreset").value==="daily" || detectRoutePreset(byId("routeUrl").value)==="daily";
+}
+function isPMRoute(){
+    return byId("routePreset").value==="pm" || detectRoutePreset(byId("routeUrl").value)==="pm";
+}
+function needsLockedProcess(){return isDailyRoute()||isPMRoute();}
 function renderRouteProcessOptions(selected=""){
     const box=byId("routeProcessGroup"),select=byId("routeProcess");
-    const list=commonProcesses.filter(x=>String(x.part_id)===String(routePartId));
-    box.style.display=isDailyRoute()?"flex":"none";
-    select.innerHTML='<option value="">กำลังตรวจสอบ Process...</option>';
-    if(!isDailyRoute())return;
-    // โหลดจากตารางกลางโดยตรงทุกครั้งที่เปิด/เปลี่ยนปลายทาง ป้องกันข้อมูล cache เก่า
+    box.style.display=needsLockedProcess()?"flex":"none";
+    if(!needsLockedProcess()){
+        select.innerHTML='<option value="">-- ไม่ใช้ Process --</option>';
+        return;
+    }
     refreshRouteProcessOptions(selected);
 }
 async function refreshRouteProcessOptions(selected=""){
-    const select=byId("routeProcess");
-    const partId=routePartId;
-    if(!partId || !db){select.innerHTML='<option value="">ไม่พบข้อมูล PART</option>';return;}
+    const select=byId("routeProcess"),partId=routePartId,daily=isDailyRoute();
+    if(!partId||!db){select.innerHTML='<option value="">ไม่พบข้อมูล PART</option>';return;}
     select.disabled=true;
-    select.innerHTML='<option value="">กำลังโหลด Process จากฐานข้อมูลกลาง...</option>';
+    select.innerHTML='<option value="">กำลังโหลด Process...</option>';
     try{
-        const {data,error}=await db.from("tnc_spare_part_processes")
+        const {data,error}=await db.from(PROCESS_TABLE)
             .select("id,part_id,process_name,code_id")
             .eq("part_id",partId)
             .is("code_id",null)
@@ -348,16 +353,25 @@ async function refreshRouteProcessOptions(selected=""){
         const fresh=data||[];
         commonProcesses=commonProcesses.filter(x=>String(x.part_id)!==String(partId)).concat(fresh);
         if(!fresh.length){
-            select.innerHTML='<option value="">ไม่พบ Process สำหรับ PART ID '+escapeHTML(partId)+'</option>';
-            toast('ไม่พบ PART Process ใน tnc_spare_part_processes สำหรับ PART ID '+partId);
-        }else{
-            select.innerHTML='<option value="">-- เลือก Process --</option>'+fresh.map(x=>`<option value="${escapeHTML(x.process_name)}">${escapeHTML(x.process_name)}</option>`).join("");
-            if(selected && fresh.some(x=>String(x.process_name)===String(selected)))select.value=selected;
+            select.innerHTML='<option value="">ไม่พบ Process ของ PART นี้</option>';
+            return;
+        }
+        select.innerHTML='<option value="">-- เลือก Process --</option>'+fresh.map(x=>{
+            const value=daily?x.process_name:x.id;
+            return `<option value="${escapeHTML(value)}">${escapeHTML(x.process_name)}</option>`;
+        }).join("");
+        if(selected){
+            let row=daily
+                ?fresh.find(x=>String(x.process_name)===String(selected))
+                :fresh.find(x=>String(x.id)===String(selected));
+            // รองรับ PM QR รุ่นเดิมที่เก็บชื่อ Process ไว้ในพารามิเตอร์ process
+            if(!row&&!daily)row=fresh.find(x=>String(x.process_name)===String(selected));
+            if(row)select.value=daily?String(row.process_name):String(row.id);
         }
     }catch(error){
-        console.error('Load common PART processes failed:',error);
-        select.innerHTML='<option value="">โหลด Process ไม่สำเร็จ: '+escapeHTML(error.message)+'</option>';
-        toast('อ่าน tnc_spare_part_processes ไม่สำเร็จ: '+error.message);
+        console.error("Load PART Process failed:",error);
+        select.innerHTML='<option value="">โหลด Process ไม่สำเร็จ</option>';
+        toast("โหลด Process ไม่สำเร็จ: "+error.message);
     }finally{
         if(String(routePartId)===String(partId))select.disabled=false;
     }
@@ -374,25 +388,55 @@ function closeRouteManager(){byId("routeOverlay").classList.remove("show");route
 function applyRoutePreset(){
     const key=byId("routePreset").value;
     if(QR_PRESETS[key]){
-        const x=QR_PRESETS[key];byId("routeName").value=x.name;byId("routeUrl").value=x.url;byId("routeParam").value=x.param;
+        const x=QR_PRESETS[key];
+        byId("routeName").value=x.name;
+        byId("routeUrl").value=x.url;
+        byId("routeParam").value=x.param;
     }
     renderRouteProcessOptions();
 }
 function resetRouteForm(){
-    editingRouteId=null;byId("routeTitle").textContent="กำหนดปลายทาง QR";byId("routeName").value="";byId("routePreset").value="custom";byId("routeUrl").value="";byId("routeParam").value="part";byId("routeProcess").innerHTML="<option value=\"\">-- ไม่ใช้ Process --</option>";byId("routeProcessGroup").style.display="none";byId("routeActive").value="true";byId("routeSaveButton").textContent="บันทึก QR";
+    editingRouteId=null;
+    byId("routeTitle").textContent="กำหนดปลายทาง QR";
+    byId("routeName").value="";
+    byId("routePreset").value="custom";
+    byId("routeUrl").value="";
+    byId("routeParam").value="part";
+    byId("routeProcess").innerHTML='<option value="">-- ไม่ใช้ Process --</option>';
+    byId("routeProcess").value="";
+    byId("routeProcessGroup").style.display="none";
+    byId("routeActive").value="true";
+    byId("routeSaveButton").textContent="บันทึก QR";
 }
 function editQrRoute(id){
     if(!requireAdmin())return;
     const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r)return;
-    editingRouteId=r.id;byId("routeTitle").textContent="แก้ไขปลายทาง QR";byId("routeName").value=r.qr_name||"";byId("routeUrl").value=r.target_url||"";byId("routeParam").value=r.part_param||"part";byId("routeActive").value=String(r.active!==false);byId("routePreset").value="custom";
-    let savedProcess="";try{savedProcess=new URL(r.target_url,location.href).searchParams.get("process")||"";}catch(e){}
-    // URL ปลายทางที่เป็น Daily Report จะแสดงช่อง Process แม้เคยบันทึกเป็น Custom
-    if((r.target_url||"").includes("Daily%20Report.html")||(r.target_url||"").includes("Daily Report.html")){
-        byId("routePreset").value="daily";
+    editingRouteId=r.id;
+    byId("routeTitle").textContent="แก้ไขปลายทาง QR";
+    byId("routeName").value=r.qr_name||"";
+    byId("routeUrl").value=r.target_url||"";
+    byId("routeParam").value=r.part_param||"part";
+    byId("routeActive").value=String(r.active!==false);
+    const preset=detectRoutePreset(r.target_url);
+    byId("routePreset").value=preset;
+    let savedProcess="",savedProcessId="";
+    try{
+        const u=new URL(r.target_url,location.href);
+        savedProcess=u.searchParams.get("process")||"";
+        savedProcessId=u.searchParams.get("process_id")||"";
+    }catch(e){console.warn(e);}
+    if(preset==="daily"){
         byId("routeUrl").value=QR_PRESETS.daily.url;
         byId("routeParam").value="part";
+        renderRouteProcessOptions(savedProcess);
+    }else if(preset==="pm"){
+        byId("routeUrl").value=QR_PRESETS.pm.url;
+        byId("routeParam").value="id";
+        renderRouteProcessOptions(savedProcessId||savedProcess);
+    }else{
+        renderRouteProcessOptions();
     }
-    renderRouteProcessOptions(savedProcess);byId("routeSaveButton").textContent="บันทึกการแก้ไข";
+    byId("routeSaveButton").textContent="บันทึกการแก้ไข";
 }
 function renderSavedRoutes(){
     const list=getPartRoutes(routePartId),box=byId("savedRouteList");
@@ -400,24 +444,37 @@ function renderSavedRoutes(){
     const part=parts.find(p=>String(p.id)===String(routePartId));
     box.innerHTML=list.map(r=>{
         let preview=r.target_url;
-        if(part){try{preview=buildRouteUrl(r,part)}catch(e){}}
+        if(part){try{preview=buildRouteUrl(r,part);}catch(e){}}
         return `<div class="route-item"><div class="route-meta"><b>${escapeHTML(r.qr_name)} <span class="route-status ${r.active===false?'off':''}">${r.active===false?'ปิดใช้งาน':'เปิดใช้งาน'}</span></b><small>${escapeHTML(preview)}</small></div><div class="route-actions"><button class="btn btn-primary btn-small" onclick="generateSavedRoute('${escapeHTML(r.id)}')">สร้าง QR</button>${isAdmin?`<button class="btn btn-light btn-small" onclick="editQrRoute('${escapeHTML(r.id)}')">แก้ไข</button><button class="btn btn-danger btn-small" onclick="deleteQrRoute('${escapeHTML(r.id)}')">ลบ</button>`:''}</div></div>`;
     }).join("");
 }
 async function saveQrRoute(){
     if(!requireAdmin())return;
     if(!db)db=getDB();if(!db||!routePartId)return;
-    const qr_name=byId("routeName").value.trim(),target_url=byId("routeUrl").value.trim(),part_param=byId("routeParam").value,active=byId("routeActive").value==="true";
+    const qr_name=byId("routeName").value.trim();
+    const target_url=byId("routeUrl").value.trim();
+    const part_param=byId("routeParam").value;
+    const active=byId("routeActive").value==="true";
     if(!qr_name||!target_url){toast("กรุณากรอกชื่อ QR และ URL ปลายทาง");return;}
-    let parsed;try{parsed=new URL(target_url,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
+    let parsed;
+    try{parsed=new URL(target_url,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
     if(!["http:","https:"].includes(parsed.protocol)){toast("URL ต้องขึ้นต้นด้วย http:// หรือ https://");return;}
-    if(isDailyRoute()){
-        const selectedProcess=byId("routeProcess").value;
-        const valid=commonProcesses.some(x=>String(x.part_id)===String(routePartId)&&String(x.process_name)===String(selectedProcess));
-        if(!selectedProcess||!valid){toast("กรุณาเลือก Process ที่มีอยู่ในฐานข้อมูลกลางของ PART นี้");return;}
-        parsed.searchParams.set("process",selectedProcess);
+    if(needsLockedProcess()){
+        const selected=byId("routeProcess").value;
+        const selectedRow=isDailyRoute()
+            ?commonProcesses.find(x=>String(x.part_id)===String(routePartId)&&String(x.process_name)===String(selected))
+            :commonProcesses.find(x=>String(x.part_id)===String(routePartId)&&String(x.id)===String(selected));
+        if(!selected||!selectedRow){toast("กรุณาเลือก Process ที่มีอยู่ในฐานข้อมูลของ PART นี้");return;}
+        if(isDailyRoute()){
+            parsed.searchParams.set("process",selectedRow.process_name);
+            parsed.searchParams.delete("process_id");
+        }else{
+            parsed.searchParams.set("process_id",String(selectedRow.id));
+            parsed.searchParams.set("process",selectedRow.process_name);
+        }
     }else{
         parsed.searchParams.delete("process");
+        parsed.searchParams.delete("process_id");
     }
     const payload={part_id:routePartId,qr_name,target_url:parsed.href,part_param,active};
     const button=byId("routeSaveButton");button.disabled=true;
@@ -426,9 +483,12 @@ async function saveQrRoute(){
         if(editingRouteId)result=await db.from("tnc_part_qr_routes").update(payload).eq("id",editingRouteId).select("*").single();
         else result=await db.from("tnc_part_qr_routes").insert(payload).select("*").single();
         if(result.error)throw result.error;
-        const idx=qrRoutes.findIndex(x=>String(x.id)===String(result.data.id));if(idx>=0)qrRoutes[idx]=result.data;else qrRoutes.push(result.data);
-        toast("บันทึกปลายทาง QR เรียบร้อย");resetRouteForm();renderSavedRoutes();renderTable();
-    }catch(e){console.error(e);toast("บันทึก QR ไม่สำเร็จ: "+e.message)}finally{button.disabled=false;}
+        const idx=qrRoutes.findIndex(x=>String(x.id)===String(result.data.id));
+        if(idx>=0)qrRoutes[idx]=result.data;else qrRoutes.push(result.data);
+        toast("บันทึกปลายทาง QR เรียบร้อย");
+        resetRouteForm();renderSavedRoutes();renderTable();
+    }catch(e){console.error(e);toast("บันทึก QR ไม่สำเร็จ: "+e.message);}
+    finally{button.disabled=false;}
 }
 async function deleteQrRoute(id){
     if(!requireAdmin())return;
