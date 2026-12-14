@@ -1,138 +1,629 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101c32">
-<title>TNC Maintenance Portal</title>
+<meta name="theme-color" content="#0b1428">
+<title>TNC | Future Maintenance Portal</title>
+
 <style>
-:root{--navy:#101c32;--blue:#2563eb;--bg:#f3f6fb;--text:#172033;--muted:#748198;--line:#e7ebf2}
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --bg:#0b1428;
+ --bg2:#101d36;
+ --panel:rgba(21,37,65,.76);
+ --panel2:#192d4d;
+ --cyan:#54e8ff;
+ --blue:#5b8cff;
+ --purple:#a78bfa;
+ --pink:#ff9bd2;
+ --mint:#7cf5cb;
+ --text:#edf5ff;
+ --muted:#9aacc8;
+ --line:rgba(148,180,230,.16);
+ --shadow:0 18px 55px rgba(0,0,0,.25);
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--text)}
-.sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:var(--navy);color:white;padding:24px 16px;display:flex;flex-direction:column;z-index:5}
-.brand{display:flex;align-items:center;gap:11px;padding:5px 8px 28px}
-.brand-icon{width:43px;height:43px;border-radius:12px;background:#2563eb;display:grid;place-items:center;font-size:23px}
-.brand h2{font-size:16px;margin:0}.brand small{display:block;color:#93a4c0;margin-top:5px;font-size:10px;letter-spacing:.7px}
-.nav-label{color:#7889a7;font-size:10px;font-weight:bold;letter-spacing:1.3px;padding:17px 12px 8px}
-.nav-item{border:0;color:#bdc9dc;background:transparent;width:100%;text-align:left;padding:12px;border-radius:9px;cursor:pointer;display:flex;gap:12px;align-items:center;font-size:13px;margin:2px 0}
-.nav-item:hover,.nav-item.active{color:white;background:#263c60}
-.nav-icon{width:22px;text-align:center;font-size:17px}
-.sidebar-bottom{margin-top:auto;padding:15px 10px;border-top:1px solid #293952;color:#8292ac;font-size:11px;line-height:1.7}
-.main{margin-left:248px;min-height:100vh}
-.topbar{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
-.breadcrumb{font-size:13px;color:var(--muted)}
-.top-status{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
-.content{max-width:1280px;margin:auto;padding:30px 34px 45px}
-.welcome{background:linear-gradient(115deg,#142744,#1e4c91);border-radius:17px;padding:30px 32px;color:white;position:relative;overflow:hidden}
-.welcome:after{content:"TNC";position:absolute;right:25px;top:-30px;font-size:130px;font-weight:900;color:rgba(255,255,255,.055)}
-.welcome small{color:#b9d2ff;letter-spacing:1.5px;font-size:11px}
-.welcome h1{font-size:27px;margin:12px 0 8px}.welcome p{margin:0;color:#d1def2;font-size:13px}
-.search-wrap{margin-top:23px;position:relative}
-.search-wrap input{width:100%;padding:14px 16px 14px 43px;border:1px solid var(--line);border-radius:11px;background:white;outline:none;font-size:13px}
-.search-wrap input:focus{border-color:#7aa5f8}
-.search-icon{position:absolute;left:15px;top:12px;color:#94a3b8;font-size:20px}
-.category{margin-top:29px;scroll-margin-top:20px}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
-.section-head h2{font-size:16px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ min-height:100vh;
+ color:var(--text);
+ background:
+ radial-gradient(ellipse at 75% 5%,rgba(50,112,220,.19),transparent 35%),
+ radial-gradient(ellipse at 5% 65%,rgba(130,91,230,.12),transparent 35%),
+ var(--bg);
+ font-family:'Kanit',Arial,sans-serif;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background-image:
+ linear-gradient(rgba(125,170,230,.035) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(125,170,230,.035) 1px,transparent 1px);
+ background-size:42px 42px;
+ mask-image:linear-gradient(to bottom,black,transparent 90%);
+}
+a{color:inherit}
+button,input{font:inherit}
+
+/* Ambient effects */
+.ambient{
+ position:fixed;width:350px;height:350px;border-radius:50%;
+ filter:blur(100px);opacity:.12;pointer-events:none;z-index:-1;
+ animation:floatGlow 12s ease-in-out infinite alternate;
+}
+.ambient.one{background:#268bff;top:8%;right:-120px}
+.ambient.two{background:#a855f7;bottom:0;left:-150px;animation-delay:-5s}
+@keyframes floatGlow{
+ from{transform:translate(0,0)}
+ to{transform:translate(-35px,45px)}
+}
+@keyframes pulse{
+ 0%,100%{opacity:.65;box-shadow:0 0 7px var(--mint)}
+ 50%{opacity:1;box-shadow:0 0 15px var(--mint)}
+}
+@keyframes bob{
+ 0%,100%{transform:translateY(0) rotate(-2deg)}
+ 50%{transform:translateY(-8px) rotate(2deg)}
+}
+@keyframes shine{
+ 0%{background-position:0%}
+ 100%{background-position:200%}
+}
+@keyframes scan{
+ from{transform:translateY(-100%)}
+ to{transform:translateY(500%)}
+}
+
+/* Sidebar */
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:252px;
+ background:rgba(9,19,38,.92);
+ border-right:1px solid var(--line);
+ backdrop-filter:blur(20px);
+ padding:25px 17px;
+ display:flex;flex-direction:column;z-index:10;
+}
+.brand{
+ display:flex;align-items:center;gap:12px;
+ padding:4px 8px 29px;
+}
+.brand-icon{
+ width:47px;height:47px;border-radius:15px;
+ display:grid;place-items:center;font-size:24px;
+ background:linear-gradient(145deg,#2877e9,#7359e8);
+ box-shadow:0 0 25px rgba(74,130,255,.35);
+}
+.brand h2{font:700 14px 'Orbitron',sans-serif;margin:0;letter-spacing:.4px}
+.brand small{
+ display:block;color:var(--cyan);font-size:9px;
+ letter-spacing:1.8px;margin-top:5px;
+}
+.nav-label{
+ color:#667eaa;font-size:10px;font-weight:600;
+ letter-spacing:1.8px;padding:17px 12px 8px;
+}
+.nav-item{
+ border:1px solid transparent;color:#b6c7e2;
+ background:transparent;width:100%;text-align:left;
+ padding:12px;border-radius:11px;cursor:pointer;
+ display:flex;gap:12px;align-items:center;
+ font-size:13px;margin:3px 0;transition:.2s;
+}
+.nav-item:hover,.nav-item.active{
+ color:white;
+ background:linear-gradient(100deg,rgba(57,116,218,.24),rgba(101,83,211,.13));
+ border-color:rgba(94,158,255,.2);
+ box-shadow:inset 3px 0 var(--cyan);
+}
+.nav-icon{width:23px;text-align:center;font-size:17px}
+.sidebar-bottom{
+ margin-top:auto;padding:16px 10px;
+ border-top:1px solid var(--line);
+ color:#788cab;font-size:10px;line-height:1.9;
+}
+.system-tag{
+ display:inline-flex;align-items:center;gap:7px;
+ margin-top:10px;color:var(--mint);font-size:9px;
+ letter-spacing:1px;
+}
+.system-tag:before{
+ content:"";width:6px;height:6px;border-radius:50%;
+ background:var(--mint);animation:pulse 2s infinite;
+}
+
+/* Main */
+.main{margin-left:252px;min-height:100vh}
+.topbar{
+ height:68px;border-bottom:1px solid var(--line);
+ background:rgba(11,20,40,.65);backdrop-filter:blur(16px);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 35px;position:sticky;top:0;z-index:8;
+}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.breadcrumb b{color:var(--text);font-weight:500}
+.top-right{display:flex;align-items:center;gap:18px}
+.clock{text-align:right}
+.clock strong{display:block;font:500 12px 'Orbitron',sans-serif;color:#dceaff}
+.clock small{font-size:9px;color:var(--muted)}
+.top-status{
+ display:flex;align-items:center;gap:8px;
+ padding:7px 11px;border:1px solid rgba(124,245,203,.18);
+ border-radius:30px;background:rgba(124,245,203,.06);
+ color:var(--mint);font-size:10px;
+}
+.status-dot{
+ width:6px;height:6px;border-radius:50%;
+ background:var(--mint);animation:pulse 2s infinite;
+}
+.content{max-width:1400px;margin:auto;padding:30px 35px 45px}
+
+/* Hero */
+.hero{
+ min-height:250px;position:relative;overflow:hidden;
+ border:1px solid rgba(107,160,255,.25);
+ border-radius:23px;padding:34px 38px;
+ background:
+ radial-gradient(circle at 83% 50%,rgba(83,151,255,.24),transparent 27%),
+ linear-gradient(115deg,#14294a 0%,#183967 55%,#30275d 100%);
+ box-shadow:var(--shadow);
+}
+.hero:before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(transparent 49%,rgba(100,190,255,.07) 50%,transparent 51%);
+ background-size:100% 8px;opacity:.35;pointer-events:none;
+}
+.hero:after{
+ content:"";position:absolute;width:220px;height:220px;
+ border:1px solid rgba(112,208,255,.16);border-radius:50%;
+ right:115px;top:15px;
+ box-shadow:0 0 0 25px rgba(112,208,255,.035),
+ 0 0 0 50px rgba(112,208,255,.025);
+}
+.hero-content{position:relative;z-index:2;max-width:650px}
+.eyebrow{
+ color:var(--cyan);font:500 10px 'Orbitron',sans-serif;
+ letter-spacing:2.5px;
+}
+.hero h1{font-size:clamp(25px,3vw,36px);margin:13px 0 7px;font-weight:600}
+.hero h1 span{
+ background:linear-gradient(90deg,#fff,#8beaff,#c7b7ff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{font-size:13px;color:#c1d4f0;margin:0;line-height:1.8}
+.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.hero-chip{
+ border:1px solid rgba(174,211,255,.2);
+ background:rgba(255,255,255,.07);
+ padding:7px 11px;border-radius:30px;
+ font-size:10px;color:#d9eaff;
+}
+.mascot{
+ position:absolute;right:8%;top:50%;transform:translateY(-50%);
+ width:135px;height:135px;z-index:2;
+ display:grid;place-items:center;
+ animation:bob 4s ease-in-out infinite;
+}
+.robot{
+ width:104px;height:92px;border-radius:29px 29px 25px 25px;
+ background:linear-gradient(145deg,#f4fbff,#b7d8f9);
+ border:5px solid #8ccaff;
+ box-shadow:0 12px 35px rgba(0,0,0,.25),0 0 30px rgba(84,232,255,.35);
+ position:relative;display:flex;align-items:center;justify-content:center;
+}
+.robot:before,.robot:after{
+ content:"";position:absolute;top:35px;width:9px;height:9px;
+ border-radius:50%;background:#2678ca;
+ box-shadow:0 0 10px #4bdcff;
+}
+.robot:before{left:24px}.robot:after{right:24px}
+.robot-mouth{
+ position:absolute;bottom:19px;width:20px;height:8px;
+ border-bottom:3px solid #4b83bb;border-radius:50%;
+}
+.robot-ear{
+ position:absolute;top:31px;width:12px;height:25px;
+ border-radius:8px;background:#8dc8f6;
+}
+.robot-ear.left{left:-13px}.robot-ear.right{right:-13px}
+.robot-antenna{
+ position:absolute;top:-19px;left:45px;width:5px;height:17px;
+ background:#91d8ff;border-radius:5px;
+}
+.robot-antenna:after{
+ content:"";position:absolute;top:-7px;left:-4px;
+ width:13px;height:13px;border-radius:50%;
+ background:#ff9bd2;box-shadow:0 0 15px #ff9bd2;
+}
+.mascot-caption{
+ position:absolute;bottom:-7px;background:#e5f5ff;color:#24517f;
+ border-radius:20px;padding:4px 12px;font-size:9px;font-weight:600;
+ box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+/* Search */
+.search-row{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;margin:25px 0 28px;flex-wrap:wrap;
+}
+.search-wrap{position:relative;flex:1;max-width:520px}
+.search-wrap input{
+ width:100%;padding:14px 16px 14px 45px;
+ border:1px solid var(--line);border-radius:13px;
+ background:rgba(22,39,67,.8);color:white;outline:none;
+ font-size:12px;transition:.2s;
+}
+.search-wrap input::placeholder{color:#7488a9}
+.search-wrap input:focus{
+ border-color:rgba(84,232,255,.55);
+ box-shadow:0 0 0 3px rgba(84,232,255,.07);
+}
+.search-icon{position:absolute;left:15px;top:10px;font-size:20px;color:var(--cyan)}
+.search-hint{font-size:10px;color:#8195b5}
+.search-hint kbd{
+ padding:3px 6px;border:1px solid var(--line);
+ border-radius:5px;background:#172943;color:#c7d8f0;
+}
+
+/* Sections */
+.category{margin-top:27px;scroll-margin-top:90px}
+.section-head{
+ display:flex;justify-content:space-between;align-items:center;
+ margin:0 0 14px;gap:12px;
+}
+.section-title{display:flex;align-items:center;gap:10px}
+.section-mark{
+ width:4px;height:24px;border-radius:5px;
+ background:linear-gradient(var(--cyan),var(--purple));
+ box-shadow:0 0 12px rgba(84,232,255,.5);
+}
+.section-head h2{font-size:16px;font-weight:500;margin:0}
+.section-head span{font-size:10px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.app-card{background:white;border:1px solid var(--line);border-radius:13px;padding:19px;text-decoration:none;color:inherit;min-height:158px;display:flex;flex-direction:column;transition:.2s}
-.app-card:hover{transform:translateY(-3px);border-color:#9bbcff;box-shadow:0 9px 22px rgba(30,60,110,.08)}
-.app-top{display:flex;justify-content:space-between;align-items:center}
-.app-icon{width:43px;height:43px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:#edf3ff}
-.app-arrow{color:#9aa7ba;font-size:18px}
-.app-card h4{font-size:14px;margin:15px 0 5px}
-.app-card p{font-size:11px;color:var(--muted);margin:0;line-height:1.6}
-.app-open{margin-top:auto;padding-top:13px;color:#2563eb;font-size:11px;font-weight:bold}
+.app-card{
+ min-height:185px;position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(26,46,77,.92),rgba(17,31,55,.94));
+ border:1px solid var(--line);border-radius:16px;
+ padding:19px;text-decoration:none;color:inherit;
+ display:flex;flex-direction:column;transition:.25s;
+}
+.app-card:before{
+ content:"";position:absolute;inset:0;opacity:0;transition:.25s;
+ background:radial-gradient(circle at 90% 5%,rgba(84,232,255,.15),transparent 45%);
+}
+.app-card:after{
+ content:"";position:absolute;top:0;left:-100%;width:60%;height:1px;
+ background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+ transition:.5s;
+}
+.app-card:hover{
+ transform:translateY(-5px);
+ border-color:rgba(84,232,255,.45);
+ box-shadow:0 14px 35px rgba(0,0,0,.25),0 0 22px rgba(54,152,255,.08);
+}
+.app-card:hover:before{opacity:1}
+.app-card:hover:after{left:120%}
+.app-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.app-icon{
+ width:47px;height:47px;border-radius:14px;
+ display:grid;place-items:center;font-size:22px;
+ background:linear-gradient(145deg,rgba(72,153,255,.2),rgba(153,115,255,.15));
+ border:1px solid rgba(127,181,255,.2);
+}
+.app-arrow{
+ color:#7894ba;font-size:18px;transition:.2s;
+}
+.app-card:hover .app-arrow{color:var(--cyan);transform:translate(3px,-3px)}
+.app-card h4{font-size:14px;font-weight:500;margin:15px 0 5px;position:relative;z-index:1}
+.app-card p{
+ font-size:11px;color:#94a9c7;margin:0;line-height:1.7;
+ position:relative;z-index:1;
+}
+.app-open{
+ margin-top:auto;padding-top:14px;color:var(--cyan);
+ font:500 9px 'Orbitron',sans-serif;letter-spacing:1px;
+ position:relative;z-index:1;
+}
 .app-card.hidden{display:none}
-.no-result{display:none;text-align:center;padding:35px;color:var(--muted);font-size:13px}
-footer{margin-top:42px;padding:20px 0;border-top:1px solid var(--line);color:#9aa5b5;font-size:11px;display:flex;justify-content:space-between}
-@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.sidebar{display:none}.main{margin-left:0}.topbar{height:56px;padding:0 17px}.content{padding:19px 15px 32px}.welcome{padding:25px 21px}.welcome h1{font-size:22px}.welcome:after{font-size:85px;right:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.app-card{padding:14px;min-height:155px}.app-card h4{font-size:12px}.app-card p{font-size:10px}.app-icon{width:38px;height:38px}footer{font-size:10px;gap:10px;flex-wrap:wrap}}
-@media(max-width:380px){.cards{grid-template-columns:1fr}}
+.no-result{
+ display:none;text-align:center;padding:45px;
+ color:var(--muted);font-size:13px;
+ border:1px dashed var(--line);border-radius:15px;
+}
+.no-result b{display:block;font-size:28px;margin-bottom:8px}
+
+/* Footer */
+.footer{
+ margin-top:42px;padding:19px 0;border-top:1px solid var(--line);
+ color:#7185a5;font-size:10px;
+ display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.footer strong{color:#9db5d8;font-weight:500}
+.mobile-menu{display:none}
+
+/* Responsive */
+@media(max-width:1100px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mascot{right:5%}
+}
+@media(max-width:700px){
+ .sidebar{display:none}
+ .main{margin-left:0}
+ .topbar{height:57px;padding:0 16px}
+ .content{padding:19px 15px 30px}
+ .clock{display:none}
+ .hero{padding:25px 21px;min-height:240px}
+ .hero h1{font-size:24px;max-width:75%}
+ .hero p{font-size:11px;max-width:75%}
+ .hero:after{right:-80px;top:25px}
+ .mascot{right:0;top:68%;transform:translateY(-50%) scale(.72)}
+ .hero-meta{gap:6px;margin-top:16px}
+ .hero-chip{font-size:9px;padding:6px 8px}
+ .search-row{margin:20px 0 25px}
+ .search-wrap{max-width:none;flex-basis:100%}
+ .search-hint{display:none}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .app-card{padding:13px;min-height:175px}
+ .app-card h4{font-size:12px}
+ .app-card p{font-size:10px}
+ .app-icon{width:39px;height:39px;font-size:19px}
+ .section-head h2{font-size:14px}
+ .section-head span{font-size:9px;text-align:right}
+ .footer{font-size:9px}
+}
+@media(max-width:380px){
+ .cards{grid-template-columns:1fr}
+ .hero h1{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
+
 <body>
+<div class="ambient one"></div>
+<div class="ambient two"></div>
+
 <aside class="sidebar">
-  <div class="brand"><div class="brand-icon">🏭</div><div><h2>TNC MAINTENANCE</h2><small>APPLICATION PORTAL</small></div></div>
-  <div class="nav-label">MAIN MENU</div>
-  <button class="nav-item active" onclick="showAll()"><span class="nav-icon">▦</span> ภาพรวมทั้งหมด</button>
-  <div class="nav-label">APPLICATIONS</div>
-  <button class="nav-item" onclick="goCategory('maintenance',1)"><span class="nav-icon">🛠️</span> Maintenance</button>
-  <button class="nav-item" onclick="goCategory('spare',2)"><span class="nav-icon">📦</span> Spare Parts</button>
-  <div class="sidebar-bottom">TNC Maintenance Department<br>Internal Management System<br>© 2026 TNC</div>
+ <div class="brand">
+  <div class="brand-icon">🏭</div>
+  <div>
+   <h2>TNC MAINTENANCE</h2>
+   <small>FUTURE SYSTEM PORTAL</small>
+  </div>
+ </div>
+
+ <div class="nav-label">MAIN MENU</div>
+ <button class="nav-item active" onclick="showAll()">
+  <span class="nav-icon">▦</span> ภาพรวมทั้งหมด
+ </button>
+
+ <div class="nav-label">APPLICATIONS</div>
+ <button class="nav-item" onclick="goCategory('maintenance',1)">
+  <span class="nav-icon">🛠️</span> Maintenance
+ </button>
+ <button class="nav-item" onclick="goCategory('spare',2)">
+  <span class="nav-icon">📦</span> Spare Parts
+ </button>
+
+ <div class="sidebar-bottom">
+  <div>TNC Maintenance Department</div>
+  <div>Internal Management System</div>
+  <div class="system-tag">SYSTEM ONLINE</div>
+  <div style="margin-top:10px">© 2026 TNC INDUSTRIAL</div>
+ </div>
 </aside>
+
 <div class="main">
-  <div class="topbar"><div class="breadcrumb">TNC / Application Portal</div><div class="top-status"><span class="dot"></span> APPLICATION PORTAL</div></div>
-  <main class="content">
-    <section class="welcome"><small>MAINTENANCE DEPARTMENT</small><h1>Welcome to TNC System</h1><p>ศูนย์รวมโปรแกรมและระบบจัดการงานแผนกซ่อมบำรุง</p></section>
-    <div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="ค้นหาโปรแกรม เช่น Daily Report, PM Checklist, Spare Parts..." oninput="searchApps()"></div>
+ <header class="topbar">
+  <div class="breadcrumb">TNC <span style="color:#536b91">/</span> <b>Application Portal</b></div>
+  <div class="top-right">
+   <div class="clock">
+    <strong id="clock">--:--:--</strong>
+    <small id="today">SYSTEM LOCAL TIME</small>
+   </div>
+   <div class="top-status"><span class="status-dot"></span> ALL SYSTEMS ONLINE</div>
+  </div>
+ </header>
 
-    <section class="category" id="maintenance">
-      <div class="section-head"><h2>Maintenance</h2><span>ระบบงานซ่อมบำรุงและตรวจสอบแม่พิมพ์</span></div>
-      <div class="cards">
-        <a class="app-card" href="./Daily%20Report.html" data-name="daily report บันทึกงานซ่อม รายงานประจำวัน">
-          <div class="app-top"><div class="app-icon">📋</div><span class="app-arrow">↗</span></div><h4>Daily Report</h4><p>บันทึกและติดตามงานซ่อมบำรุงประจำวัน</p><div class="app-open">OPEN APPLICATION →</div>
-        </a>
-        <a class="app-card" href="./Daily%20Report%20History.html" data-name="daily report history ประวัติรายงานซ่อม">
-          <div class="app-top"><div class="app-icon">📚</div><span class="app-arrow">↗</span></div><h4>Daily Report History</h4><p>ค้นหาและตรวจสอบประวัติรายงานซ่อมย้อนหลัง</p><div class="app-open">OPEN APPLICATION →</div>
-        </a>
-        <a class="app-card" href="./Pm/PM%20Checklist.html" data-name="pm checklist die preventive check list ตรวจสอบแม่พิมพ์">
-          <div class="app-top"><div class="app-icon">📝</div><span class="app-arrow">↗</span></div><h4>PM Checklist</h4><p>ตรวจสอบสภาพแม่พิมพ์และบันทึกผล Preventive Maintenance</p><div class="app-open">OPEN APPLICATION →</div>
-        </a>
-        <a class="app-card" href="./Pm/PM%20History.html" data-name="pm history ประวัติ die preventive checklist dashboard">
-          <div class="app-top"><div class="app-icon">📊</div><span class="app-arrow">↗</span></div><h4>PM History & Dashboard</h4><p>ดูประวัติผลตรวจสอบและสรุปข้อมูล PM</p><div class="app-open">OPEN APPLICATION →</div>
-        </a>
-      </div>
-    </section>
+ <main class="content">
 
-    <section class="category" id="spare">
-      <div class="section-head"><h2>Spare Parts Management</h2><span>ระบบควบคุมอะไหล่และ QR</span></div>
-      <div class="cards">
-        <a class="app-card" href="./Spare-part/spare-parts.html" data-name="spare parts inventory dashboard stock history อะไหล่">
-          <div class="app-top"><div class="app-icon">📦</div><span class="app-arrow">↗</span></div><h4>Spare Parts System</h4><p>Dashboard, Inventory, IN/OUT และประวัติการเคลื่อนไหวอะไหล่ในระบบเดียว</p><div class="app-open">OPEN APPLICATION →</div>
-        </a>
-        <a class="app-card" href="./qr-generator.html" data-name="qr generator qr code part code process สร้างคิวอาร์">
-          <div class="app-top"><div class="app-icon">▦</div><span class="app-arrow">↗</span></div><h4>QR Generator</h4><p>จัดการ PART / CODE / PROCESS และสร้าง QR Code ประจำ PART</p><div class="app-open">OPEN APPLICATION →</div>
-        </a>
-      </div>
-    </section>
+  <section class="hero">
+   <div class="hero-content">
+    <div class="eyebrow">✦ MAINTENANCE DEPARTMENT · 2026</div>
+    <h1>Welcome to <span>TNC System</span></h1>
+    <p>ศูนย์กลางระบบจัดการงานซ่อมบำรุงและควบคุมอะไหล่<br>
+    Smart tools for a smarter maintenance team.</p>
+    <div class="hero-meta">
+     <span class="hero-chip">⚙ Smart Maintenance</span>
+     <span class="hero-chip">✦ Digital Workflow</span>
+     <span class="hero-chip">♡ Made for TNC Team</span>
+    </div>
+   </div>
 
-    <div class="no-result" id="noResult">ไม่พบโปรแกรมที่ค้นหา</div>
-    <footer><span>TNC MAINTENANCE SYSTEM</span><span>Internal Application Portal · 2026</span></footer>
-  </main>
+   <div class="mascot" aria-label="TNC robot mascot">
+    <div class="robot">
+     <div class="robot-ear left"></div>
+     <div class="robot-ear right"></div>
+     <div class="robot-antenna"></div>
+     <div class="robot-mouth"></div>
+    </div>
+    <div class="mascot-caption">HELLO, TEAM! ✦</div>
+   </div>
+  </section>
+
+  <div class="search-row">
+   <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="searchInput" type="search"
+     placeholder="ค้นหาโปรแกรม เช่น Daily Report, PM Checklist, Spare Parts..."
+     oninput="searchApps()">
+   </div>
+   <div class="search-hint">QUICK SEARCH <kbd>⌕</kbd> Find your application</div>
+  </div>
+
+  <section class="category" id="maintenance">
+   <div class="section-head">
+    <div class="section-title">
+     <span class="section-mark"></span>
+     <h2>Maintenance</h2>
+    </div>
+    <span>ระบบงานซ่อมบำรุงและตรวจสอบแม่พิมพ์</span>
+   </div>
+
+   <div class="cards">
+    <a class="app-card" href="./Daily%20Report.html"
+     data-name="daily report บันทึกงานซ่อม รายงานประจำวัน">
+     <div class="app-top">
+      <div class="app-icon">📋</div><span class="app-arrow">↗</span>
+     </div>
+     <h4>Daily Report</h4>
+     <p>บันทึกและติดตามงานซ่อมบำรุงประจำวัน</p>
+     <div class="app-open">OPEN APPLICATION →</div>
+    </a>
+
+    <a class="app-card" href="./Daily%20Report%20History.html"
+     data-name="daily report history ประวัติรายงานซ่อม">
+     <div class="app-top">
+      <div class="app-icon">📚</div><span class="app-arrow">↗</span>
+     </div>
+     <h4>Daily Report History</h4>
+     <p>ค้นหาและตรวจสอบประวัติรายงานซ่อมย้อนหลัง</p>
+     <div class="app-open">OPEN APPLICATION →</div>
+    </a>
+
+    <a class="app-card" href="./Pm/PM%20Checklist.html"
+     data-name="pm checklist die preventive check list ตรวจสอบแม่พิมพ์">
+     <div class="app-top">
+      <div class="app-icon">📝</div><span class="app-arrow">↗</span>
+     </div>
+     <h4>PM Checklist</h4>
+     <p>ตรวจสอบสภาพแม่พิมพ์และบันทึกผล Preventive Maintenance</p>
+     <div class="app-open">OPEN APPLICATION →</div>
+    </a>
+
+    <a class="app-card" href="./Pm/PM%20History.html"
+     data-name="pm history ประวัติ die preventive checklist dashboard">
+     <div class="app-top">
+      <div class="app-icon">📊</div><span class="app-arrow">↗</span>
+     </div>
+     <h4>PM History & Dashboard</h4>
+     <p>ดูประวัติผลตรวจสอบและสรุปข้อมูล PM</p>
+     <div class="app-open">OPEN APPLICATION →</div>
+    </a>
+   </div>
+  </section>
+
+  <section class="category" id="spare">
+   <div class="section-head">
+    <div class="section-title">
+     <span class="section-mark"></span>
+     <h2>Spare Parts Management</h2>
+    </div>
+    <span>ระบบควบคุมอะไหล่และ QR</span>
+   </div>
+
+   <div class="cards">
+    <a class="app-card" href="./Spare-part/spare-parts.html"
+     data-name="spare parts inventory dashboard stock history อะไหล่">
+     <div class="app-top">
+      <div class="app-icon">📦</div><span class="app-arrow">↗</span>
+     </div>
+     <h4>Spare Parts System</h4>
+     <p>Dashboard, Inventory, IN/OUT และประวัติการเคลื่อนไหวอะไหล่ในระบบเดียว</p>
+     <div class="app-open">OPEN APPLICATION →</div>
+    </a>
+
+    <a class="app-card" href="./qr-generator.html"
+     data-name="qr generator qr code part code process สร้างคิวอาร์">
+     <div class="app-top">
+      <div class="app-icon">▦</div><span class="app-arrow">↗</span>
+     </div>
+     <h4>QR Generator</h4>
+     <p>จัดการ PART / CODE / PROCESS และสร้าง QR Code ประจำ PART</p>
+     <div class="app-open">OPEN APPLICATION →</div>
+    </a>
+   </div>
+  </section>
+
+  <div class="no-result" id="noResult">
+   <b>🔎</b>
+   ไม่พบโปรแกรมที่ค้นหา
+   <div style="font-size:10px;margin-top:6px">ลองใช้คำค้นหาอื่นดูนะ</div>
+  </div>
+
+  <footer class="footer">
+   <strong>✦ TNC MAINTENANCE SYSTEM</strong>
+   <span>Internal Application Portal · Designed for TNC Team ♡</span>
+  </footer>
+ </main>
 </div>
+
 <script>
 function searchApps(){
  const q=document.getElementById("searchInput").value.trim().toLowerCase();
  let count=0;
+
  document.querySelectorAll(".app-card").forEach(card=>{
-   const match=(card.dataset.name||card.innerText).toLowerCase().includes(q);
-   card.classList.toggle("hidden",!match); if(match)count++;
+  const match=(card.dataset.name||card.innerText).toLowerCase().includes(q);
+  card.classList.toggle("hidden",!match);
+  if(match)count++;
  });
+
  document.querySelectorAll(".category").forEach(section=>{
-   section.style.display=section.querySelectorAll(".app-card:not(.hidden)").length?"":"none";
+  section.style.display=
+   section.querySelectorAll(".app-card:not(.hidden)").length?"":"none";
  });
+
  document.getElementById("noResult").style.display=count?"none":"block";
 }
+
 function showAll(){
  document.querySelectorAll(".category").forEach(s=>s.style.display="");
  document.querySelectorAll(".app-card").forEach(c=>c.classList.remove("hidden"));
  document.getElementById("searchInput").value="";
  document.getElementById("noResult").style.display="none";
- setActive(0);window.scrollTo({top:0,behavior:"smooth"});
+ setActive(0);
+ window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function goCategory(id,index){
- const s=document.getElementById(id);if(!s)return;
- showSearchReset();setActive(index);s.scrollIntoView({behavior:"smooth",block:"start"});
+ const section=document.getElementById(id);
+ if(!section)return;
+ showSearchReset();
+ setActive(index);
+ section.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
 function showSearchReset(){
  document.getElementById("searchInput").value="";
  document.querySelectorAll(".category").forEach(s=>s.style.display="");
  document.querySelectorAll(".app-card").forEach(c=>c.classList.remove("hidden"));
  document.getElementById("noResult").style.display="none";
 }
-function setActive(index){document.querySelectorAll(".nav-item").forEach((b,i)=>b.classList.toggle("active",i===index))}
+
+function setActive(index){
+ document.querySelectorAll(".nav-item").forEach((button,i)=>{
+  button.classList.toggle("active",i===index);
+ });
+}
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+  now.toLocaleTimeString("th-TH",{hour12:false});
+ document.getElementById("today").textContent=
+  now.toLocaleDateString("th-TH",{
+   weekday:"short",day:"numeric",month:"short",year:"numeric"
+  });
+}
+updateClock();
+setInterval(updateClock,1000);
 </script>
 </body>
 </html>
