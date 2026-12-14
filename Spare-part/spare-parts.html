@@ -22,37 +22,17 @@
 .detail-header{background:white;padding:20px;border-radius:13px;border:1px solid var(--border);margin-bottom:18px;box-shadow:var(--shadow)}.detail-header h2{margin:0 0 8px;font-size:23px}.detail-meta{color:var(--muted);font-size:13px}.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.code-select{max-width:500px;margin-bottom:15px}.code-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.info-box{background:#f7f9fc;border:1px solid var(--border);border-radius:9px;padding:13px;min-width:0}.info-box small{display:block;color:var(--muted);margin-bottom:7px;font-size:11px}.info-box strong{font-size:14px;word-break:break-word}
 .modal{display:none;position:fixed;inset:0;background:rgba(15,25,40,.55);z-index:100;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.modal-box{background:white;width:100%;max-width:520px;border-radius:14px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:17px}.modal-close{border:0;background:#f0f2f5;border-radius:7px;width:30px;height:30px;font-size:18px}.modal-body{padding:20px}.field{margin-bottom:15px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}.modal-footer{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}.type-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.type-btn{padding:13px;border:2px solid var(--border);background:white;border-radius:9px;font-weight:700}.type-btn.active.in-type{border-color:var(--green);color:var(--green);background:#edfff6}.type-btn.active.out-type{border-color:var(--red);color:var(--red);background:#fff1f1}.notice{background:#eef5ff;color:#315e9a;padding:12px;border-radius:8px;font-size:12px;margin-bottom:15px}.qr-title{text-align:center;font-weight:bold;font-size:18px}.qr-subtitle{text-align:center;color:var(--muted);font-size:12px;margin-top:5px}#qrBox{display:flex;justify-content:center;padding:20px}.toast{position:fixed;bottom:22px;right:22px;z-index:300;background:#1f2937;color:white;padding:13px 18px;border-radius:9px;box-shadow:var(--shadow);display:none;max-width:90%;font-size:13px}.toast.show{display:block}.footer{text-align:center;color:#9aa5b5;font-size:11px;padding:15px}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.code-info{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.container{padding:13px}.topbar{padding:12px}.brand h1{font-size:15px}.top-actions .btn{padding:9px;font-size:11px}.stats{gap:9px}.stat-card{padding:13px}.stat-number{font-size:22px}.filters{grid-template-columns:1fr}.code-info{grid-template-columns:1fr 1fr}.page-title h2{font-size:20px}}
-body:not(.admin-ready)>.topbar,body:not(.admin-ready)>main{display:none!important}
-#adminLoginScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#edf4ff,#f5f7fb)}
-#adminLoginScreen .login-card{width:100%;max-width:410px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 18px 55px rgba(20,45,80,.13)}
-#adminLoginScreen h2{margin:0 0 7px;font-size:22px}#adminLoginScreen p{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.6}
-#adminLoginScreen .field{margin-bottom:14px}#adminLoginScreen label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
-#adminLoginScreen .login-error{display:none;color:#c52d2d;background:#fff0f0;border-radius:8px;padding:10px;font-size:12px;margin:0 0 12px;white-space:pre-wrap}
-#adminLoginScreen .login-note{font-size:11px;color:var(--muted);margin-top:14px;text-align:center}
 </style>
 </head>
 <body>
 
-<div id="adminLoginScreen">
-<form class="login-card" id="adminLoginForm">
-<div class="brand-icon" style="margin-bottom:16px">⚙</div>
-<h2>TNC ADMIN LOGIN</h2>
-<p>ระบบ Spare Parts Inventory สำหรับผู้ดูแลระบบเท่านั้น กรุณาเข้าสู่ระบบด้วยบัญชีที่ได้รับอนุญาต</p>
-<div class="field"><label for="adminEmail">EMAIL</label><input id="adminEmail" class="form-control" type="email" autocomplete="username" required placeholder="อีเมลผู้ดูแล"></div>
-<div class="field"><label for="adminPassword">PASSWORD</label><input id="adminPassword" class="form-control" type="password" autocomplete="current-password" required placeholder="รหัสผ่าน"></div>
-<div id="adminLoginError" class="login-error"></div>
-<button id="adminLoginButton" class="btn btn-primary" type="submit" style="width:100%">เข้าสู่ระบบ</button>
-<div class="login-note">TNC | MOLD SPARE PARTS INVENTORY</div>
-</form>
-</div>
-
 <header class="topbar">
 <div class="brand"><div class="brand-icon">⚙</div><div><h1>SPARE PARTS</h1><small>TNC | MOLD SPARE PARTS INVENTORY</small></div></div>
 <div class="top-actions">
+<a class="btn btn-outline" href="../index.html" style="text-decoration:none">⌂ Home</a>
 <button class="btn btn-outline" onclick="refreshAll()">↻ Refresh</button>
 <button class="btn btn-outline" onclick="showView('historyView')">History</button>
 <button class="btn btn-primary" onclick="showView('inventoryView')">Inventory</button>
-<button class="btn btn-light" onclick="adminSignOut()">ออกจากระบบ</button>
 </div>
 </header>
 
@@ -111,7 +91,7 @@ body:not(.admin-ready)>.topbar,body:not(.admin-ready)>main{display:none!importan
 <div class="footer">TNC | SPARE PARTS INVENTORY SYSTEM</div>
 </main>
 
-<div class="modal" id="selectPartModal"><div class="modal-box"><div class="modal-head"><h3>เลือก PART จากฐานข้อมูล</h3><button class="modal-close" onclick="closeModal('selectPartModal')">×</button></div><div class="modal-body"><div class="notice">เลือก PART ที่ผู้ดูแลเพิ่มไว้ในฐานข้อมูลแล้ว รวมถึง PART ที่ยังไม่มี CODE</div><div class="field"><label>ค้นหา PART</label><input id="selectPartSearch" class="form-control" placeholder="ค้นหา Customer หรือ Part No" oninput="filterPartOptions()"></div><div class="field"><label>เลือก PART *</label><select id="selectPartSelect" class="form-control"></select></div><div id="selectPartEmpty" class="add-help" style="display:none">ไม่พบ PART ในฐานข้อมูล</div></div><div class="modal-footer"><button class="btn btn-light" onclick="closeModal('selectPartModal')">ยกเลิก</button><button class="btn btn-primary" onclick="confirmSelectPart()">เลือก PART นี้</button></div></div></div>
+<div class="modal" id="selectPartModal"><div class="modal-box"><div class="modal-head"><h3>เลือก PART จากฐานข้อมูล</h3><button class="modal-close" onclick="closeModal('selectPartModal')">×</button></div><div class="modal-body"><div class="notice">เลือก PART ที่มีอยู่ในฐานข้อมูลแล้ว รวมถึง PART ที่ยังไม่มี CODE</div><div class="field"><label>ค้นหา PART</label><input id="selectPartSearch" class="form-control" placeholder="ค้นหา Customer หรือ Part No" oninput="filterPartOptions()"></div><div class="field"><label>เลือก PART *</label><select id="selectPartSelect" class="form-control"></select></div><div id="selectPartEmpty" class="empty" style="display:none">ไม่พบ PART ในฐานข้อมูล</div></div><div class="modal-footer"><button class="btn btn-light" onclick="closeModal('selectPartModal')">ยกเลิก</button><button class="btn btn-primary" onclick="confirmSelectPart()">เลือก PART นี้</button></div></div></div>
 
 <div class="modal" id="addCodeModal"><div class="modal-box"><div class="modal-head"><h3>เพิ่ม CODE ให้ PART</h3><button class="modal-close" onclick="closeModal('addCodeModal')">×</button></div><div class="modal-body">
 <div class="notice" id="addCodePartInfo">PART: -</div>
@@ -135,40 +115,12 @@ const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",movements:"tn
 let parts=[],codes=[],inventory=[],movements=[],currentPart=null,currentCode=null,movementType="IN",qrCurrentPart=null,busy=false;
 const $=id=>document.getElementById(id);
 const same=(a,b)=>String(a??"")===String(b??"");
-let isTncAdmin=false;
-
-function showLoginError(message){const el=$("adminLoginError");el.textContent=message;el.style.display="block"}
-function setAdminAccess(allowed){isTncAdmin=!!allowed;document.body.classList.toggle("admin-ready",isTncAdmin);$("adminLoginScreen").style.display=isTncAdmin?"none":"flex"}
-async function verifyTncAdmin(){
- const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError)throw sessionError;
- if(!session){setAdminAccess(false);return false}
- const {data,error}=await db.rpc("is_tnc_admin");
- if(error)throw new Error("ตรวจสอบสิทธิ์ผู้ดูแลไม่สำเร็จ: "+error.message);
- if(data!==true){await db.auth.signOut();setAdminAccess(false);showLoginError("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ TNC");return false}
- setAdminAccess(true);return true;
-}
-async function initAdminSecurity(){try{await verifyTncAdmin()}catch(e){console.error(e);setAdminAccess(false);showLoginError(e.message||"ไม่สามารถตรวจสอบสิทธิ์ได้")}}
-async function adminSignOut(){isTncAdmin=false;setAdminAccess(false);try{await db.auth.signOut()}catch(e){console.error(e)}$("adminPassword").value="";$("adminEmail").value="";$("adminLoginError").style.display="none"}
-function requireAdmin(){if(!isTncAdmin){toast("กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลก่อน");setAdminAccess(false);return false}return true}
-
-$("adminLoginForm").addEventListener("submit",async ev=>{
- ev.preventDefault();const btn=$("adminLoginButton");btn.disabled=true;btn.textContent="กำลังตรวจสอบ...";$("adminLoginError").style.display="none";
- try{
-  const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
-  if(error)throw error;
-  const allowed=await verifyTncAdmin();if(!allowed)throw new Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ TNC");
-  await refreshAll();
- }catch(e){console.error(e);showLoginError(e.message||"เข้าสู่ระบบไม่สำเร็จ");if(!isTncAdmin)setAdminAccess(false)}
- finally{btn.disabled=false;btn.textContent="เข้าสู่ระบบ"}
-});
-db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){isTncAdmin=false;setAdminAccess(false)}});
 
 function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function number(v){return Number(v||0).toLocaleString("en-US")}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),4000)}
-function showView(id){if(!requireAdmin())return;document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");if(id==="historyView")renderHistory();if(id==="inventoryView")renderInventory();window.scrollTo({top:0,behavior:"smooth"})}
+function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");if(id==="historyView")renderHistory();if(id==="inventoryView")renderInventory();window.scrollTo({top:0,behavior:"smooth"})}
 function closeModal(id){$(id).classList.remove("show")}
 function openModal(id){$(id).classList.add("show")}
 function statusFor(balance,min){if(balance<=0)return"OUT OF STOCK";if(min>0&&balance<=min)return"LOW STOCK";return"NORMAL"}
@@ -188,29 +140,20 @@ function buildInventory(){
  parts.forEach(p=>{
   const partCodes=codes.filter(c=>same(c.part_id,p.id));
   if(!partCodes.length){
-   rows.push({
-    part_id:p.id,code_id:null,customer:p.customer||"",part_no:p.part_no||"",
-    code:"",part_name:"",standard:"",min_qty:0,in_qty:0,out_qty:0,
-    balance:0,status:"NO CODE"
-   });
+   rows.push({part_id:p.id,code_id:null,customer:p.customer||"",part_no:p.part_no||"",code:"",part_name:"",standard:"",min_qty:0,in_qty:0,out_qty:0,balance:0,status:"NO CODE"});
    return;
   }
   partCodes.forEach(c=>{
    const t=totals.get(String(c.id))||{in_qty:0,out_qty:0};
    const balance=t.in_qty-t.out_qty,min=Number(c.min_qty||0);
-   rows.push({
-    part_id:p.id,code_id:c.id,customer:p.customer||"",part_no:p.part_no||"",
-    code:c.code||"",part_name:c.part_name||"",standard:c.standard||"",
-    min_qty:min,in_qty:t.in_qty,out_qty:t.out_qty,balance,
-    status:statusFor(balance,min)
-   });
+   rows.push({part_id:p.id,code_id:c.id,customer:p.customer||"",part_no:p.part_no||"",code:c.code||"",part_name:c.part_name||"",standard:c.standard||"",min_qty:min,in_qty:t.in_qty,out_qty:t.out_qty,balance,status:statusFor(balance,min)});
   });
  });
  inventory=rows;
 }
 
 async function refreshAll(){
- if(!requireAdmin()||busy)return;
+ if(busy)return;
  busy=true;
  try{
   const [pr,cr,mr]=await Promise.all([
@@ -237,7 +180,7 @@ async function refreshAll(){
  finally{busy=false}
 }
 
-/* PART picker: แสดงทุก PART ไม่กรองด้วย CODE */
+/* PART picker */
 function openSelectPartModal(){$("selectPartSearch").value="";filterPartOptions();openModal("selectPartModal")}
 function filterPartOptions(){
  const q=$("selectPartSearch").value.trim().toLowerCase();
@@ -350,15 +293,15 @@ function showPartHistory(){
  renderHistory();showView("historyView");
 }
 
-/* เพิ่ม CODE ใหม่ให้ PART ที่เลือก */
+/* เพิ่ม CODE */
 function openAddCodeModal(){
- if(!requireAdmin()||!currentPart)return;
+ if(!currentPart)return toast("กรุณาเลือก PART ก่อน");
  $("addCodePartInfo").textContent="Customer: "+(currentPart.customer||"-")+" | Part No: "+currentPart.part_no;
  $("newCode").value="";$("newPartName").value="";$("newStandard").value="";$("newMinQty").value="0";
  openModal("addCodeModal");
 }
 async function saveNewCode(){
- if(!requireAdmin()||!currentPart)return;
+ if(!currentPart)return toast("กรุณาเลือก PART ก่อน");
  const code=$("newCode").value.trim(),part_name=$("newPartName").value.trim(),
  standard=$("newStandard").value.trim(),min_qty=Number($("newMinQty").value);
  if(!code)return toast("กรุณาระบุ CODE");
@@ -368,14 +311,12 @@ async function saveNewCode(){
 
  const btn=$("saveCodeButton");btn.disabled=true;btn.textContent="กำลังบันทึก...";
  try{
-  const {error}=await db.from(TABLES.codes).insert({
-   part_id:currentPart.id,code,part_name,standard,min_qty
-  });
+  const {error}=await db.from(TABLES.codes).insert({part_id:currentPart.id,code,part_name,standard,min_qty});
   if(error)throw error;
-  closeModal("addCodeModal");
-  toast("เพิ่ม CODE สำเร็จ");
+  const savedPartId=currentPart.id;
+  closeModal("addCodeModal");toast("เพิ่ม CODE สำเร็จ");
   await refreshAll();
-  const p=parts.find(x=>same(x.id,currentPart.id));
+  const p=parts.find(x=>same(x.id,savedPartId));
   if(p)openPart(p.id);
  }catch(e){console.error(e);toast("เพิ่ม CODE ไม่สำเร็จ: "+e.message)}
  finally{btn.disabled=false;btn.textContent="บันทึก CODE"}
@@ -402,7 +343,6 @@ function updateMovementInfo(){
  $("movementInfo").innerHTML=`<strong>${escapeHTML(r.part_no)}</strong><br>CODE: ${escapeHTML(r.code)}<br>Part Name: ${escapeHTML(r.part_name||"-")}<br>Balance ปัจจุบัน: <strong>${number(r.balance)}</strong>`;
 }
 async function saveMovement(){
- if(!requireAdmin())return;
  const codeId=$("movementCode").value,qty=Number($("movementQty").value),date=$("movementDate").value,remark=$("movementRemark").value.trim(),r=inventory.find(x=>same(x.code_id,codeId));
  if(!r)return toast("ไม่พบ CODE");
  if(!Number.isInteger(qty)||qty<=0)return toast("กรุณาระบุจำนวนให้ถูกต้อง");
@@ -412,9 +352,10 @@ async function saveMovement(){
  try{
   const {error}=await db.from(TABLES.movements).insert({code_id:codeId,movement_type:movementType,quantity:qty,movement_date:date,remark:remark||null});
   if(error)throw error;
+  const savedPartId=currentPart?.id;
   closeModal("movementModal");toast("บันทึกข้อมูลเรียบร้อย");
   await refreshAll();
-  if(currentPart){const p=parts.find(x=>same(x.id,currentPart.id));if(p)openPart(p.id)}
+  if(savedPartId){const p=parts.find(x=>same(x.id,savedPartId));if(p)openPart(p.id)}
  }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message)}
  finally{b.disabled=false;setMovementType(movementType)}
 }
@@ -472,7 +413,6 @@ function exportHistory(){
  }),"TNC_Spare_Parts_History.xlsx","History");
 }
 async function importHistory(ev){
- if(!requireAdmin()){if(ev?.target)ev.target.value="";return}
  const file=ev.target.files[0];if(!file)return;
  try{
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
@@ -502,7 +442,7 @@ async function importHistory(ev){
  finally{ev.target.value=""}
 }
 
-document.addEventListener("DOMContentLoaded",initAdminSecurity);
+document.addEventListener("DOMContentLoaded",refreshAll);
 </script>
 </body>
 </html>
