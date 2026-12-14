@@ -130,13 +130,24 @@ async function getPartByNumber(partNo){
     if(error)throw error;if(!data)throw new Error(`ไม่พบ PART NO "${partNo}" ใน tnc_spare_parts`);return data;
 }
 async function getProcessesByPartId(partId){
-    const {data,error}=await db.from("tnc_part_processes").select("id,part_id,process_name").eq("part_id",partId).order("id",{ascending:true});
+    // ใช้ตาราง PROCESS หลักของ Spare Part และเลือกเฉพาะแถวที่ไม่ได้ผูกกับ code เฉพาะ
+    const {data,error}=await db.from("tnc_spare_part_processes")
+        .select("id,part_id,process_name,code_id")
+        .eq("part_id",partId)
+        .is("code_id",null)
+        .order("id",{ascending:true});
     if(error)throw error;return data||[];
 }
 async function getProcessById(processId){
     if(!/^\d+$/.test(String(processId)))throw new Error("PROCESS ID ต้องเป็นตัวเลขตามโครงสร้างฐานข้อมูล");
-    const {data,error}=await db.from("tnc_part_processes").select("id,part_id,process_name").eq("id",Number(processId)).maybeSingle();
-    if(error)throw error;if(!data)throw new Error("ไม่พบ PROCESS ID "+processId);return data;
+    const {data,error}=await db.from("tnc_spare_part_processes")
+        .select("id,part_id,process_name,code_id")
+        .eq("id",Number(processId))
+        .is("code_id",null)
+        .maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error("ไม่พบ PROCESS ID "+processId+" ใน tnc_spare_part_processes (code_id ต้องเป็น NULL)");
+    return data;
 }
 function applySelectedProcess(processRow){
     if(!processRow)return;currentProcessRow=processRow;currentProcessId=processRow.id;partLoaded=true;
@@ -170,7 +181,7 @@ async function loadByPartNumber(partNo,processName=""){
     const part=await getPartByNumber(partNo);currentPart=part;
     document.getElementById("partNo").value=part.part_no||"";document.getElementById("customer").value=part.customer||"";
     const processes=await getProcessesByPartId(part.id);availableProcesses=processes;
-    if(!processes.length)throw new Error(`พบ PART ${partNo} แล้ว แต่ยังไม่มี PROCESS ใน tnc_part_processes`);
+    if(!processes.length)throw new Error(`พบ PART ${partNo} แล้ว แต่ยังไม่มี PROCESS ใน tnc_spare_part_processes (code_id ต้องเป็น NULL)`);
     if(processName){
         const wanted=String(processName).trim().toLowerCase();
         const matched=processes.filter(row=>String(row.process_name||"").trim().toLowerCase()===wanted);
