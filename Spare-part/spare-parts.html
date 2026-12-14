@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
 <title>Spare Parts Inventory | TNC</title>
 
@@ -14,53 +14,33 @@
 
 <style>
 :root{
- --primary:#2878ed;
- --primary-dark:#1556bd;
- --green:#12a875;
- --red:#e34d5b;
- --orange:#e99a32;
- --navy:#14233e;
- --navy2:#1c3153;
- --bg:#f1f5fb;
- --surface:#ffffff;
- --text:#202c40;
- --muted:#8290a5;
- --border:#e5ebf3;
+ --primary:#2878ed;--primary-dark:#1556bd;
+ --green:#12a875;--red:#e34d5b;--orange:#e99a32;
+ --navy:#14233e;--navy2:#1c3153;
+ --bg:#f2f5fa;--surface:#fff;--text:#202c40;
+ --muted:#8290a5;--border:#e5ebf3;
  --shadow:0 8px 28px rgba(22,45,80,.07);
- --radius:15px;
+ --radius:16px;
 }
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,"Segoe UI",sans-serif;
- background:var(--bg);
- color:var(--text);
-}
+body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
 
-/* TOPBAR */
+/* HEADER */
 .topbar{
- background:linear-gradient(115deg,#101d35,#1c3153);
- color:white;
- padding:14px 28px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- position:sticky;
- top:0;
- z-index:20;
+ background:linear-gradient(115deg,#101d35,#1c3153 65%,#25436d);
+ color:#fff;padding:14px 28px;display:flex;
+ justify-content:space-between;align-items:center;gap:15px;
+ position:sticky;top:0;z-index:20;
  box-shadow:0 5px 20px rgba(10,25,50,.18);
 }
-.brand{display:flex;align-items:center;gap:13px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
 .brand-icon{
- width:45px;height:45px;
- border-radius:13px;
+ width:45px;height:45px;flex-shrink:0;border-radius:14px;
  background:linear-gradient(135deg,#3b91ff,#6559e9);
- color:white;
- display:grid;place-items:center;
+ color:white;display:grid;place-items:center;
  font-size:23px;font-weight:bold;
  box-shadow:0 5px 15px rgba(52,123,245,.3);
 }
@@ -69,17 +49,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
 /* GENERAL */
-.container{max-width:1550px;margin:auto;padding:26px}
+.container{max-width:1550px;margin:auto;padding:27px}
 .page-title{
  display:flex;justify-content:space-between;align-items:center;
  flex-wrap:wrap;gap:15px;margin-bottom:22px;
 }
-.page-title h2{margin:0 0 6px;font-size:25px;color:var(--navy)}
+.page-title h2{margin:0 0 7px;font-size:26px;color:var(--navy);letter-spacing:-.4px}
 .page-title p{margin:0;color:var(--muted);font-size:13px}
 .page-title .top-actions{justify-content:flex-end}
-
 .btn{
- border:0;padding:10px 15px;border-radius:9px;
+ border:0;padding:10px 15px;border-radius:10px;
  font-weight:700;font-size:12px;transition:.2s;
  display:inline-flex;align-items:center;justify-content:center;gap:6px;
 }
@@ -92,12 +71,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .btn-outline{background:white;color:#34445c;border:1px solid var(--border)}
 .btn-dark{background:var(--navy);color:white}
 
-/* DASHBOARD */
-.stats{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:16px;margin-bottom:22px;
-}
+/* DASHBOARD STATS */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
 .stat-card{
  background:white;padding:20px;border-radius:var(--radius);
  box-shadow:var(--shadow);border:1px solid var(--border);
@@ -105,21 +80,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 .stat-card:after{
  content:"";position:absolute;right:-22px;top:-27px;
- width:95px;height:95px;border-radius:50%;
- background:var(--stat-bg,#edf4ff);
+ width:100px;height:100px;border-radius:50%;background:var(--stat-bg,#edf4ff);
 }
 .stat-card:nth-child(1){--stat-bg:#e8f1ff}
 .stat-card:nth-child(2){--stat-bg:#e5f8f0}
 .stat-card:nth-child(3){--stat-bg:#fff3df}
 .stat-card:nth-child(4){--stat-bg:#ffe9eb}
-.stat-label{
- color:var(--muted);font-size:11px;font-weight:700;
- letter-spacing:.7px;position:relative;z-index:1;
-}
-.stat-number{
- font-size:30px;font-weight:800;margin-top:11px;
- color:var(--navy);position:relative;z-index:1;
-}
+.stat-label{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.7px;position:relative;z-index:1}
+.stat-number{font-size:31px;font-weight:800;margin-top:11px;color:var(--navy);position:relative;z-index:1}
 .stat-card:nth-child(2) .stat-number{color:var(--green)}
 .stat-card:nth-child(3) .stat-number{color:#d58a1c}
 .stat-card:nth-child(4) .stat-number{color:var(--red)}
@@ -136,46 +104,31 @@ button:disabled{opacity:.55;cursor:not-allowed}
  flex-wrap:wrap;gap:12px;
 }
 .panel-head h3{margin:0;font-size:15px;color:var(--navy)}
-.panel-head small{color:var(--muted);font-size:11px}
+.panel-head small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .panel-body{padding:20px}
 
 /* FILTERS */
-.filters{
- display:grid;grid-template-columns:2fr 1fr auto;
- gap:10px;margin-bottom:17px;
-}
+.filters{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-bottom:17px}
 .form-control{
- width:100%;padding:11px 13px;
- border:1px solid #dce4ef;border-radius:9px;
- outline:none;background:white;color:var(--text);
- min-width:0;font-size:13px;
+ width:100%;padding:11px 13px;border:1px solid #dce4ef;
+ border-radius:10px;outline:none;background:white;color:var(--text);
+ min-width:0;font-size:13px;transition:.2s;
 }
-.form-control:focus{
- border-color:var(--primary);
- box-shadow:0 0 0 3px rgba(40,120,237,.1);
-}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(40,120,237,.1)}
 .form-control::placeholder{color:#a1adbd}
 
 /* TABLE */
 .table-wrap{overflow-x:auto;width:100%}
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
-th{
- background:#f5f8fc;color:#617087;font-weight:800;
- text-align:left;padding:13px 12px;
- border-bottom:1px solid var(--border);
-}
+th{background:#f5f8fc;color:#617087;font-weight:800;text-align:left;padding:13px 12px;border-bottom:1px solid var(--border)}
 td{padding:12px;border-bottom:1px solid #edf1f6;color:#46546a}
 tbody tr:hover{background:#f7faff}
 tbody tr:last-child td{border-bottom:0}
 .part-link{color:var(--primary);font-weight:800;cursor:pointer}
 .part-link:hover{text-decoration:underline}
 
-/* BADGES */
-.badge{
- display:inline-flex;align-items:center;justify-content:center;
- padding:5px 10px;border-radius:30px;
- font-size:10px;font-weight:800;letter-spacing:.2px;
-}
+/* STATUS */
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
 .normal{background:#e4f8ef;color:#13865a}
 .low{background:#fff2dc;color:#a86c0b}
 .out{background:#ffe7e9;color:#c63242}
@@ -184,133 +137,67 @@ tbody tr:last-child td{border-bottom:0}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px}
 .view{display:none}
 .view.active{display:block}
-.back-link{
- display:inline-flex;color:var(--primary);cursor:pointer;
- font-size:13px;margin-bottom:15px;font-weight:700;
-}
+.back-link{display:inline-flex;color:var(--primary);cursor:pointer;font-size:13px;margin-bottom:15px;font-weight:700}
 
 /* MOBILE INVENTORY CARDS */
 .inventory-cards{display:none}
 .inventory-card{
- background:white;border:1px solid var(--border);
- border-radius:13px;padding:15px;margin-bottom:12px;
- box-shadow:0 4px 14px rgba(25,50,85,.045);
+ background:white;border:1px solid var(--border);border-radius:14px;
+ padding:15px;margin-bottom:12px;box-shadow:0 4px 14px rgba(25,50,85,.045);
 }
-.inventory-card-top{
- display:flex;justify-content:space-between;
- align-items:center;gap:8px;margin-bottom:12px;
-}
-.inventory-customer{
- color:var(--muted);font-size:11px;font-weight:700;
- letter-spacing:.4px;
-}
-.inventory-part-no{
- font-size:16px;font-weight:800;color:var(--navy);
- line-height:1.4;word-break:break-word;
-}
-.inventory-code{
- margin-top:5px;font-size:12px;color:#50627b;
- font-weight:700;word-break:break-word;
-}
-.inventory-name{
- font-size:12px;color:var(--muted);
- margin-top:4px;line-height:1.5;word-break:break-word;
-}
-.inventory-card-divider{
- height:1px;background:#edf1f6;margin:13px 0;
-}
-.inventory-card-stats{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:7px;
-}
-.inventory-card-stat{
- background:#f5f8fc;border-radius:9px;
- padding:10px 5px;text-align:center;min-width:0;
-}
-.inventory-card-stat small{
- display:block;color:var(--muted);font-size:9px;
- font-weight:700;margin-bottom:5px;
-}
-.inventory-card-stat strong{
- display:block;color:var(--navy);font-size:14px;
- font-weight:800;overflow-wrap:anywhere;
-}
+.inventory-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.inventory-customer{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.4px}
+.inventory-part-no{font-size:16px;font-weight:800;color:var(--navy);line-height:1.4;word-break:break-word}
+.inventory-code{margin-top:5px;font-size:12px;color:#50627b;font-weight:700;word-break:break-word}
+.inventory-name{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;word-break:break-word}
+.inventory-card-divider{height:1px;background:#edf1f6;margin:13px 0}
+.inventory-card-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.inventory-card-stat{background:#f5f8fc;border-radius:9px;padding:10px 5px;text-align:center;min-width:0}
+.inventory-card-stat small{display:block;color:var(--muted);font-size:9px;font-weight:700;margin-bottom:5px}
+.inventory-card-stat strong{display:block;color:var(--navy);font-size:14px;font-weight:800;overflow-wrap:anywhere}
 .inventory-card-stat.balance{background:#eaf3ff}
 .inventory-card-stat.balance strong{color:var(--primary)}
-.inventory-card-bottom{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;margin-top:13px;
-}
+.inventory-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}
 .inventory-card-bottom .btn{padding:9px 14px}
 
 /* DETAIL */
 .detail-header{
  background:linear-gradient(120deg,#fff,#f4f8ff);
  padding:22px;border-radius:var(--radius);
- border:1px solid var(--border);margin-bottom:18px;
- box-shadow:var(--shadow);
+ border:1px solid var(--border);margin-bottom:18px;box-shadow:var(--shadow);
 }
-.detail-header h2{margin:0 0 8px;font-size:24px;color:var(--navy)}
+.detail-header h2{margin:0 0 8px;font-size:24px;color:var(--navy);word-break:break-word}
 .detail-meta{color:var(--muted);font-size:13px}
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
 .code-select{max-width:500px;margin-bottom:15px}
 .code-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.info-box{
- background:#f6f8fc;border:1px solid var(--border);
- border-radius:10px;padding:14px;min-width:0;
-}
+.info-box{background:#f6f8fc;border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}
 .info-box small{display:block;color:var(--muted);margin-bottom:7px;font-size:10px;font-weight:700}
 .info-box strong{font-size:13px;word-break:break-word}
 
 /* MODALS */
 .modal{
- display:none;position:fixed;inset:0;
- background:rgba(10,22,42,.62);z-index:100;
- align-items:center;justify-content:center;padding:15px;
- backdrop-filter:blur(3px);
+ display:none;position:fixed;inset:0;background:rgba(10,22,42,.62);
+ z-index:100;align-items:center;justify-content:center;padding:15px;backdrop-filter:blur(3px);
 }
 .modal.show{display:flex}
-.modal-box{
- background:white;width:100%;max-width:520px;
- border-radius:15px;max-height:92vh;overflow:auto;
- box-shadow:0 22px 70px rgba(0,0,0,.25);
-}
-.modal-head{
- padding:18px 20px;border-bottom:1px solid var(--border);
- display:flex;justify-content:space-between;align-items:center;
-}
+.modal-box{background:white;width:100%;max-width:520px;border-radius:15px;max-height:92vh;overflow:auto;box-shadow:0 22px 70px rgba(0,0,0,.25)}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .modal-head h3{margin:0;font-size:16px;color:var(--navy)}
-.modal-close{
- border:0;background:#eff2f7;border-radius:8px;
- width:31px;height:31px;font-size:18px;color:#526176;
-}
+.modal-close{border:0;background:#eff2f7;border-radius:8px;width:31px;height:31px;font-size:18px;color:#526176}
 .modal-body{padding:20px}
 .field{margin-bottom:15px}
 .field label{display:block;font-size:11px;font-weight:800;margin-bottom:7px;color:#4b5b72}
-.modal-footer{
- padding:15px 20px;border-top:1px solid var(--border);
- display:flex;justify-content:flex-end;gap:8px;
-}
+.modal-footer{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
 .type-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
-.type-btn{
- padding:13px;border:2px solid var(--border);
- background:white;border-radius:10px;font-weight:800;
-}
+.type-btn{padding:13px;border:2px solid var(--border);background:white;border-radius:10px;font-weight:800}
 .type-btn.active.in-type{border-color:var(--green);color:var(--green);background:#edfff6}
 .type-btn.active.out-type{border-color:var(--red);color:var(--red);background:#fff1f1}
-.notice{
- background:#edf5ff;color:#315e9a;padding:12px;
- border-radius:9px;font-size:12px;margin-bottom:15px;line-height:1.6;
-}
+.notice{background:#edf5ff;color:#315e9a;padding:12px;border-radius:9px;font-size:12px;margin-bottom:15px;line-height:1.6}
 .qr-title{text-align:center;font-weight:800;font-size:18px;color:var(--navy)}
 .qr-subtitle{text-align:center;color:var(--muted);font-size:12px;margin-top:5px}
 #qrBox{display:flex;justify-content:center;padding:20px}
-.toast{
- position:fixed;bottom:22px;right:22px;z-index:300;
- background:#17243b;color:white;padding:13px 18px;
- border-radius:10px;box-shadow:var(--shadow);
- display:none;max-width:90%;font-size:13px;
-}
+.toast{position:fixed;bottom:22px;right:22px;z-index:300;background:#17243b;color:white;padding:13px 18px;border-radius:10px;box-shadow:var(--shadow);display:none;max-width:90%;font-size:13px}
 .toast.show{display:block}
 .footer{text-align:center;color:#9aa5b5;font-size:11px;padding:20px}
 
@@ -330,28 +217,21 @@ tbody tr:last-child td{border-bottom:0}
 body:not(.admin-ready)>.topbar,
 body:not(.admin-ready)>main{display:none!important}
 #adminLoginScreen{
- position:fixed;inset:0;z-index:9999;
- display:flex;align-items:center;justify-content:center;
- padding:20px;
- background:
- radial-gradient(circle at 15% 20%,rgba(61,139,255,.2),transparent 35%),
+ position:fixed;inset:0;z-index:9999;display:flex;
+ align-items:center;justify-content:center;padding:20px;
+ background:radial-gradient(circle at 15% 20%,rgba(61,139,255,.2),transparent 35%),
  radial-gradient(circle at 85% 80%,rgba(111,91,230,.17),transparent 35%),
  linear-gradient(135deg,#edf4ff,#f5f7fb);
 }
 #adminLoginScreen .login-card{
- width:100%;max-width:420px;background:#fff;
- border:1px solid var(--border);border-radius:18px;
- padding:30px;box-shadow:0 20px 65px rgba(20,45,80,.15);
+ width:100%;max-width:420px;background:#fff;border:1px solid var(--border);
+ border-radius:18px;padding:30px;box-shadow:0 20px 65px rgba(20,45,80,.15);
 }
 #adminLoginScreen h2{margin:0 0 7px;font-size:22px;color:var(--navy)}
 #adminLoginScreen p{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.7}
 #adminLoginScreen .field{margin-bottom:14px}
 #adminLoginScreen label{display:block;font-size:11px;font-weight:800;margin-bottom:7px}
-#adminLoginScreen .login-error{
- display:none;color:#c52d2d;background:#fff0f0;
- border-radius:8px;padding:10px;font-size:12px;
- margin:0 0 12px;white-space:pre-wrap;
-}
+#adminLoginScreen .login-error{display:none;color:#c52d2d;background:#fff0f0;border-radius:8px;padding:10px;font-size:12px;margin:0 0 12px;white-space:pre-wrap}
 #adminLoginScreen .login-note{font-size:10px;color:var(--muted);margin-top:15px;text-align:center;letter-spacing:.7px}
 
 /* RESPONSIVE */
@@ -386,8 +266,6 @@ body:not(.admin-ready)>main{display:none!important}
  .detail-actions .btn{flex:1}
  .add-grid{grid-template-columns:1fr}
  .add-modal-box{max-height:95vh}
-
- /* Inventory desktop table -> mobile cards */
  #inventoryView .table-wrap{display:none}
  #inventoryView .inventory-cards{display:block}
  #inventoryView .panel-body{padding:12px}
@@ -430,10 +308,7 @@ body:not(.admin-ready)>main{display:none!important}
 <header class="topbar">
  <div class="brand">
   <div class="brand-icon">⚙</div>
-  <div>
-   <h1>SPARE PARTS</h1>
-   <small>TNC | MOLD SPARE PARTS INVENTORY</small>
-  </div>
+  <div><h1>SPARE PARTS</h1><small>TNC | MOLD SPARE PARTS INVENTORY</small></div>
  </div>
  <div class="top-actions">
   <button class="btn btn-outline" onclick="refreshAll()">↻ Refresh</button>
@@ -447,10 +322,7 @@ body:not(.admin-ready)>main{display:none!important}
 
 <section id="dashboardView" class="view active">
  <div class="page-title">
-  <div>
-   <h2>Dashboard</h2>
-   <p>ภาพรวมการจัดการอะไหล่แม่พิมพ์</p>
-  </div>
+  <div><h2>Dashboard</h2><p>ภาพรวมการจัดการอะไหล่แม่พิมพ์</p></div>
   <button class="btn btn-outline" onclick="refreshAll()">↻ อัปเดตข้อมูล</button>
  </div>
 
@@ -467,10 +339,7 @@ body:not(.admin-ready)>main{display:none!important}
    <button class="btn btn-light" onclick="showView('inventoryView')">ดูทั้งหมด →</button>
   </div>
   <div class="table-wrap">
-   <table>
-    <thead><tr><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Balance</th><th>Min</th><th>Status</th></tr></thead>
-    <tbody id="alertTable"></tbody>
-   </table>
+   <table><thead><tr><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Balance</th><th>Min</th><th>Status</th></tr></thead><tbody id="alertTable"></tbody></table>
   </div>
   <div id="alertEmpty" class="empty" style="display:none">ไม่มีรายการที่ต้องตรวจสอบ</div>
  </div>
@@ -481,10 +350,7 @@ body:not(.admin-ready)>main{display:none!important}
    <button class="btn btn-light" onclick="showView('historyView')">ดูประวัติ →</button>
   </div>
   <div class="table-wrap">
-   <table>
-    <thead><tr><th>Date</th><th>Part No</th><th>CODE</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead>
-    <tbody id="recentTable"></tbody>
-   </table>
+   <table><thead><tr><th>Date</th><th>Part No</th><th>CODE</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="recentTable"></tbody></table>
   </div>
  </div>
 </section>
@@ -500,38 +366,23 @@ body:not(.admin-ready)>main{display:none!important}
  </div>
 
  <div class="panel">
-  <div class="panel-head">
-   <div><h3>📦 Inventory List</h3><small id="inventoryCount">รายการอะไหล่ทั้งหมด</small></div>
-  </div>
+  <div class="panel-head"><div><h3>📦 Inventory List</h3><small id="inventoryCount">รายการอะไหล่ทั้งหมด</small></div></div>
   <div class="panel-body">
    <div class="filters">
     <input id="searchInput" class="form-control" placeholder="⌕ ค้นหา Part No / Customer / CODE / Part Name..." oninput="renderInventory()">
     <select id="statusFilter" class="form-control" onchange="renderInventory()">
-     <option value="">ทุกสถานะ</option>
-     <option>NORMAL</option>
-     <option>LOW STOCK</option>
-     <option>OUT OF STOCK</option>
+     <option value="">ทุกสถานะ</option><option>NORMAL</option><option>LOW STOCK</option><option>OUT OF STOCK</option>
     </select>
     <button class="btn btn-primary" onclick="clearFilters()">ล้างค้นหา</button>
    </div>
 
-   <!-- Desktop table -->
    <div class="table-wrap">
     <table>
-     <thead>
-      <tr>
-       <th>No</th><th>Customer</th><th>Part No</th><th>CODE</th>
-       <th>Part Name</th><th>Standard</th><th>In</th><th>Out</th>
-       <th>Balance</th><th>Min</th><th>Status</th><th>Manage</th>
-      </tr>
-     </thead>
+     <thead><tr><th>No</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Standard</th><th>In</th><th>Out</th><th>Balance</th><th>Min</th><th>Status</th><th>Manage</th></tr></thead>
      <tbody id="inventoryTable"></tbody>
     </table>
    </div>
-
-   <!-- Mobile cards -->
    <div id="inventoryCards" class="inventory-cards"></div>
-
    <div id="inventoryEmpty" class="empty" style="display:none">ไม่พบข้อมูลอะไหล่</div>
   </div>
  </div>
@@ -539,7 +390,6 @@ body:not(.admin-ready)>main{display:none!important}
 
 <section id="partView" class="view">
  <div class="back-link" onclick="showView('inventoryView')">← กลับไป Inventory</div>
-
  <div class="detail-header">
   <h2 id="detailPartNo">-</h2>
   <div class="detail-meta" id="detailCustomer">-</div>
@@ -577,10 +427,7 @@ body:not(.admin-ready)>main{display:none!important}
  <div class="panel">
   <div class="panel-head"><h3>CODE MOVEMENT HISTORY</h3></div>
   <div class="table-wrap">
-   <table>
-    <thead><tr><th>Date</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead>
-    <tbody id="detailHistoryTable"></tbody>
-   </table>
+   <table><thead><tr><th>Date</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="detailHistoryTable"></tbody></table>
   </div>
   <div id="detailHistoryEmpty" class="empty" style="display:none">ยังไม่มีประวัติการเคลื่อนไหว</div>
  </div>
@@ -601,16 +448,11 @@ body:not(.admin-ready)>main{display:none!important}
   <div class="panel-body">
    <div class="filters" style="grid-template-columns:2fr 1fr 1fr">
     <input id="historySearch" class="form-control" placeholder="ค้นหา Part No / CODE / Remark..." oninput="renderHistory()">
-    <select id="historyType" class="form-control" onchange="renderHistory()">
-     <option value="">IN และ OUT</option><option>IN</option><option>OUT</option>
-    </select>
+    <select id="historyType" class="form-control" onchange="renderHistory()"><option value="">IN และ OUT</option><option>IN</option><option>OUT</option></select>
     <input id="historyDate" type="date" class="form-control" onchange="renderHistory()">
    </div>
    <div class="table-wrap">
-    <table>
-     <thead><tr><th>No</th><th>Date</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead>
-     <tbody id="historyTable"></tbody>
-    </table>
+    <table><thead><tr><th>No</th><th>Date</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Type</th><th>Quantity</th><th>Remark</th></tr></thead><tbody id="historyTable"></tbody></table>
    </div>
    <div id="historyEmpty" class="empty" style="display:none">ไม่พบประวัติการเคลื่อนไหว</div>
   </div>
@@ -630,10 +472,7 @@ body:not(.admin-ready)>main{display:none!important}
    <div class="field"><label>เลือก PART *</label><select id="selectPartSelect" class="form-control"></select></div>
    <div id="selectPartEmpty" class="add-help" style="display:none">ไม่พบ PART ที่มี CODE ในฐานข้อมูล</div>
   </div>
-  <div class="modal-footer">
-   <button class="btn btn-light" onclick="closeModal('selectPartModal')">ยกเลิก</button>
-   <button class="btn btn-primary" onclick="confirmSelectPart()">เลือก PART นี้</button>
-  </div>
+  <div class="modal-footer"><button class="btn btn-light" onclick="closeModal('selectPartModal')">ยกเลิก</button><button class="btn btn-primary" onclick="confirmSelectPart()">เลือก PART นี้</button></div>
  </div>
 </div>
 
@@ -652,10 +491,7 @@ body:not(.admin-ready)>main{display:none!important}
    <div class="field"><label>DATE *</label><input type="date" id="movementDate" class="form-control"></div>
    <div class="field"><label>REMARK</label><textarea id="movementRemark" class="form-control" rows="3" placeholder="รายละเอียดเพิ่มเติม"></textarea></div>
   </div>
-  <div class="modal-footer">
-   <button class="btn btn-light" onclick="closeModal('movementModal')">ยกเลิก</button>
-   <button class="btn btn-primary" id="saveMovementBtn" onclick="saveMovement()">บันทึกข้อมูล</button>
-  </div>
+  <div class="modal-footer"><button class="btn btn-light" onclick="closeModal('movementModal')">ยกเลิก</button><button class="btn btn-primary" id="saveMovementBtn" onclick="saveMovement()">บันทึกข้อมูล</button></div>
  </div>
 </div>
 
@@ -669,10 +505,7 @@ body:not(.admin-ready)>main{display:none!important}
    <div id="qrBox"></div>
    <div class="qr-subtitle">Scan เพื่อเปิดรายละเอียด PART</div>
   </div>
-  <div class="modal-footer">
-   <button class="btn btn-light" onclick="closeModal('qrModal')">ปิด</button>
-   <button class="btn btn-primary" onclick="printQR()">พิมพ์ QR</button>
-  </div>
+  <div class="modal-footer"><button class="btn btn-light" onclick="closeModal('qrModal')">ปิด</button><button class="btn btn-primary" onclick="printQR()">พิมพ์ QR</button></div>
  </div>
 </div>
 
@@ -750,6 +583,8 @@ function requireAdmin(){
  }
  return true;
 }
+
+/* FIX: ปิด async callback และ addEventListener ให้ถูกต้อง */
 $("adminLoginForm").addEventListener("submit",async ev=>{
  ev.preventDefault();
  const btn=$("adminLoginButton");
@@ -772,7 +607,9 @@ $("adminLoginForm").addEventListener("submit",async ev=>{
  }finally{
   btn.disabled=false;
   btn.textContent="เข้าสู่ระบบ";
- });
+ }
+});
+
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
   isTncAdmin=false;
@@ -924,12 +761,12 @@ function renderDashboard(){
  $("alertTable").innerHTML=a.map(r=>`
   <tr>
    <td>${escapeHTML(r.customer)}</td>
-   <td><span class="part-link" onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span></td>
+   <td><span class="part-link" onclick="openPart('${escapeHTML(r.part_id)}')">${escapeHTML(r.part_no)}</span></td>
    <td>${escapeHTML(r.code)}</td>
    <td>${escapeHTML(r.part_name||"-")}</td>
    <td><strong>${number(r.balance)}</strong></td>
    <td>${number(r.min_qty)}</td>
-   <td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
+   <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
   </tr>
  `).join("");
  $("alertEmpty").style.display=a.length?"none":"block";
@@ -955,20 +792,16 @@ function renderDashboard(){
 function renderInventory(){
  const s=($("searchInput")?.value||"").toLowerCase().trim();
  const st=$("statusFilter")?.value||"";
-
  const rows=inventory.filter(r=>
-  (!s||[
-   r.customer,r.part_no,r.code,r.part_name,r.standard
-  ].join(" ").toLowerCase().includes(s))&&
+  (!s||[r.customer,r.part_no,r.code,r.part_name,r.standard].join(" ").toLowerCase().includes(s))&&
   (!st||r.status===st)
  );
 
- /* Desktop */
  $("inventoryTable").innerHTML=rows.map((r,i)=>`
   <tr>
    <td>${i+1}</td>
    <td>${escapeHTML(r.customer)}</td>
-   <td><span class="part-link" onclick="openPart('${r.part_id}')">${escapeHTML(r.part_no)}</span></td>
+   <td><span class="part-link" onclick="openPart('${escapeHTML(r.part_id)}')">${escapeHTML(r.part_no)}</span></td>
    <td><strong>${escapeHTML(r.code)}</strong></td>
    <td>${escapeHTML(r.part_name||"-")}</td>
    <td>${escapeHTML(r.standard||"-")}</td>
@@ -976,45 +809,31 @@ function renderInventory(){
    <td>${number(r.out_qty)}</td>
    <td><strong>${number(r.balance)}</strong></td>
    <td>${number(r.min_qty)}</td>
-   <td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
-   <td><button class="btn btn-light" onclick="openPart('${r.part_id}')">ดูงาน</button></td>
+   <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
+   <td><button class="btn btn-light" onclick="openPart('${escapeHTML(r.part_id)}')">ดูงาน</button></td>
   </tr>
  `).join("");
 
- /* Mobile cards */
  $("inventoryCards").innerHTML=rows.map((r,i)=>`
   <div class="inventory-card">
    <div class="inventory-card-top">
     <div class="inventory-customer">${escapeHTML(r.customer||"ไม่ระบุ Customer")}</div>
-    <span class="badge ${statusClass(r.status)}">${r.status}</span>
+    <span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span>
    </div>
-
    <div class="inventory-part-no">${escapeHTML(r.part_no)}</div>
    <div class="inventory-code">CODE: ${escapeHTML(r.code||"-")}</div>
    <div class="inventory-name">${escapeHTML(r.part_name||"ไม่ระบุ Part Name")}</div>
-
    ${r.standard?`<div class="inventory-name">Standard: ${escapeHTML(r.standard)}</div>`:""}
-
    <div class="inventory-card-divider"></div>
-
    <div class="inventory-card-stats">
-    <div class="inventory-card-stat">
-     <small>IN</small><strong>${number(r.in_qty)}</strong>
-    </div>
-    <div class="inventory-card-stat">
-     <small>OUT</small><strong>${number(r.out_qty)}</strong>
-    </div>
-    <div class="inventory-card-stat balance">
-     <small>BALANCE</small><strong>${number(r.balance)}</strong>
-    </div>
-    <div class="inventory-card-stat">
-     <small>MIN</small><strong>${number(r.min_qty)}</strong>
-    </div>
+    <div class="inventory-card-stat"><small>IN</small><strong>${number(r.in_qty)}</strong></div>
+    <div class="inventory-card-stat"><small>OUT</small><strong>${number(r.out_qty)}</strong></div>
+    <div class="inventory-card-stat balance"><small>BALANCE</small><strong>${number(r.balance)}</strong></div>
+    <div class="inventory-card-stat"><small>MIN</small><strong>${number(r.min_qty)}</strong></div>
    </div>
-
    <div class="inventory-card-bottom">
     <span class="inventory-customer">รายการที่ ${i+1}</span>
-    <button class="btn btn-primary" onclick="openPart('${r.part_id}')">ดูรายละเอียด →</button>
+    <button class="btn btn-primary" onclick="openPart('${escapeHTML(r.part_id)}')">ดูรายละเอียด →</button>
    </div>
   </div>
  `).join("");
@@ -1039,7 +858,7 @@ function openPart(id){
  $("detailPartNo").textContent=p.part_no;
  $("detailCustomer").textContent="Customer: "+p.customer;
  $("detailCodeSelect").innerHTML=list.map(r=>
-  `<option value="${r.code_id}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name||"ไม่ระบุชื่อ")}</option>`
+  `<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name||"ไม่ระบุชื่อ")}</option>`
  ).join("");
  $("detailCodeSelect").value=String(list[0].code_id);
  selectDetailCode();
@@ -1048,9 +867,7 @@ function openPart(id){
 function selectDetailCode(){
  if(!currentPart)return;
  const id=$("detailCodeSelect").value;
- currentCode=inventory.find(r=>
-  same(r.code_id,id)&&same(r.part_id,currentPart.id)
- );
+ currentCode=inventory.find(r=>same(r.code_id,id)&&same(r.part_id,currentPart.id));
  if(!currentCode)return;
 
  $("infoCode").textContent=currentCode.code||"-";
@@ -1061,7 +878,7 @@ function selectDetailCode(){
  $("detailIn").textContent=number(currentCode.in_qty);
  $("detailOut").textContent=number(currentCode.out_qty);
  $("detailBalance").textContent=number(currentCode.balance);
- $("detailStatus").innerHTML=`<span class="badge ${statusClass(currentCode.status)}">${currentCode.status}</span>`;
+ $("detailStatus").innerHTML=`<span class="badge ${statusClass(currentCode.status)}">${escapeHTML(currentCode.status)}</span>`;
 
  const rows=movements.filter(m=>same(m.code_id,currentCode.code_id));
  $("detailHistoryTable").innerHTML=rows.map(m=>`
@@ -1088,9 +905,8 @@ function openMovement(type){
  if(!currentPart)return toast("กรุณาเลือก PART ก่อน");
  const list=inventory.filter(r=>same(r.part_id,currentPart.id));
  if(!list.length)return;
-
  $("movementCode").innerHTML=list.map(r=>
-  `<option value="${r.code_id}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name)}</option>`
+  `<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name)}</option>`
  ).join("");
  $("movementCode").value=currentCode?String(currentCode.code_id):String(list[0].code_id);
  $("movementQty").value="";
@@ -1120,7 +936,6 @@ function updateMovementInfo(){
 }
 async function saveMovement(){
  if(!requireAdmin())return;
-
  const codeId=$("movementCode").value;
  const qty=Number($("movementQty").value);
  const date=$("movementDate").value;
@@ -1133,18 +948,12 @@ async function saveMovement(){
  if(movementType==="OUT"&&qty>r.balance)return toast("ยอดคงเหลือไม่เพียงพอ");
 
  const b=$("saveMovementBtn");
- b.disabled=true;
- b.textContent="กำลังบันทึก...";
-
+ b.disabled=true;b.textContent="กำลังบันทึก...";
  try{
-  const {data,error}=await db.from(TABLES.movements).insert({
-   code_id:codeId,
-   movement_type:movementType,
-   quantity:qty,
-   movement_date:date,
-   remark:remark||null
+  const {error}=await db.from(TABLES.movements).insert({
+   code_id:codeId,movement_type:movementType,
+   quantity:qty,movement_date:date,remark:remark||null
   }).select("*").single();
-
   if(error)throw error;
 
   closeModal("movementModal");
@@ -1167,15 +976,14 @@ async function saveMovement(){
 /* QR */
 function openQR(){
  if(!currentPart)return;
+ if(typeof QRCode==="undefined")return toast("ไม่สามารถโหลด QR Code library ได้");
  qrCurrentPart=currentPart;
  $("qrPartNo").textContent=currentPart.part_no;
  $("qrCustomer").textContent=currentPart.customer;
  $("qrBox").innerHTML="";
-
  const u=new URL(location.href);
  u.search="";
  u.searchParams.set("p",currentPart.part_no);
-
  new QRCode($("qrBox"),{
   text:u.toString(),width:210,height:210,
   colorDark:"#172033",colorLight:"#fff",
@@ -1189,62 +997,43 @@ function printQR(){
  const src=q.tagName==="CANVAS"?q.toDataURL("image/png"):q.src;
  const w=window.open("","_blank");
  if(!w)return toast("กรุณาอนุญาต Pop-up เพื่อพิมพ์ QR");
-
- w.document.write(`<!doctype html>
- <html><head><meta charset="utf-8"><title>PART QR CODE</title>
- <style>
- body{text-align:center;font-family:Arial;padding:25px}
- img{width:210px;height:210px}
- h2{margin-bottom:5px}
- @media print{body{padding:0}}
- </style></head>
- <body>
- <h2>${escapeHTML(qrCurrentPart.part_no)}</h2>
- <p>${escapeHTML(qrCurrentPart.customer)}</p>
- <img src="${src}" onload="window.print()">
- </body></html>`);
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>PART QR CODE</title>
+ <style>body{text-align:center;font-family:Arial;padding:25px}img{width:210px;height:210px}h2{margin-bottom:5px}@media print{body{padding:0}}</style>
+ </head><body><h2>${escapeHTML(qrCurrentPart.part_no)}</h2><p>${escapeHTML(qrCurrentPart.customer)}</p>
+ <img src="${src}" onload="window.print()"></body></html>`);
  w.document.close();
 }
 
 /* HISTORY */
 function renderHistory(){
  if(!$("historyTable"))return;
-
  const s=($("historySearch")?.value||"").toLowerCase().trim();
  const t=$("historyType")?.value||"";
  const d=$("historyDate")?.value||"";
-
  const rows=movements.filter(m=>{
   const c=codes.find(x=>same(x.id,m.code_id));
   const p=c?parts.find(x=>same(x.id,c.part_id)):null;
   const txt=[p?.customer,p?.part_no,c?.code,c?.part_name,m.remark].join(" ").toLowerCase();
   return(!s||txt.includes(s))&&(!t||m.movement_type===t)&&(!d||m.movement_date===d);
  });
-
  $("historyTable").innerHTML=rows.map((m,i)=>{
   const c=codes.find(x=>same(x.id,m.code_id));
   const p=c?parts.find(x=>same(x.id,c.part_id)):null;
-  return`
-   <tr>
-    <td>${i+1}</td>
-    <td>${escapeHTML(m.movement_date||"-")}</td>
-    <td>${escapeHTML(p?.customer||"-")}</td>
-    <td>${escapeHTML(p?.part_no||"-")}</td>
-    <td>${escapeHTML(c?.code||"-")}</td>
-    <td>${escapeHTML(c?.part_name||"-")}</td>
-    <td><span class="badge ${m.movement_type==="IN"?"normal":"out"}">${escapeHTML(m.movement_type)}</span></td>
-    <td><strong>${number(m.quantity)}</strong></td>
-    <td>${escapeHTML(m.remark||"-")}</td>
-   </tr>
-  `;
+  return`<tr>
+   <td>${i+1}</td><td>${escapeHTML(m.movement_date||"-")}</td>
+   <td>${escapeHTML(p?.customer||"-")}</td><td>${escapeHTML(p?.part_no||"-")}</td>
+   <td>${escapeHTML(c?.code||"-")}</td><td>${escapeHTML(c?.part_name||"-")}</td>
+   <td><span class="badge ${m.movement_type==="IN"?"normal":"out"}">${escapeHTML(m.movement_type)}</span></td>
+   <td><strong>${number(m.quantity)}</strong></td><td>${escapeHTML(m.remark||"-")}</td>
+  </tr>`;
  }).join("");
-
  $("historyEmpty").style.display=rows.length?"none":"block";
 }
 
 /* EXCEL */
 function downloadExcel(data,name,sheet){
  if(!data.length)return toast("ไม่มีข้อมูลสำหรับ Export");
+ if(typeof XLSX==="undefined")return toast("ไม่สามารถโหลด Excel library ได้");
  const ws=XLSX.utils.json_to_sheet(data);
  const wb=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb,ws,sheet);
@@ -1278,7 +1067,6 @@ async function importHistory(ev){
  }
  const file=ev.target.files[0];
  if(!file)return;
-
  try{
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
@@ -1289,7 +1077,6 @@ async function importHistory(ev){
    const k=Object.keys(r).find(x=>n.includes(norm(x)));
    return k?r[k]:"";
   };
-
   const records=[];
   for(let i=0;i<rows.length;i++){
    const r=rows[i];
@@ -1307,7 +1094,6 @@ async function importHistory(ev){
 
    const p=parts.find(x=>String(x.part_no)===pn);
    if(!p)throw Error(`แถว ${i+2}: ไม่พบ PART ${pn}`);
-
    const c=codes.find(x=>same(x.part_id,p.id)&&String(x.code)===code);
    if(!c)throw Error(`แถว ${i+2}: ไม่พบ CODE ${code} ใน PART ${pn}`);
 
@@ -1318,7 +1104,6 @@ async function importHistory(ev){
     if(!isNaN(dt))date=dt.toISOString().slice(0,10);
     else date=String(raw).trim();
    }
-
    records.push({
     code_id:c.id,movement_type:type,
     quantity:qty,movement_date:date,remark:remark||null
@@ -1328,12 +1113,10 @@ async function importHistory(ev){
   if(!records.length)throw Error("ไม่มีรายการที่นำเข้าได้");
   if(!confirm(`พบข้อมูล ${records.length} รายการ ต้องการนำเข้า Stock Movement หรือไม่?`))return;
 
-  const {data,error}=await db.from(TABLES.movements).insert(records).select("*");
+  const {error}=await db.from(TABLES.movements).insert(records).select("*");
   if(error)throw error;
-
   toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
   await refreshAll();
-
  }catch(e){
   console.error(e);
   alert("Import ไม่สำเร็จ:\n"+e.message);
