@@ -279,9 +279,10 @@ async function loadQrData(){
         if(!part) throw new Error("ไม่พบ PART "+qrPartNo+" ในฐานข้อมูลกลาง");
 
         const {data:process,error:processError}=await db
-            .from("tnc_part_processes")
+            .from("tnc_spare_part_processes")
             .select("id,process_name")
             .eq("part_id",part.id)
+            .is("code_id", null)
             .eq("process_name",qrProcess)
             .maybeSingle();
 
@@ -416,9 +417,10 @@ $("reportForm").addEventListener("submit",async function(e){
     try{
         // ตรวจสอบ QR กับฐานข้อมูลอีกครั้งก่อนบันทึก
         const {data:check,error:checkError}=await db
-            .from("tnc_part_processes")
+            .from("tnc_spare_part_processes")
             .select("id")
             .eq("part_id",currentPartId)
+            .is("code_id", null)
             .eq("process_name",verifiedProcess)
             .maybeSingle();
 
