@@ -500,12 +500,29 @@ async function createAllProcessQR(){
     if(!requireAdmin())return;
     if(!db)db=getDB();
     const part=parts.find(x=>String(x.id)===String(routePartId));
-    if(!part||!db){toast("ไม่พบข้อมูล PART หรือการเชื่อมต่อฐานข้อมูล");return;}
-    const daily=isDailyRoute(),pm=isPmRoute();
-    if(!daily&&!pm){toast("เลือกปลายทาง Daily Report หรือ PM Checklist ก่อน");return;}
+    if(!part){toast("ไม่พบข้อมูล PART");return;}
+    const preset=byId("routePreset").value;
+    const daily=isDailyRoute(),pm=isPmRoute(),spare=preset==="spare"||detectRoutePreset(byId("routeUrl").value)==="spare";
     let baseUrl=byId("routeUrl").value.trim();
     if(!baseUrl){applyRoutePreset();baseUrl=byId("routeUrl").value.trim();}
     let parsed;try{parsed=new URL(baseUrl,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
+
+    // Spare Parts ใช้ QR หนึ่งใบต่อ PART ไม่ต้องเลือกหรือดึง PROCESS
+    if(spare){
+        parsed.searchParams.delete("process");
+        parsed.searchParams.delete("process_id");
+        const route={
+            target_url:parsed.href,
+            part_param:byId("routeParam").value||"p",
+            qr_name:byId("routeName").value.trim()||"SPARE PARTS"
+        };
+        route.part_param="p";
+        showQRList([{part,route}]);
+        toast("สร้าง QR Spare Parts สำเร็จ");
+        return;
+    }
+    if(!db){toast("ไม่พบการเชื่อมต่อฐานข้อมูล");return;}
+    if(!daily&&!pm){toast("เลือกปลายทาง Daily Report, PM Checklist หรือ Spare Parts ก่อน");return;}
     try{
         const {data,error}=await db.from("tnc_spare_part_processes")
             .select("id,part_id,process_name,code_id")
@@ -545,7 +562,12 @@ function downloadAllQR(){
     cards.forEach(card=>{const canvas=card.querySelector("canvas"),img=card.querySelector("img"),src=canvas?canvas.toDataURL("image/png"):img?.src;if(!src)return;const a=document.createElement("a"),no=card.querySelector("strong")?.textContent||"PART",name=card.querySelectorAll("small")[0]?.textContent||"QR";a.href=src;a.download=`QR-${no}-${name.replace(/[^a-z0-9ก-๙_-]/gi,'_')}.png`;document.body.appendChild(a);a.click();a.remove()});
     toast("เริ่มดาวน์โหลด QR แล้ว");
 }
-byId("routePreset").addEventListener("change",()=>{if(byId("routePreset").value!=="custom")applyRoutePreset();else renderRouteProcessOptions()});
+byId("routePreset").addEventListener("change",()=>{
+    const key=byId("routePreset").value;
+    if(key!=="custom")applyRoutePreset();else renderRouteProcessOptions();
+    const button=byId("createAllProcessQRButton");
+    if(button)button.textContent=key==="spare"?"สร้าง QR Spare Parts": "สร้าง QR ทุก PROCESS พร้อมกัน";
+});
 byId("routeUrl").addEventListener("change",()=>renderRouteProcessOptions());
 window.addEventListener("DOMContentLoaded",async()=>{
     db=getDB();setAdminUI(false);await verifyAdminSession();await loadAll();
