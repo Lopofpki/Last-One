@@ -15,6 +15,55 @@
 <link rel="stylesheet" href="../assets/css/tnc-daily.css">
 <link rel="stylesheet" href="../assets/css/tnc-spare.css">
 <link rel="stylesheet" href="../assets/css/tnc-portal.css">
+
+<style>
+/* KEY SPARE PART — paper form inspired by the TNC request sheet */
+.key-page{color:#182536}
+.key-toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 14px}
+.key-paper{background:#fff;border:1px solid #aeb8c2;border-radius:10px;padding:18px;box-shadow:0 5px 20px #152b4510}
+.key-doc-head{display:grid;grid-template-columns:130px 1fr 110px;align-items:center;border-bottom:2px solid #25364a;padding-bottom:12px;gap:12px}
+.key-logo{border:2px solid #26384c;border-radius:8px;text-align:center;padding:9px;font-weight:700;letter-spacing:2px}
+.key-doc-title{text-align:center;font-size:clamp(20px,3vw,30px);font-weight:600}
+.key-doc-sub{text-align:center;color:#657386;font-size:12px}
+.key-doc-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.key-field label{display:block;font-size:12px;color:#566477;margin-bottom:5px;font-weight:500}
+.key-field input,.key-field textarea,.key-item-input{width:100%;min-width:0;border:1px solid #cbd3dc;border-radius:6px;padding:8px 9px;background:#fff;color:#172538;font:inherit}
+.key-field input{min-height:38px}
+.key-table-wrap{overflow-x:auto;border:1px solid #8794a2}
+.key-table{width:100%;min-width:1120px;border-collapse:collapse;font-size:13px}
+.key-table th,.key-table td{border:1px solid #8794a2;padding:5px;text-align:center;vertical-align:middle}
+.key-table th{background:#edf1f5;font-weight:600;white-space:normal}
+.key-table td input{border:1px solid #d5dbe2;border-radius:4px;padding:7px 5px;width:100%;min-width:55px;font:inherit}
+.key-table td .key-item-no{font-weight:600}
+.key-table .key-wide{min-width:130px}
+.key-table .key-qty{min-width:65px}
+.key-remove{border:0;background:#fff0f0;color:#b42318;border-radius:5px;padding:5px 8px;cursor:pointer}
+.key-sketch-title{font-style:italic;border-bottom:1px solid #8794a2;padding:8px 0;margin-top:16px}
+.key-sketch-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#keySketch{width:100%;height:260px;display:block;border:1px solid #aeb8c2;border-radius:5px;background:#fff;touch-action:none}
+.key-signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.key-sign{border:1px solid #aeb8c2;min-height:100px;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.key-sign label{font-size:13px;font-weight:600}
+.key-sign input{border:0;border-bottom:1px solid #cbd3dc;padding:8px 2px;width:100%;font:inherit}
+.key-history{margin-top:18px}
+.key-history table{width:100%;border-collapse:collapse}
+.key-history th,.key-history td{padding:9px;border-bottom:1px solid #e2e7ed;text-align:left;font-size:13px}
+.key-empty{padding:18px;text-align:center;color:#758195}
+@media(max-width:700px){.key-doc-head{grid-template-columns:75px 1fr}.key-doc-head>div:last-child{display:none}.key-doc-meta{grid-template-columns:1fr}.key-signatures{grid-template-columns:1fr}.key-paper{padding:10px}}
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  body.key-printing *{visibility:hidden!important}
+  body.key-printing #keyView,body.key-printing #keyView *{visibility:visible!important}
+  body.key-printing #keyView{position:absolute;left:0;top:0;width:100%;padding:0!important;margin:0!important}
+  body.key-printing #keyView .key-toolbar,body.key-printing #keyView .key-history,.key-remove,.key-sketch-tools{display:none!important}
+  body.key-printing .key-paper{box-shadow:none;border:0;padding:0}
+  body.key-printing .key-table{font-size:10px;min-width:0}
+  body.key-printing .key-table td input{border:0;padding:2px;font-size:10px}
+  body.key-printing .key-field input,.key-sign input{border:0;border-bottom:1px solid #aaa}
+  body.key-printing #keySketch{height:180px}
+}
+</style>
+
 </head>
 <body>
 
@@ -28,6 +77,7 @@
       <button data-tab="dashboardView" class="on" onclick="showView('dashboardView')">ภาพรวม</button>
       <button data-tab="inventoryView" onclick="showView('inventoryView')">คลังอะไหล่</button>
       <button data-tab="historyView" onclick="showView('historyView')">ประวัติ IN/OUT</button>
+      <button data-tab="keyView" onclick="showView('keyView')">KEY SPARE PART</button>
     </nav>
   </div>
 </header>
@@ -139,6 +189,60 @@
   </div>
 </section>
 
+
+<!-- KEY SPARE PART REQUEST — integrated into the existing Spare Parts app -->
+<section id="keyView" class="view key-page">
+  <div class="page-title">
+    <div><h2>ใบสั่งทำ Spare part / เบิก Spare part</h2><p>TNC · Spare Part Request / Issue Form</p></div>
+  </div>
+  <div class="key-toolbar">
+    <button class="btn btn-soft" type="button" onclick="keyAddRow()">＋ เพิ่มรายการ</button>
+    <button class="btn btn-soft" type="button" onclick="keyResetForm()">ล้างฟอร์ม</button>
+    <button class="btn btn-green" type="button" onclick="keySaveRequest()">บันทึกใบสั่ง</button>
+    <button class="btn btn-primary" type="button" onclick="keyPrint()">พิมพ์เอกสาร</button>
+  </div>
+  <div class="key-paper" id="keyPaper">
+    <div class="key-doc-head">
+      <div class="key-logo">TNC<small style="display:block;font-size:9px;letter-spacing:0">THAI NIPPON COMPONENTS</small></div>
+      <div><div class="key-doc-title">ใบสั่งทำ Spare part / เบิก Spare part</div><div class="key-doc-sub">DIE MAINTENANCE DEPARTMENT</div></div>
+      <div style="text-align:right;font-size:11px;color:#64748b">FM-DIM-016<br>SPARE PART</div>
+    </div>
+    <div class="key-doc-meta">
+      <div class="key-field"><label for="keyRequestDate">วันที่สั่งทำ</label><input type="date" id="keyRequestDate"></div>
+      <div class="key-field"><label for="keyQuoteDate">วันที่ขอราคา</label><input type="date" id="keyQuoteDate"></div>
+      <div class="key-field"><label for="keyPrDate">วันที่เปิด PR</label><input type="date" id="keyPrDate"></div>
+    </div>
+    <div class="key-table-wrap">
+      <table class="key-table">
+        <thead><tr>
+          <th style="width:42px">Item</th><th>Part No</th><th>Step</th><th>ลูกค้า</th>
+          <th>ชื่ออะไหล่</th><th>ขนาด / CODE อะไหล่</th><th>เบิก<br>(จำนวน)</th>
+          <th>สั่งทำ<br>(จำนวน)</th><th>วันที่อะไหล่เข้า</th><th>Remark</th><th class="key-remove-col">ลบ</th>
+        </tr></thead>
+        <tbody id="keyItemsBody"></tbody>
+      </table>
+    </div>
+    <div class="key-sketch-title">Sketch</div>
+    <div class="key-sketch-tools">
+      <button class="btn btn-soft btn-sm" type="button" onclick="keyClearSketch()">ล้างภาพวาด</button>
+      <label class="btn btn-soft btn-sm" for="keySketchUpload">แนบรูป Sketch</label>
+      <input id="keySketchUpload" type="file" accept="image/*" hidden onchange="keyLoadSketch(event)">
+      <span style="font-size:12px;color:#64748b">ใช้นิ้วหรือเมาส์วาดในพื้นที่ด้านล่างได้</span>
+    </div>
+    <canvas id="keySketch"></canvas>
+    <div class="key-signatures">
+      <div class="key-sign"><label>Technician</label><input id="keyTechnician" placeholder="ชื่อผู้จัดทำ"><small>วันที่: ____ / ____ / ______</small></div>
+      <div class="key-sign"><label>Leader / Chief</label><input id="keyLeader" placeholder="ชื่อผู้ตรวจสอบ"><small>วันที่: ____ / ____ / ______</small></div>
+      <div class="key-sign"><label>Manager / GM</label><input id="keyManager" placeholder="ชื่อผู้อนุมัติ"><small>วันที่: ____ / ____ / ______</small></div>
+    </div>
+  </div>
+  <div class="card flush key-history">
+    <div class="card-head"><h3>ประวัติใบสั่งทำ / เบิก Spare Part</h3><button class="btn btn-soft btn-sm" type="button" onclick="keyLoadHistory()">รีเฟรช</button></div>
+    <div class="scroll"><table><thead><tr><th>วันที่</th><th>จำนวนรายการ</th><th>ผู้จัดทำ</th><th>Leader / Chief</th><th>Manager / GM</th><th>จัดการ</th></tr></thead><tbody id="keyHistoryBody"></tbody></table></div>
+    <div class="key-empty" id="keyHistoryEmpty" style="display:none">ยังไม่มีประวัติใบสั่ง</div>
+  </div>
+</section>
+
 <div class="foot">TNC · Spare Parts Inventory System</div>
 </main>
 
@@ -203,7 +307,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");
   document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id||(id==="partView"&&b.dataset.tab==="inventoryView")));
-  if(id==="historyView")renderHistory();if(id==="inventoryView")renderInventory();
+  if(id==="historyView")renderHistory();if(id==="inventoryView")renderInventory();if(id==="keyView")keyLoadHistory();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function closeModal(id){$(id).classList.remove("show")}
@@ -507,8 +611,99 @@ async function importHistory(ev){
   finally{ev.target.value=""}
 }
 
+
+/* KEY SPARE PART REQUEST */
+const KEY_REQUEST_TABLE="tnc_spare_part_requests";
+let keySketchCtx=null,keyDrawing=false,keyLastPoint=null,keyHistory=[];
+const keyEsc=escapeHTML;
+function keyDateToday(){return today()}
+function keyAddRow(item={}){
+  const body=$("keyItemsBody"),idx=body.children.length+1,tr=document.createElement("tr");
+  const fields=[
+    ["part_no","Part No","key-wide"],["step","Step",""],["customer","ลูกค้า",""],["part_name","ชื่ออะไหล่","key-wide"],
+    ["size_code","ขนาด / CODE","key-wide"],["issue_qty","เบิก","key-qty","number"],["make_qty","สั่งทำ","key-qty","number"],
+    ["received_date","","","date"],["remark","Remark","key-wide"]
+  ];
+  tr.innerHTML=`<td class="key-item-no">${idx}</td>`+fields.map(([k,ph,cl,type])=>`<td><input class="${cl||""}" data-key="${k}" ${type?`type="${type}"`:'type="text"'} ${type==="number"?'min="0" step="1"':''} placeholder="${ph}" value="${keyEsc(item[k]??"")}"></td>`).join("")+
+    `<td class="key-remove-col"><button type="button" class="key-remove" title="ลบรายการ" onclick="keyRemoveRow(this)">×</button></td>`;
+  body.appendChild(tr);keyRenumberRows();
+}
+function keyRemoveRow(btn){btn.closest("tr").remove();keyRenumberRows();if(!$("keyItemsBody").children.length)keyAddRow()}
+function keyRenumberRows(){[...$("keyItemsBody").children].forEach((tr,i)=>tr.querySelector(".key-item-no").textContent=i+1)}
+function keyCollectItems(){
+  return [...$("keyItemsBody").querySelectorAll("tr")].map(tr=>{
+    const o={};tr.querySelectorAll("[data-key]").forEach(el=>o[el.dataset.key]=el.value.trim());return o;
+  }).filter(o=>Object.values(o).some(Boolean));
+}
+function keyResetForm(){
+  if(!confirm("ต้องการล้างข้อมูลในฟอร์มนี้หรือไม่?"))return;
+  ["keyQuoteDate","keyPrDate","keyTechnician","keyLeader","keyManager"].forEach(id=>$(id).value="");
+  $("keyRequestDate").value=keyDateToday();$("keyItemsBody").innerHTML="";for(let i=0;i<8;i++)keyAddRow();keyClearSketch();
+}
+function keySetupSketch(){
+  const c=$("keySketch");if(!c)return;
+  const rect=c.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+  const old=c.width?c.toDataURL():"";
+  c.width=Math.max(1,Math.round(rect.width*ratio));c.height=Math.max(1,Math.round(260*ratio));
+  keySketchCtx=c.getContext("2d");keySketchCtx.scale(ratio,ratio);keySketchCtx.lineWidth=2;keySketchCtx.lineCap="round";keySketchCtx.lineJoin="round";keySketchCtx.strokeStyle="#1e3a8a";
+  if(old){const im=new Image();im.onload=()=>keySketchCtx.drawImage(im,0,0,rect.width,260);im.src=old}
+}
+function keyPoint(e){const r=$("keySketch").getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function keySketchStart(e){keyDrawing=true;keyLastPoint=keyPoint(e);$("keySketch").setPointerCapture?.(e.pointerId)}
+function keySketchMove(e){if(!keyDrawing)return;const p=keyPoint(e);keySketchCtx.beginPath();keySketchCtx.moveTo(keyLastPoint.x,keyLastPoint.y);keySketchCtx.lineTo(p.x,p.y);keySketchCtx.stroke();keyLastPoint=p}
+function keySketchEnd(){keyDrawing=false;keyLastPoint=null}
+function keyClearSketch(){if(keySketchCtx){const c=$("keySketch");keySketchCtx.clearRect(0,0,c.width,c.height)}}
+function keyLoadSketch(ev){
+  const f=ev.target.files?.[0];if(!f)return;const im=new Image(),url=URL.createObjectURL(f);
+  im.onload=()=>{keyClearSketch();const c=$("keySketch"),scale=Math.min(c.clientWidth/im.width,260/im.height);const w=im.width*scale,h=im.height*scale;keySketchCtx.drawImage(im,(c.clientWidth-w)/2,(260-h)/2,w,h);URL.revokeObjectURL(url)};
+  im.src=url;ev.target.value="";
+}
+function keySketchData(){try{return $("keySketch").toDataURL("image/jpeg",.72)}catch(e){return null}}
+function keyPrint(){document.body.classList.add("key-printing");window.print();setTimeout(()=>document.body.classList.remove("key-printing"),500)}
+async function keySaveRequest(){
+  if(!db)return toast("ไม่พบการเชื่อมต่อ Supabase");
+  const items=keyCollectItems();if(!items.length)return toast("กรุณากรอกรายการอะไหล่อย่างน้อย 1 รายการ");
+  const reqDate=$("keyRequestDate").value;if(!reqDate)return toast("กรุณาระบุวันที่สั่งทำ");
+  for(let i=0;i<items.length;i++)for(const k of ["issue_qty","make_qty"])if(items[i][k]&&!Number.isFinite(Number(items[i][k])))return toast(`รายการที่ ${i+1}: จำนวนไม่ถูกต้อง`);
+  const payload={
+    request_date:reqDate,quote_date:$("keyQuoteDate").value||null,pr_date:$("keyPrDate").value||null,
+    items,sketch_data:keySketchData(),technician:$("keyTechnician").value.trim()||null,
+    leader:$("keyLeader").value.trim()||null,manager:$("keyManager").value.trim()||null
+  };
+  const btn=document.querySelector('#keyView .key-toolbar .btn-green');btn.disabled=true;btn.textContent="กำลังบันทึก...";
+  try{
+    const {error}=await db.from(KEY_REQUEST_TABLE).insert(payload);if(error)throw error;
+    toast("บันทึกใบสั่ง Spare Part สำเร็จ");await keyLoadHistory();keyResetAfterSave();
+  }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+e.message+" — ตรวจสอบว่ารัน SQL สร้างตารางแล้ว")}
+  finally{btn.disabled=false;btn.textContent="บันทึกใบสั่ง"}
+}
+function keyResetAfterSave(){
+  ["keyQuoteDate","keyPrDate","keyTechnician","keyLeader","keyManager"].forEach(id=>$(id).value="");
+  $("keyRequestDate").value=keyDateToday();$("keyItemsBody").innerHTML="";for(let i=0;i<8;i++)keyAddRow();keyClearSketch();
+}
+async function keyLoadHistory(){
+  if(!db)return;
+  const body=$("keyHistoryBody");body.innerHTML='<tr><td colspan="6">กำลังโหลด...</td></tr>';
+  try{
+    const {data,error}=await db.from(KEY_REQUEST_TABLE).select("id,request_date,quote_date,pr_date,items,sketch_data,technician,leader,manager,created_at").order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;keyHistory=data||[];
+    body.innerHTML=keyHistory.map(r=>`<tr><td>${keyEsc(r.request_date||"-")}</td><td>${Array.isArray(r.items)?r.items.length:0}</td><td>${keyEsc(r.technician||"-")}</td><td>${keyEsc(r.leader||"-")}</td><td>${keyEsc(r.manager||"-")}</td><td><button class="btn btn-soft btn-sm" onclick="keyLoadRecord('${keyEsc(r.id)}')">เปิดดู</button></td></tr>`).join("");
+    $("keyHistoryEmpty").style.display=keyHistory.length?"none":"block";
+  }catch(e){body.innerHTML="";$("keyHistoryEmpty").style.display="block";$("keyHistoryEmpty").textContent="โหลดประวัติไม่ได้: "+e.message}
+}
+function keyLoadRecord(id){
+  const r=keyHistory.find(x=>String(x.id)===String(id));if(!r)return;
+  $("keyRequestDate").value=r.request_date||"";$("keyQuoteDate").value=r.quote_date||"";$("keyPrDate").value=r.pr_date||"";
+  $("keyTechnician").value=r.technician||"";$("keyLeader").value=r.leader||"";$("keyManager").value=r.manager||"";
+  $("keyItemsBody").innerHTML="";(r.items||[]).forEach(x=>keyAddRow(x));if(!r.items?.length)keyAddRow();
+  keyClearSketch();
+  if(r.sketch_data){const im=new Image();im.onload=()=>{const c=$("keySketch"),scale=Math.min(c.clientWidth/im.width,260/im.height);keySketchCtx.drawImage(im,(c.clientWidth-im.width*scale)/2,(260-im.height*scale)/2,im.width*scale,im.height*scale)};im.src=r.sketch_data}
+  window.scrollTo({top:0,behavior:"smooth"});toast("เปิดข้อมูลใบสั่งแล้ว — แก้ไขแล้วบันทึกเป็นรายการใหม่ได้");
+}
+
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"))});
-document.addEventListener("DOMContentLoaded",refreshAll);
+document.addEventListener("DOMContentLoaded",()=>{refreshAll();$("keyRequestDate").value=keyDateToday();for(let i=0;i<8;i++)keyAddRow();requestAnimationFrame(keySetupSketch);$("keySketch").addEventListener("pointerdown",keySketchStart);$("keySketch").addEventListener("pointermove",keySketchMove);$("keySketch").addEventListener("pointerup",keySketchEnd);$("keySketch").addEventListener("pointercancel",keySketchEnd);window.addEventListener("resize",keySetupSketch)});
 </script>
 <script src="../assets/js/tnc-portal.js"></script>
 </body>
