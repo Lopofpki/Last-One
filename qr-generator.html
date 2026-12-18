@@ -334,9 +334,15 @@ function isPmRoute(){
     if(preset!=="custom")return false;
     return /\/Pm\/(?:PM(?:%20| )Checklist|pm-check)\.html/i.test(byId("routeUrl").value);
 }
+function isSpareRoute(){
+    const preset=byId("routePreset").value;
+    if(preset==="spare")return true;
+    if(preset!=="custom")return false;
+    return /\/(?:Spare-part|Spare|spare)\/spare-parts\.html/i.test(byId("routeUrl").value);
+}
 function renderRouteProcessOptions(selected=""){
     const box=byId("routeProcessGroup"),select=byId("routeProcess");
-    const need=isDailyRoute()||isPmRoute();
+    const need=isDailyRoute()||isPmRoute()||isSpareRoute();
     box.style.display=need?"flex":"none";
     if(!need){
         select.innerHTML='<option value="">-- ไม่ใช้ Process --</option>';
@@ -435,6 +441,10 @@ async function saveQrRoute(){
         parsed.searchParams.set("process",selectedProcess);
         if(isPmRoute())parsed.searchParams.set("process_id",selectedRow.id);
         else parsed.searchParams.delete("process_id");
+    }else if(isSpareRoute()){
+        const selectedProcess=byId("routeProcess").value;
+        if(selectedProcess)parsed.searchParams.set("process",selectedProcess);else parsed.searchParams.delete("process");
+        parsed.searchParams.delete("process_id");
     }else{
         parsed.searchParams.delete("process");parsed.searchParams.delete("process_id");
     }
@@ -490,8 +500,8 @@ async function createAllProcessQR(){
     if(!db)db=getDB();
     const part=parts.find(x=>String(x.id)===String(routePartId));
     if(!part||!db){toast("ไม่พบข้อมูล PART หรือการเชื่อมต่อฐานข้อมูล");return;}
-    const daily=isDailyRoute(),pm=isPmRoute();
-    if(!daily&&!pm){toast("เลือกปลายทาง Daily Report หรือ PM Checklist ก่อน");return;}
+    const daily=isDailyRoute(),pm=isPmRoute(),spare=isSpareRoute();
+    if(!daily&&!pm&&!spare){toast("เลือกปลายทาง Daily Report, PM Checklist หรือ Spare Parts ก่อน");return;}
     let baseUrl=byId("routeUrl").value.trim();
     if(!baseUrl){applyRoutePreset();baseUrl=byId("routeUrl").value.trim();}
     let parsed;try{parsed=new URL(baseUrl,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
@@ -502,12 +512,12 @@ async function createAllProcessQR(){
         if(error)throw error;
         const rows=data||[];
         if(!rows.length){toast("PART นี้ยังไม่มี PROCESS ในฐานข้อมูลกลาง");return;}
-        const param=byId("routeParam").value|| (pm?"id":"part");
+        const param=byId("routeParam").value|| (pm?"id":spare?"p":"part");
         const list=rows.map(row=>{
             const target=new URL(parsed.href);
             target.searchParams.set("process",row.process_name);
             if(pm)target.searchParams.set("process_id",row.id);else target.searchParams.delete("process_id");
-            const route={target_url:target.href,part_param:param,qr_name:(byId("routeName").value.trim()|| (daily?"DAILY REPORT":"PM CHECKLIST"))+" - "+row.process_name};
+            const route={target_url:target.href,part_param:param,qr_name:(byId("routeName").value.trim()|| (daily?"DAILY REPORT":pm?"PM CHECKLIST":"SPARE PARTS"))+" - "+row.process_name};
             return {part,route};
         });
         showQRList(list);
