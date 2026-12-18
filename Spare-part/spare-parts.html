@@ -90,9 +90,9 @@
     </div>
   </div>
   <div class="card">
-    <h2>ข้อมูล CODE</h2>
-    <div class="field" style="max-width:520px"><label class="l" for="detailCodeSelect">เลือก CODE</label><select id="detailCodeSelect" class="inp" onchange="selectDetailCode()"></select></div>
-    <div id="noCodeNotice" class="notice" style="display:none">PART นี้ยังไม่มี CODE ในระบบ กด “เพิ่ม CODE” เพื่อเพิ่มรายการอะไหล่</div>
+    <h2>ข้อมูลอะไหล่</h2>
+    <div class="field" style="max-width:520px"><label class="l" for="detailCodeSelect">เลือกรายการอะไหล่</label><select id="detailCodeSelect" class="inp" onchange="selectDetailCode()"></select></div>
+    <div id="noCodeNotice" class="notice" style="display:none">PART นี้ยังไม่มีรายการอะไหล่ กรุณาเพิ่ม Part Name หรือ CODE ก่อนทำ IN/OUT</div>
     <div class="info-grid">
       <div class="info-box"><small>CODE</small><strong id="infoCode">-</strong></div>
       <div class="info-box"><small>PART NAME</small><strong id="infoName">-</strong></div>
@@ -155,23 +155,23 @@
 </div></div>
 
 <div class="modal" id="addCodeModal"><div class="modal-box">
-  <div class="modal-head"><h3>เพิ่ม CODE ให้ PART</h3><button class="modal-close" onclick="closeModal('addCodeModal')" aria-label="ปิด">×</button></div>
+  <div class="modal-head"><h3>เพิ่มรายการอะไหล่ให้ PART</h3><button class="modal-close" onclick="closeModal('addCodeModal')" aria-label="ปิด">×</button></div>
   <div class="modal-body">
     <div class="notice" id="addCodePartInfo">PART: -</div>
-    <div class="field"><label class="l" for="newCode">CODE *</label><input id="newCode" class="inp" placeholder="ระบุ CODE"></div>
+    <div class="field"><label class="l" for="newCode">CODE (ไม่บังคับ)</label><input id="newCode" class="inp" placeholder="ระบุ CODE หรือเว้นว่างได้"></div>
     <div class="field"><label class="l" for="newPartName">PART NAME</label><input id="newPartName" class="inp" placeholder="ชื่ออะไหล่"></div>
     <div class="field"><label class="l" for="newStandard">STANDARD</label><input id="newStandard" class="inp" placeholder="ขนาด / Standard"></div>
     <div class="field"><label class="l" for="newMinQty">MIN STOCK</label><input id="newMinQty" type="number" min="0" step="1" class="inp" value="0"></div>
   </div>
-  <div class="modal-foot"><button class="btn btn-soft" onclick="closeModal('addCodeModal')">ยกเลิก</button><button class="btn btn-primary" id="saveCodeButton" onclick="saveNewCode()">บันทึก CODE</button></div>
+  <div class="modal-foot"><button class="btn btn-soft" onclick="closeModal('addCodeModal')">ยกเลิก</button><button class="btn btn-primary" id="saveCodeButton" onclick="saveNewCode()">บันทึกรายการ</button></div>
 </div></div>
 
 <div class="modal" id="movementModal"><div class="modal-box">
   <div class="modal-head"><h3 id="movementTitle">STOCK MOVEMENT</h3><button class="modal-close" onclick="closeModal('movementModal')" aria-label="ปิด">×</button></div>
   <div class="modal-body">
     <div class="type-buttons"><button id="typeIN" class="type-btn in-type" onclick="setMovementType('IN')">＋ รับเข้า (IN)</button><button id="typeOUT" class="type-btn out-type" onclick="setMovementType('OUT')">－ เบิกออก (OUT)</button></div>
-    <div class="field"><label class="l" for="movementCode">PART NO / CODE *</label><select id="movementCode" class="inp" onchange="updateMovementInfo()"></select></div>
-    <div class="notice" id="movementInfo">เลือก CODE ที่ต้องการทำรายการ</div>
+    <div class="field"><label class="l" for="movementCode">รายการอะไหล่ *</label><select id="movementCode" class="inp" onchange="updateMovementInfo()"></select></div>
+    <div class="notice" id="movementInfo">เลือกรายการอะไหล่ที่ต้องการทำรายการ</div>
     <div class="field"><label class="l" for="movementQty">จำนวน *</label><input type="number" id="movementQty" class="inp" min="1" step="1" inputmode="numeric" placeholder="จำนวน"></div>
     <div class="field"><label class="l" for="movementDate">วันที่ *</label><input type="date" id="movementDate" class="inp"></div>
     <div class="field"><label class="l" for="movementRemark">หมายเหตุ</label><textarea id="movementRemark" class="inp" rows="3" placeholder="รายละเอียดเพิ่มเติม"></textarea></div>
@@ -258,7 +258,7 @@ async function refreshAll(){
     if(pr.error)throw new Error("ตาราง "+TABLES.parts+": "+pr.error.message);
     if(cr.error)throw new Error("ตาราง "+TABLES.codes+": "+cr.error.message);
     if(mr.error)throw new Error("ตาราง "+TABLES.movements+": "+mr.error.message);
-    parts=pr.data;codes=cr.data.filter(c=>String(c.code||"").trim());movements=mr.data;
+    parts=pr.data;codes=cr.data;movements=mr.data;
     buildInventory();renderDashboard();renderInventory();renderHistory();
 
     const param=new URLSearchParams(location.search).get("p");
@@ -327,18 +327,36 @@ function clearFilters(){$("searchInput").value="";$("statusFilter").value="";inv
 
 /* PART detail */
 function openPart(id){
-  const p=parts.find(x=>same(x.id,id));if(!p)return toast("ไม่พบข้อมูล PART");
+  const p=parts.find(x=>same(x.id,id));
+  if(!p)return toast("ไม่พบข้อมูล PART");
   currentPart=p;
-  const list=inventory.filter(r=>same(r.part_id,id)&&r.code_id!==null);
-  $("detailPartNo").textContent=p.part_no;$("detailCustomer").textContent="Customer: "+(p.customer||"-");
-  $("detailCodeSelect").innerHTML=list.length?list.map(r=>`<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name||"ไม่ระบุชื่อ")}</option>`).join(""):'<option value="">ยังไม่มี CODE</option>';
-  $("detailCodeSelect").disabled=!list.length;$("noCodeNotice").style.display=list.length?"none":"block";
-  $("detailInButton").disabled=!list.length;$("detailOutButton").disabled=!list.length;
-  if(list.length){$("detailCodeSelect").value=String(list[0].code_id);selectDetailCode()}
-  else{
-    currentCode=null;$("infoCode").textContent="NO CODE";$("infoName").textContent="-";$("infoStandard").textContent="-";$("standardBox").style.display="";
-    $("infoMin").textContent="0";$("detailIn").textContent="0";$("detailOut").textContent="0";$("detailBalance").textContent="0";
-    $("detailStatus").innerHTML='<span class="badge nocode">NO CODE</span>';$("detailHistoryTable").innerHTML="";$("detailHistoryEmpty").style.display="block";
+  // รายการใน codes table ใช้เป็นตัวอ้างอิงสต็อก แม้ CODE จะเป็น NULL
+  const list=inventory.filter(r=>same(r.part_id,id)&&r.code_id!==null&&r.code_id!==undefined);
+  $("detailPartNo").textContent=p.part_no;
+  $("detailCustomer").textContent="Customer: "+(p.customer||"-");
+  $("detailCodeSelect").innerHTML=list.length
+    ?list.map(r=>`<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code||"NO CODE")} - ${escapeHTML(r.part_name||"ไม่ระบุชื่อ")}</option>`).join("")
+    :'<option value="">ยังไม่มีรายการอะไหล่</option>';
+  $("detailCodeSelect").disabled=!list.length;
+  $("noCodeNotice").style.display=list.length?"none":"block";
+  $("detailInButton").disabled=!list.length;
+  $("detailOutButton").disabled=!list.length;
+  if(list.length){
+    $("detailCodeSelect").value=String(list[0].code_id);
+    selectDetailCode();
+  }else{
+    currentCode=null;
+    $("infoCode").textContent="NO CODE";
+    $("infoName").textContent="-";
+    $("infoStandard").textContent="-";
+    $("standardBox").style.display="";
+    $("infoMin").textContent="0";
+    $("detailIn").textContent="0";
+    $("detailOut").textContent="0";
+    $("detailBalance").textContent="0";
+    $("detailStatus").innerHTML='<span class="badge nocode">NO CODE</span>';
+    $("detailHistoryTable").innerHTML="";
+    $("detailHistoryEmpty").style.display="block";
   }
   showView("partView");
 }
@@ -370,29 +388,58 @@ function openAddCodeModal(){
 }
 async function saveNewCode(){
   if(!currentPart)return toast("กรุณาเลือก PART ก่อน");
-  const code=$("newCode").value.trim(),part_name=$("newPartName").value.trim(),standard=$("newStandard").value.trim(),min_qty=Number($("newMinQty").value);
-  if(!code)return toast("กรุณาระบุ CODE");
+  const code=$("newCode").value.trim();
+  const part_name=$("newPartName").value.trim();
+  const standard=$("newStandard").value.trim();
+  const min_qty=Number($("newMinQty").value);
+
+  if(!code&&!part_name)return toast("กรุณาระบุ PART NAME เมื่อไม่กรอก CODE");
   if(!Number.isInteger(min_qty)||min_qty<0)return toast("MIN STOCK ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
-  if(codes.some(c=>same(c.part_id,currentPart.id)&&String(c.code).trim().toLowerCase()===code.toLowerCase()))return toast("CODE นี้มีอยู่ใน PART นี้แล้ว");
-  const btn=$("saveCodeButton");btn.disabled=true;btn.textContent="กำลังบันทึก...";
+  if(code&&codes.some(c=>same(c.part_id,currentPart.id)&&String(c.code||"").trim().toLowerCase()===code.toLowerCase()))
+    return toast("CODE นี้มีอยู่ใน PART นี้แล้ว");
+  if(!code&&codes.some(c=>same(c.part_id,currentPart.id)&&!String(c.code||"").trim()&&String(c.part_name||"").trim().toLowerCase()===part_name.toLowerCase()))
+    return toast("Part Name นี้มีอยู่ใน PART นี้แล้ว");
+
+  const btn=$("saveCodeButton");
+  btn.disabled=true;
+  btn.textContent="กำลังบันทึก...";
   try{
-    const {error}=await db.from(TABLES.codes).insert({part_id:currentPart.id,code,part_name,standard,min_qty});
+    const {error}=await db.from(TABLES.codes).insert({
+      part_id:currentPart.id,
+      code:code||null,
+      part_name:part_name||null,
+      standard:standard||null,
+      min_qty
+    });
     if(error)throw error;
-    const savedPartId=currentPart.id;closeModal("addCodeModal");toast("เพิ่ม CODE สำเร็จ");
-    await refreshAll();const p=parts.find(x=>same(x.id,savedPartId));if(p)openPart(p.id);
-  }catch(e){console.error(e);toast("เพิ่ม CODE ไม่สำเร็จ: "+e.message)}
-  finally{btn.disabled=false;btn.textContent="บันทึก CODE"}
+    const savedPartId=currentPart.id;
+    closeModal("addCodeModal");
+    toast(code?"เพิ่มรายการ CODE สำเร็จ":"เพิ่มรายการ Part Name สำเร็จ");
+    await refreshAll();
+    const p=parts.find(x=>same(x.id,savedPartId));
+    if(p)openPart(p.id);
+  }catch(e){
+    console.error(e);
+    toast("เพิ่มรายการไม่สำเร็จ: "+e.message);
+  }finally{
+    btn.disabled=false;
+    btn.textContent="บันทึกรายการ";
+  }
 }
 
 /* IN / OUT */
 function openMovement(type){
   if(!currentPart)return toast("กรุณาเลือก PART ก่อน");
-  const list=inventory.filter(r=>same(r.part_id,currentPart.id)&&r.code_id!==null);
-  if(!list.length)return toast("PART นี้ยังไม่มี CODE กรุณาเพิ่ม CODE ก่อน");
-  $("movementCode").innerHTML=list.map(r=>`<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code)} - ${escapeHTML(r.part_name)}</option>`).join("");
+  const list=inventory.filter(r=>same(r.part_id,currentPart.id)&&r.code_id!==null&&r.code_id!==undefined);
+  if(!list.length)return toast("กรุณาเพิ่ม Part Name หรือ CODE ก่อนทำ IN/OUT");
+  $("movementCode").innerHTML=list.map(r=>`<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code||"NO CODE")} - ${escapeHTML(r.part_name||"ไม่ระบุชื่อ")}</option>`).join("");
   $("movementCode").value=currentCode?String(currentCode.code_id):String(list[0].code_id);
-  $("movementQty").value="";$("movementRemark").value="";$("movementDate").value=today();
-  setMovementType(type);updateMovementInfo();openModal("movementModal");
+  $("movementQty").value="";
+  $("movementRemark").value="";
+  $("movementDate").value=today();
+  setMovementType(type);
+  updateMovementInfo();
+  openModal("movementModal");
 }
 function setMovementType(t){
   movementType=t;$("typeIN").classList.toggle("active",t==="IN");$("typeOUT").classList.toggle("active",t==="OUT");
@@ -406,7 +453,7 @@ function updateMovementInfo(){
 }
 async function saveMovement(){
   const codeId=$("movementCode").value,qty=Number($("movementQty").value),date=$("movementDate").value,remark=$("movementRemark").value.trim(),r=inventory.find(x=>same(x.code_id,codeId));
-  if(!r)return toast("ไม่พบ CODE");
+  if(!r)return toast("ไม่พบรายการอะไหล่ กรุณาเลือก Part Name หรือ CODE");
   if(!Number.isInteger(qty)||qty<=0)return toast("กรุณาระบุจำนวนให้ถูกต้อง");
   if(!date)return toast("กรุณาเลือกวันที่");
   if(movementType==="OUT"&&qty>r.balance)return toast("ยอดคงเหลือไม่เพียงพอ (คงเหลือ "+number(r.balance)+")");
@@ -481,7 +528,8 @@ function parseImportDate(raw){
   const dt=new Date(s);return isNaN(dt)?s:new Date(dt.getTime()+12*3600*1000).toISOString().slice(0,10);
 }
 async function importHistory(ev){
-  const file=ev.target.files[0];if(!file)return;
+  const file=ev.target.files[0];
+  if(!file)return;
   try{
     const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
@@ -490,21 +538,38 @@ async function importHistory(ev){
     const get=(r,n)=>{const k=Object.keys(r).find(x=>n.includes(norm(x)));return k?r[k]:""};
     const records=[];
     for(let i=0;i<rows.length;i++){
-      const r=rows[i],pn=String(get(r,["partno"])).trim(),code=String(get(r,["code"])).trim(),type=String(get(r,["type","movementtype"])).trim().toUpperCase(),qty=Number(get(r,["quantity","qty"])),remark=String(get(r,["remark","remarks"])).trim();
-      if(!pn&&!code&&!type&&!qty)continue;
-      if(!pn||!code)throw Error(`แถว ${i+2}: กรุณาระบุ Part No และ CODE`);
+      const r=rows[i];
+      const pn=String(get(r,["partno"])).trim();
+      const code=String(get(r,["code"])).trim();
+      const partName=String(get(r,["partname","name"])).trim();
+      const type=String(get(r,["type","movementtype"])).trim().toUpperCase();
+      const qty=Number(get(r,["quantity","qty"]));
+      const remark=String(get(r,["remark","remarks"])).trim();
+      if(!pn&&!code&&!partName&&!type&&!qty)continue;
+      if(!pn)throw Error(`แถว ${i+2}: กรุณาระบุ Part No`);
+      if(!code&&!partName)throw Error(`แถว ${i+2}: กรุณาระบุ CODE หรือ Part Name`);
       if(!["IN","OUT"].includes(type))throw Error(`แถว ${i+2}: Type ต้องเป็น IN หรือ OUT`);
       if(!Number.isInteger(qty)||qty<=0)throw Error(`แถว ${i+2}: Quantity ไม่ถูกต้อง`);
-      const p=parts.find(x=>String(x.part_no)===pn);if(!p)throw Error(`แถว ${i+2}: ไม่พบ PART ${pn}`);
-      const c=codes.find(x=>same(x.part_id,p.id)&&String(x.code)===code);if(!c)throw Error(`แถว ${i+2}: ไม่พบ CODE ${code} ใน PART ${pn}`);
+      const p=parts.find(x=>String(x.part_no)===pn);
+      if(!p)throw Error(`แถว ${i+2}: ไม่พบ PART ${pn}`);
+      const c=codes.find(x=>same(x.part_id,p.id)&&(code
+        ?String(x.code||"").trim().toLowerCase()===code.toLowerCase()
+        :!String(x.code||"").trim()&&String(x.part_name||"").trim().toLowerCase()===partName.toLowerCase()));
+      if(!c)throw Error(`แถว ${i+2}: ไม่พบรายการ ${code||partName} ใน PART ${pn}`);
       records.push({code_id:c.id,movement_type:type,quantity:qty,movement_date:parseImportDate(get(r,["date","movementdate"])),remark:remark||null});
     }
     if(!records.length)throw Error("ไม่มีรายการที่นำเข้าได้");
     if(!confirm(`พบข้อมูล ${records.length} รายการ ต้องการนำเข้า Stock Movement หรือไม่?\n(ระบบไม่ตรวจรายการซ้ำ — อย่านำเข้าไฟล์เดิมซ้ำ)`))return;
-    const {error}=await db.from(TABLES.movements).insert(records);if(error)throw error;
-    toast(`นำเข้าสำเร็จ ${records.length} รายการ`);await refreshAll();
-  }catch(e){console.error(e);alert("Import ไม่สำเร็จ:\n"+e.message)}
-  finally{ev.target.value=""}
+    const {error}=await db.from(TABLES.movements).insert(records);
+    if(error)throw error;
+    toast(`นำเข้าสำเร็จ ${records.length} รายการ`);
+    await refreshAll();
+  }catch(e){
+    console.error(e);
+    alert("Import ไม่สำเร็จ:\n"+e.message);
+  }finally{
+    ev.target.value="";
+  }
 }
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"))});
