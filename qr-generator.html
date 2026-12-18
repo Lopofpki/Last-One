@@ -321,34 +321,14 @@ function detectRoutePreset(url){
     if(/\/(?:Spare-part|Spare|spare)\/spare-parts\.html/i.test(value))return "spare";
     return "custom";
 }
-/* ค่าใน dropdown เป็นตัวตัดสินหลัก — ตรวจ URL เฉพาะตอนเลือก "กำหนด URL เอง" */
-function isDailyRoute(){
-    const preset=byId("routePreset").value;
-    if(preset==="daily")return true;
-    if(preset!=="custom")return false;
-    return /Daily(?:%20| )Report\.html/i.test(byId("routeUrl").value);
-}
-function isPmRoute(){
-    const preset=byId("routePreset").value;
-    if(preset==="pm")return true;
-    if(preset!=="custom")return false;
-    return /\/Pm\/(?:PM(?:%20| )Checklist|pm-check)\.html/i.test(byId("routeUrl").value);
-}
-function isSpareRoute(){
-    const preset=byId("routePreset").value;
-    if(preset==="spare")return true;
-    if(preset!=="custom")return false;
-    return /\/(?:Spare-part|Spare|spare)\/spare-parts\.html/i.test(byId("routeUrl").value);
-}
+function isDailyRoute(){return byId("routePreset").value==="daily" || /Daily(?:%20| )Report\.html/i.test(byId("routeUrl").value);}
+function isPmRoute(){return byId("routePreset").value==="pm" || /\/Pm\/(?:PM(?:%20| )Checklist|pm-check)\.html/i.test(byId("routeUrl").value);}
 function renderRouteProcessOptions(selected=""){
     const box=byId("routeProcessGroup"),select=byId("routeProcess");
-    const need=isDailyRoute()||isPmRoute()||isSpareRoute();
-    box.style.display=need?"flex":"none";
-    if(!need){
-        select.innerHTML='<option value="">-- ไม่ใช้ Process --</option>';
-        return;
-    }
+    const list=commonProcesses.filter(x=>String(x.part_id)===String(routePartId));
+    box.style.display=(isDailyRoute()||isPmRoute())?"flex":"none";
     select.innerHTML='<option value="">กำลังตรวจสอบ Process...</option>';
+    if(!isDailyRoute()&&!isPmRoute())return;
     // โหลดจากตารางกลางโดยตรงทุกครั้งที่เปิด/เปลี่ยนปลายทาง ป้องกันข้อมูล cache เก่า
     refreshRouteProcessOptions(selected);
 }
@@ -392,12 +372,17 @@ function openQrManager(id){
     byId("routeOverlay").classList.add("show");resetRouteForm();renderSavedRoutes();
 }
 function closeRouteManager(){byId("routeOverlay").classList.remove("show");routePartId=null;editingRouteId=null;}
-function applyRoutePreset(){
-    const key=byId("routePreset").value;
-    if(QR_PRESETS[key]){
-        const x=QR_PRESETS[key];byId("routeName").value=x.name;byId("routeUrl").value=x.url;byId("routeParam").value=x.param;
+function handleRoutePresetChange(key){
+    const preset=QR_PRESETS[key];
+    if(preset){
+        byId("routeName").value=preset.name;
+        byId("routeUrl").value=preset.url;
+        byId("routeParam").value=preset.param;
     }
     renderRouteProcessOptions();
+}
+function applyRoutePreset(){
+    handleRoutePresetChange(byId("routePreset").value);
 }
 function resetRouteForm(){
     editingRouteId=null;byId("routeTitle").textContent="กำหนดปลายทาง QR";byId("routeName").value="";byId("routePreset").value="custom";byId("routeUrl").value="";byId("routeParam").value="part";byId("routeProcess").innerHTML="<option value=\"\">-- ไม่ใช้ Process --</option>";byId("routeProcessGroup").style.display="none";byId("routeActive").value="true";byId("routeSaveButton").textContent="บันทึก QR";
@@ -405,17 +390,11 @@ function resetRouteForm(){
 function editQrRoute(id){
     if(!requireAdmin())return;
     const r=qrRoutes.find(x=>String(x.id)===String(id));if(!r)return;
-    editingRouteId=r.id;
-    byId("routeTitle").textContent="แก้ไขปลายทาง QR";
-    byId("routeName").value=r.qr_name||"";
-    byId("routeUrl").value=r.target_url||"";
-    byId("routeParam").value=r.part_param||"part";
-    byId("routeActive").value=String(r.active!==false);
+    editingRouteId=r.id;byId("routeTitle").textContent="แก้ไขปลายทาง QR";byId("routeName").value=r.qr_name||"";byId("routeUrl").value=r.target_url||"";byId("routeParam").value=r.part_param||"part";byId("routeActive").value=String(r.active!==false);
+    // ตรวจประเภทจาก URL ที่บันทึกไว้ เพื่อให้แก้ไข Daily / PM / Spare ได้ตรงประเภท
     byId("routePreset").value=detectRoutePreset(r.target_url);
-    let savedProcess="";
-    try{savedProcess=new URL(r.target_url,location.href).searchParams.get("process")||"";}catch(e){}
-    renderRouteProcessOptions(savedProcess);
-    byId("routeSaveButton").textContent="บันทึกการแก้ไข";
+    let savedProcess="";try{savedProcess=new URL(r.target_url,location.href).searchParams.get("process")||"";}catch(e){}
+    renderRouteProcessOptions(savedProcess);byId("routeSaveButton").textContent="บันทึกการแก้ไข";
 }
 function renderSavedRoutes(){
     const list=getPartRoutes(routePartId),box=byId("savedRouteList");
@@ -441,10 +420,6 @@ async function saveQrRoute(){
         parsed.searchParams.set("process",selectedProcess);
         if(isPmRoute())parsed.searchParams.set("process_id",selectedRow.id);
         else parsed.searchParams.delete("process_id");
-    }else if(isSpareRoute()){
-        const selectedProcess=byId("routeProcess").value;
-        if(selectedProcess)parsed.searchParams.set("process",selectedProcess);else parsed.searchParams.delete("process");
-        parsed.searchParams.delete("process_id");
     }else{
         parsed.searchParams.delete("process");parsed.searchParams.delete("process_id");
     }
@@ -500,8 +475,8 @@ async function createAllProcessQR(){
     if(!db)db=getDB();
     const part=parts.find(x=>String(x.id)===String(routePartId));
     if(!part||!db){toast("ไม่พบข้อมูล PART หรือการเชื่อมต่อฐานข้อมูล");return;}
-    const daily=isDailyRoute(),pm=isPmRoute(),spare=isSpareRoute();
-    if(!daily&&!pm&&!spare){toast("เลือกปลายทาง Daily Report, PM Checklist หรือ Spare Parts ก่อน");return;}
+    const daily=isDailyRoute(),pm=isPmRoute();
+    if(!daily&&!pm){toast("เลือกปลายทาง Daily Report หรือ PM Checklist ก่อน");return;}
     let baseUrl=byId("routeUrl").value.trim();
     if(!baseUrl){applyRoutePreset();baseUrl=byId("routeUrl").value.trim();}
     let parsed;try{parsed=new URL(baseUrl,location.href);}catch(e){toast("URL ปลายทางไม่ถูกต้อง");return;}
@@ -512,12 +487,12 @@ async function createAllProcessQR(){
         if(error)throw error;
         const rows=data||[];
         if(!rows.length){toast("PART นี้ยังไม่มี PROCESS ในฐานข้อมูลกลาง");return;}
-        const param=byId("routeParam").value|| (pm?"id":spare?"p":"part");
+        const param=byId("routeParam").value|| (pm?"id":"part");
         const list=rows.map(row=>{
             const target=new URL(parsed.href);
             target.searchParams.set("process",row.process_name);
             if(pm)target.searchParams.set("process_id",row.id);else target.searchParams.delete("process_id");
-            const route={target_url:target.href,part_param:param,qr_name:(byId("routeName").value.trim()|| (daily?"DAILY REPORT":pm?"PM CHECKLIST":"SPARE PARTS"))+" - "+row.process_name};
+            const route={target_url:target.href,part_param:param,qr_name:(byId("routeName").value.trim()|| (daily?"DAILY REPORT":"PM CHECKLIST"))+" - "+row.process_name};
             return {part,route};
         });
         showQRList(list);
@@ -544,23 +519,8 @@ function downloadAllQR(){
     cards.forEach(card=>{const canvas=card.querySelector("canvas"),img=card.querySelector("img"),src=canvas?canvas.toDataURL("image/png"):img?.src;if(!src)return;const a=document.createElement("a"),no=card.querySelector("strong")?.textContent||"PART",name=card.querySelectorAll("small")[0]?.textContent||"QR";a.href=src;a.download=`QR-${no}-${name.replace(/[^a-z0-9ก-๙_-]/gi,'_')}.png`;document.body.appendChild(a);a.click();a.remove()});
     toast("เริ่มดาวน์โหลด QR แล้ว");
 }
-byId("routePreset").addEventListener("change",()=>{
-    if(byId("routePreset").value!=="custom")applyRoutePreset();
-    else{
-        byId("routeName").value="";
-        byId("routeUrl").value="";
-        byId("routeParam").value="part";
-        renderRouteProcessOptions();
-    }
-});
-byId("routeUrl").addEventListener("change",()=>{
-    // ถ้าพิมพ์ URL เอง ให้ sync preset ตาม URL (เฉพาะตอนเป็น custom)
-    if(byId("routePreset").value==="custom"){
-        const detected=detectRoutePreset(byId("routeUrl").value);
-        if(detected!=="custom")byId("routePreset").value=detected;
-    }
-    renderRouteProcessOptions();
-});
+byId("routePreset").addEventListener("change",()=>handleRoutePresetChange(byId("routePreset").value));
+byId("routeUrl").addEventListener("change",()=>renderRouteProcessOptions());
 window.addEventListener("DOMContentLoaded",async()=>{
     db=getDB();setAdminUI(false);await verifyAdminSession();await loadAll();
     if(db?.auth)db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>verifyAdminSession(),0)});
