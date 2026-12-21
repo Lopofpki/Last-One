@@ -1,640 +1,1177 @@
+\<!DOCTYPE html>
 
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2238">
-<title>Daily Maintenance Report | TNC</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="./assets/js/supabase.js"></script>
-<script src="./assets/js/tnc-daily-options.js"></script>
-<link rel="stylesheet" href="./assets/css/tnc-daily.css">
-<link rel="stylesheet" href="./assets/css/tnc-portal.css">
-</head>
-<body>
+\<html lang="th">
+\<head>
+\<meta charset="UTF-8">
+\<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+\<meta name="theme-color" content="#080f1b">
+\<title>TNC NEXUS | Daily Maintenance\</title>
 
-<header class="tnc-head">
-  <div class="tnc-head-in">
-    <div class="tnc-brand">
-      <div class="tnc-mark">TNC</div>
-      <div>
-        <h1>รายงานซ่อมแม่พิมพ์ประจำวัน</h1>
-        <p>Mold Daily Maintenance Report · Die Maintenance Department</p>
-      </div>
-    </div>
-    <div class="head-actions">
-      <button type="button" class="btn btn-ghost btn-sm" onclick="location.href='./Daily%20Report%20History.html'">ดูประวัติการซ่อม</button>
-    </div>
+\<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+\<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+\<link href="[https://fonts.googleapis.com/css2?family=Kanit\:wght@300;400;500;600;700&family=Orbitron\:wght@500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Kanit\:wght@300;400;500;600;700\&family=Orbitron\:wght@500;600;700\&display=swap)" rel="stylesheet">
+
+\<script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4)">\</script>
+
+\<script src="./assets/js/supabase.js">\</script>
+
+\<script src="./assets/js/tnc-daily-options.js">\</script>
+
+\<script src="./assets/js/tnc-portal.js" defer>\</script>
+
+\<style>
+\:root{
+&#x20; color-scheme\:dark;
+&#x20; \--bg:#080f1b;
+&#x20; \--bg2:#0c1725;
+&#x20; \--surface:#101e2e;
+&#x20; \--surface2:#142438;
+&#x20; \--surface3:#192c42;
+&#x20; \--line\:rgba(151,181,211,.13);
+&#x20; \--line2\:rgba(151,181,211,.23);
+&#x20; \--text:#edf5ff;
+&#x20; \--muted:#8397ad;
+&#x20; \--muted2:#5f748a;
+&#x20; \--cyan:#41d9ef;
+&#x20; \--blue:#398cff;
+&#x20; \--green:#43d6a3;
+&#x20; \--red:#ff7185;
+&#x20; \--amber:#f4bd64;
+&#x20; \--radius:17px;
+&#x20; \--shadow:0 18px 48px rgba(0,0,0,.22);
+}
+
+\*{box-sizing\:border-box}
+
+html{
+&#x20; scroll-behavior\:smooth;
+&#x20; scrollbar-color:#29435d #0b1420;
+}
+
+body{
+&#x20; margin:0;
+&#x20; min-height:100vh;
+&#x20; background:
+&#x20;   radial-gradient(ellipse at 8% -10%,rgba(42,119,190,.16),transparent 38%),
+&#x20;   radial-gradient(ellipse at 95% 22%,rgba(32,192,210,.07),transparent 32%),
+&#x20;   var(--bg);
+&#x20; color\:var(--text);
+&#x20; font-family:'Kanit',sans-serif;
+&#x20; font-weight:300;
+}
+
+button,input,textarea{font\:inherit}
+button{cursor\:pointer}
+button\:focus-visible,input\:focus-visible,textarea\:focus-visible{
+&#x20; outline:2px solid var(--cyan);
+&#x20; outline-offset:3px;
+}
+
+.topbar{
+&#x20; position\:sticky;
+&#x20; top:0;
+&#x20; z-index:50;
+&#x20; border-bottom:1px solid var(--line);
+&#x20; background\:rgba(8,15,27,.91);
+&#x20; backdrop-filter\:blur(20px);
+}
+
+.topbar-inner{
+&#x20; width\:min(1260px,calc(100% - 42px));
+&#x20; min-height:76px;
+&#x20; margin\:auto;
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; justify-content\:space-between;
+&#x20; gap:20px;
+}
+
+.brand{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:13px;
+&#x20; min-width:0;
+}
+
+.brand-symbol{
+&#x20; position\:relative;
+&#x20; width:45px;
+&#x20; height:45px;
+&#x20; flex\:none;
+&#x20; display\:grid;
+&#x20; place-items\:center;
+&#x20; border:1px solid rgba(65,217,239,.45);
+&#x20; border-radius:13px;
+&#x20; background\:linear-gradient(145deg,rgba(57,140,255,.2),rgba(65,217,239,.04));
+&#x20; color\:var(--cyan);
+&#x20; font:700 13px 'Orbitron',sans-serif;
+&#x20; box-shadow:0 0 24px rgba(65,217,239,.08);
+}
+
+.brand-symbol\:after{
+&#x20; content:"";
+&#x20; position\:absolute;
+&#x20; right:5px;
+&#x20; bottom:5px;
+&#x20; width:5px;
+&#x20; height:5px;
+&#x20; border-radius:50%;
+&#x20; background\:var(--cyan);
+&#x20; box-shadow:0 0 9px var(--cyan);
+}
+
+.brand-name{
+&#x20; margin:0;
+&#x20; font-size:17px;
+&#x20; font-weight:500;
+&#x20; letter-spacing:.2px;
+}
+
+.brand-sub{
+&#x20; margin:2px 0 0;
+&#x20; color\:var(--muted);
+&#x20; font:9px 'Orbitron',sans-serif;
+&#x20; letter-spacing:1.1px;
+}
+
+.top-actions{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:12px;
+}
+
+.connection{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:8px;
+&#x20; color\:var(--muted);
+&#x20; font-size:11px;
+&#x20; white-space\:nowrap;
+}
+
+.connection-dot{
+&#x20; width:7px;
+&#x20; height:7px;
+&#x20; border-radius:50%;
+&#x20; background\:var(--amber);
+}
+
+.connection-dot.online{
+&#x20; background\:var(--green);
+&#x20; box-shadow:0 0 11px var(--green);
+}
+
+.connection-dot.offline{
+&#x20; background\:var(--red);
+&#x20; box-shadow:0 0 11px var(--red);
+}
+
+.btn{
+&#x20; display\:inline-flex;
+&#x20; align-items\:center;
+&#x20; justify-content\:center;
+&#x20; gap:8px;
+&#x20; min-height:40px;
+&#x20; padding:9px 15px;
+&#x20; border:1px solid transparent;
+&#x20; border-radius:10px;
+&#x20; color\:var(--text);
+&#x20; font-size:12px;
+&#x20; font-weight:400;
+&#x20; transition\:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+}
+
+.btn\:hover\:not(\:disabled){transform\:translateY(-1px)}
+.btn\:disabled{opacity:.45;cursor\:not-allowed}
+
+.btn-outline{
+&#x20; border-color\:var(--line2);
+&#x20; background\:rgba(255,255,255,.025);
+}
+
+.btn-outline\:hover{
+&#x20; border-color\:rgba(65,217,239,.4);
+&#x20; background\:rgba(65,217,239,.06);
+}
+
+.btn-primary{
+&#x20; min-width:170px;
+&#x20; color:#fff;
+&#x20; background\:linear-gradient(110deg,#247ce9,#19b8d2);
+&#x20; box-shadow:0 7px 23px rgba(35,135,218,.2);
+&#x20; font-weight:500;
+}
+
+.btn-primary\:hover\:not(\:disabled){
+&#x20; box-shadow:0 9px 28px rgba(35,135,218,.36);
+}
+
+.btn-soft{
+&#x20; border-color\:var(--line);
+&#x20; background:#1a2b40;
+&#x20; color:#c2d3e4;
+}
+
+.btn-soft\:hover{
+&#x20; border-color\:var(--line2);
+&#x20; background:#223850;
+}
+
+.btn-small{
+&#x20; min-height:34px;
+&#x20; padding:7px 11px;
+&#x20; font-size:11px;
+}
+
+.page{
+&#x20; width\:min(1180px,calc(100% - 42px));
+&#x20; margin:35px auto 110px;
+}
+
+.hero{
+&#x20; display\:flex;
+&#x20; align-items\:flex-end;
+&#x20; justify-content\:space-between;
+&#x20; gap:22px;
+&#x20; margin-bottom:25px;
+}
+
+.hero-kicker{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:9px;
+&#x20; color\:var(--cyan);
+&#x20; font:10px 'Orbitron',sans-serif;
+&#x20; letter-spacing:1.8px;
+}
+
+.hero-kicker\:before{
+&#x20; content:"";
+&#x20; width:24px;
+&#x20; height:1px;
+&#x20; background\:var(--cyan);
+&#x20; box-shadow:0 0 8px var(--cyan);
+}
+
+.hero h1{
+&#x20; margin:10px 0 4px;
+&#x20; font-size:29px;
+&#x20; font-weight:500;
+&#x20; letter-spacing:-.2px;
+}
+
+.hero p{
+&#x20; margin:0;
+&#x20; color\:var(--muted);
+&#x20; font-size:12px;
+}
+
+.hero-code{
+&#x20; color\:var(--muted2);
+&#x20; font:10px 'Orbitron',sans-serif;
+&#x20; letter-spacing:1px;
+&#x20; white-space\:nowrap;
+}
+
+.asset-panel{
+&#x20; position\:relative;
+&#x20; overflow\:hidden;
+&#x20; margin-bottom:21px;
+&#x20; border:1px solid rgba(65,217,239,.2);
+&#x20; border-radius\:var(--radius);
+&#x20; background:
+&#x20;   linear-gradient(115deg,rgba(31,100,157,.2),transparent 62%),
+&#x20;   linear-gradient(145deg,#11243a,#0d1c2d);
+&#x20; box-shadow\:var(--shadow);
+}
+
+.asset-panel\:before{
+&#x20; content:"";
+&#x20; position\:absolute;
+&#x20; top:0;
+&#x20; left:0;
+&#x20; width:100%;
+&#x20; height:2px;
+&#x20; background\:linear-gradient(90deg,transparent 2%,var(--blue),var(--cyan),transparent 85%);
+}
+
+.asset-heading{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; justify-content\:space-between;
+&#x20; gap:12px;
+&#x20; padding:15px 21px 12px;
+&#x20; border-bottom:1px solid var(--line);
+}
+
+.asset-heading-title{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:9px;
+&#x20; color:#c7d9e9;
+&#x20; font-size:11px;
+&#x20; font-weight:500;
+&#x20; letter-spacing:.4px;
+}
+
+.asset-heading-title svg{
+&#x20; width:16px;
+&#x20; height:16px;
+&#x20; color\:var(--cyan);
+}
+
+.asset-badge{
+&#x20; padding:5px 9px;
+&#x20; border:1px solid var(--line);
+&#x20; border-radius:6px;
+&#x20; color\:var(--muted);
+&#x20; font:9px 'Orbitron',sans-serif;
+&#x20; letter-spacing:.8px;
+}
+
+.asset-grid{
+&#x20; display\:grid;
+&#x20; grid-template-columns:1fr 1.2fr 1fr;
+}
+
+.asset-item{
+&#x20; min-width:0;
+&#x20; padding:20px 22px;
+&#x20; border-right:1px solid var(--line);
+}
+
+.asset-item\:last-child{border-right:0}
+
+.asset-label{
+&#x20; color\:var(--muted);
+&#x20; font:9px 'Orbitron',sans-serif;
+&#x20; letter-spacing:1.4px;
+}
+
+.asset-value{
+&#x20; margin-top:8px;
+&#x20; overflow-wrap\:anywhere;
+&#x20; color:#eff7ff;
+&#x20; font-size:20px;
+&#x20; font-weight:500;
+}
+
+.asset-value.accent{color\:var(--cyan)}
+
+.asset-footer{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:9px;
+&#x20; min-height:39px;
+&#x20; padding:9px 20px;
+&#x20; border-top:1px solid var(--line);
+&#x20; background\:rgba(0,0,0,.12);
+&#x20; color\:var(--muted);
+&#x20; font-size:11px;
+}
+
+.asset-footer.ok{color\:var(--green)}
+.asset-footer.err{color\:var(--red)}
+
+.asset-status-dot{
+&#x20; width:7px;
+&#x20; height:7px;
+&#x20; flex\:none;
+&#x20; border-radius:50%;
+&#x20; background\:currentColor;
+}
+
+.workspace{
+&#x20; display\:grid;
+&#x20; grid-template-columns\:minmax(0,1fr) 258px;
+&#x20; gap:19px;
+&#x20; align-items\:start;
+}
+
+.form-column{
+&#x20; display\:grid;
+&#x20; gap:15px;
+&#x20; min-width:0;
+}
+
+.panel{
+&#x20; min-width:0;
+&#x20; padding:21px 22px;
+&#x20; border:1px solid var(--line);
+&#x20; border-radius\:var(--radius);
+&#x20; background\:linear-gradient(145deg,rgba(18,35,54,.97),rgba(13,27,43,.97));
+&#x20; box-shadow:0 10px 28px rgba(0,0,0,.11);
+}
+
+.panel-heading{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:12px;
+&#x20; margin-bottom:19px;
+}
+
+.panel-number{
+&#x20; width:35px;
+&#x20; height:35px;
+&#x20; flex\:none;
+&#x20; display\:grid;
+&#x20; place-items\:center;
+&#x20; border:1px solid rgba(65,217,239,.28);
+&#x20; border-radius:10px;
+&#x20; background\:rgba(65,217,239,.07);
+&#x20; color\:var(--cyan);
+&#x20; font:11px 'Orbitron',sans-serif;
+}
+
+.panel-title{
+&#x20; margin:0;
+&#x20; color:#eff6ff;
+&#x20; font-size:15px;
+&#x20; font-weight:500;
+}
+
+.panel-description{
+&#x20; margin:3px 0 0;
+&#x20; color\:var(--muted);
+&#x20; font-size:10px;
+}
+
+.field-grid{
+&#x20; display\:grid;
+&#x20; grid-template-columns:1fr 1fr;
+&#x20; gap:15px;
+}
+
+.field{min-width:0}
+
+.field-label{
+&#x20; display\:block;
+&#x20; margin-bottom:8px;
+&#x20; color:#b9cbdc;
+&#x20; font-size:12px;
+&#x20; font-weight:400;
+}
+
+.required{
+&#x20; color\:var(--cyan);
+&#x20; font-size:10px;
+}
+
+.input{
+&#x20; display\:block;
+&#x20; width:100%;
+&#x20; min-height:44px;
+&#x20; padding:10px 13px;
+&#x20; border:1px solid rgba(147,180,210,.17);
+&#x20; border-radius:10px;
+&#x20; outline\:none;
+&#x20; background:#0a1726;
+&#x20; color\:var(--text);
+&#x20; font-size:13px;
+&#x20; transition\:border-color .2s,box-shadow .2s;
+}
+
+.input::placeholder{color:#53677c}
+
+.input\:focus{
+&#x20; border-color\:rgba(65,217,239,.65);
+&#x20; box-shadow:0 0 0 3px rgba(65,217,239,.07);
+}
+
+.input\:disabled{
+&#x20; opacity:.65;
+&#x20; cursor\:not-allowed;
+}
+
+textarea.input{
+&#x20; min-height:105px;
+&#x20; resize\:vertical;
+&#x20; line-height:1.7;
+}
+
+.option-grid{
+&#x20; display\:flex;
+&#x20; flex-wrap\:wrap;
+&#x20; gap:8px;
+}
+
+.choice{
+&#x20; position\:relative;
+&#x20; display\:inline-flex;
+&#x20; align-items\:center;
+&#x20; gap:9px;
+&#x20; min-height:40px;
+&#x20; padding:8px 12px;
+&#x20; border:1px solid rgba(147,180,210,.16);
+&#x20; border-radius:9px;
+&#x20; background\:rgba(6,19,32,.55);
+&#x20; color:#bdcede;
+&#x20; font-size:12px;
+&#x20; cursor\:pointer;
+&#x20; transition\:all .18s ease;
+}
+
+.choice\:hover{
+&#x20; border-color\:rgba(65,217,239,.4);
+&#x20; background\:rgba(65,217,239,.055);
+}
+
+.choice\:has(input\:checked){
+&#x20; border-color\:rgba(65,217,239,.65);
+&#x20; background\:rgba(36,174,201,.12);
+&#x20; color:#effcff;
+&#x20; box-shadow\:inset 0 0 0 1px rgba(65,217,239,.06);
+}
+
+.choice input{
+&#x20; position\:absolute;
+&#x20; width:1px;
+&#x20; height:1px;
+&#x20; opacity:0;
+}
+
+.choice-box{
+&#x20; width:16px;
+&#x20; height:16px;
+&#x20; flex\:none;
+&#x20; display\:grid;
+&#x20; place-items\:center;
+&#x20; border:1px solid #526c82;
+&#x20; border-radius:4px;
+&#x20; color\:transparent;
+}
+
+.choice-box svg{
+&#x20; width:11px;
+&#x20; height:11px;
+&#x20; fill\:none;
+&#x20; stroke\:currentColor;
+&#x20; stroke-width:2.2;
+&#x20; stroke-linecap\:round;
+&#x20; stroke-linejoin\:round;
+}
+
+.choice input\:checked+.choice-box{
+&#x20; border-color\:var(--cyan);
+&#x20; background\:var(--cyan);
+&#x20; color:#071827;
+}
+
+.other-box{
+&#x20; display\:none;
+&#x20; margin-top:11px;
+}
+
+.other-box.show{display\:block}
+
+.error-text{
+&#x20; display\:none;
+&#x20; margin-top:9px;
+&#x20; color\:var(--red);
+&#x20; font-size:11px;
+}
+
+.error-text.show{display\:block}
+
+.time-grid{
+&#x20; display\:grid;
+&#x20; grid-template-columns:1fr 1fr;
+&#x20; gap:14px;
+}
+
+.time-control{
+&#x20; display\:flex;
+&#x20; gap:7px;
+}
+
+.time-control .input{min-width:0}
+
+.time-help{
+&#x20; margin-top:7px;
+&#x20; color\:var(--muted2);
+&#x20; font-size:10px;
+}
+
+.duration-box{
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; gap:13px;
+&#x20; margin-top:17px;
+&#x20; padding:15px;
+&#x20; border:1px solid rgba(65,217,239,.16);
+&#x20; border-radius:11px;
+&#x20; background\:linear-gradient(110deg,rgba(65,217,239,.055),rgba(57,140,255,.045));
+}
+
+.duration-icon{
+&#x20; width:37px;
+&#x20; height:37px;
+&#x20; flex\:none;
+&#x20; display\:grid;
+&#x20; place-items\:center;
+&#x20; border:1px solid rgba(65,217,239,.2);
+&#x20; border-radius:10px;
+&#x20; color\:var(--cyan);
+&#x20; background\:rgba(65,217,239,.07);
+}
+
+.duration-icon svg{width:19px;height:19px}
+
+.duration-content{flex:1;min-width:0}
+
+.duration-label{
+&#x20; color\:var(--muted);
+&#x20; font-size:10px;
+}
+
+.duration-value{
+&#x20; margin-top:1px;
+&#x20; color:#eafaff;
+&#x20; font:600 19px 'Orbitron',sans-serif;
+}
+
+.duration-value small{
+&#x20; color\:var(--muted);
+&#x20; font:10px 'Kanit',sans-serif;
+}
+
+.duration-input{
+&#x20; width:100px;
+&#x20; min-height:39px;
+&#x20; padding:7px 9px;
+&#x20; border:1px solid var(--line2);
+&#x20; border-radius:8px;
+&#x20; background:#0b1929;
+&#x20; color\:var(--cyan);
+&#x20; text-align\:center;
+&#x20; font:12px 'Orbitron',sans-serif;
+}
+
+.side-column{
+&#x20; position\:sticky;
+&#x20; top:95px;
+&#x20; display\:grid;
+&#x20; gap:14px;
+}
+
+.side-panel{
+&#x20; padding:18px;
+&#x20; border:1px solid var(--line);
+&#x20; border-radius\:var(--radius);
+&#x20; background\:rgba(16,31,48,.85);
+}
+
+.side-title{
+&#x20; margin:0 0 16px;
+&#x20; color:#d6e5f3;
+&#x20; font-size:12px;
+&#x20; font-weight:500;
+&#x20; letter-spacing:.4px;
+}
+
+.workflow{
+&#x20; display\:grid;
+&#x20; gap:15px;
+}
+
+.workflow-row{
+&#x20; display\:flex;
+&#x20; align-items\:flex-start;
+&#x20; gap:10px;
+}
+
+.workflow-index{
+&#x20; width:26px;
+&#x20; height:26px;
+&#x20; flex\:none;
+&#x20; display\:grid;
+&#x20; place-items\:center;
+&#x20; border:1px solid var(--line2);
+&#x20; border-radius:8px;
+&#x20; color\:var(--cyan);
+&#x20; font:9px 'Orbitron',sans-serif;
+}
+
+.workflow-copy strong{
+&#x20; display\:block;
+&#x20; color:#d6e4f1;
+&#x20; font-size:11px;
+&#x20; font-weight:400;
+}
+
+.workflow-copy span{
+&#x20; display\:block;
+&#x20; margin-top:2px;
+&#x20; color\:var(--muted);
+&#x20; font-size:10px;
+}
+
+.side-rule{
+&#x20; height:1px;
+&#x20; margin:15px 0;
+&#x20; background\:var(--line);
+}
+
+.side-info{
+&#x20; color\:var(--muted);
+&#x20; font-size:10px;
+&#x20; line-height:1.85;
+}
+
+.side-info strong{
+&#x20; color\:var(--cyan);
+&#x20; font-weight:400;
+}
+
+.action-bar{
+&#x20; position\:sticky;
+&#x20; z-index:20;
+&#x20; bottom:12px;
+&#x20; display\:flex;
+&#x20; align-items\:center;
+&#x20; justify-content\:space-between;
+&#x20; gap:14px;
+&#x20; margin-top:18px;
+&#x20; padding:12px 14px;
+&#x20; border:1px solid rgba(130,174,210,.2);
+&#x20; border-radius:14px;
+&#x20; background\:rgba(9,22,37,.94);
+&#x20; box-shadow:0 12px 38px rgba(0,0,0,.34);
+&#x20; backdrop-filter\:blur(17px);
+}
+
+.form-message{
+&#x20; min-width:0;
+&#x20; color\:var(--muted);
+&#x20; font-size:11px;
+&#x20; line-height:1.5;
+}
+
+.form-message.ok{color\:var(--green)}
+.form-message.err{color\:var(--red)}
+
+.action-buttons{
+&#x20; display\:flex;
+&#x20; flex\:none;
+&#x20; gap:9px;
+}
+
+.footer{
+&#x20; padding:22px 0 0;
+&#x20; color:#52687e;
+&#x20; text-align\:center;
+&#x20; font:9px 'Orbitron',sans-serif;
+&#x20; letter-spacing:1px;
+}
+
+@media(max-width:900px){
+&#x20; .workspace{grid-template-columns\:minmax(0,1fr) 225px}
+}
+
+@media(max-width:760px){
+&#x20; .workspace{grid-template-columns:1fr}
+&#x20; .side-column{
+&#x20;   position\:static;
+&#x20;   grid-template-columns:1fr 1fr;
+&#x20; }
+}
+
+@media(max-width:560px){
+&#x20; .topbar-inner{
+&#x20;   width\:calc(100% - 26px);
+&#x20;   min-height:67px;
+&#x20; }
+
+&#x20; .brand-symbol{
+&#x20;   width:39px;
+&#x20;   height:39px;
+&#x20;   border-radius:11px;
+&#x20;   font-size:11px;
+&#x20; }
+
+&#x20; .brand{gap:9px}
+&#x20; .brand-name{font-size:14px}
+&#x20; .brand-sub{font-size:7px;letter-spacing:.7px}
+
+&#x20; .connection{font-size:0;gap:0}
+&#x20; .connection-dot{width:8px;height:8px}
+&#x20; .top-actions{gap:10px}
+&#x20; .top-actions .btn{min-height:34px;padding:7px 9px;font-size:10px}
+
+&#x20; .page{
+&#x20;   width\:calc(100% - 24px);
+&#x20;   margin:24px auto 100px;
+&#x20; }
+
+&#x20; .hero{
+&#x20;   align-items\:flex-start;
+&#x20;   flex-direction\:column;
+&#x20;   gap:8px;
+&#x20;   margin-bottom:18px;
+&#x20; }
+
+&#x20; .hero h1{font-size:23px}
+&#x20; .hero p{font-size:11px}
+&#x20; .hero-code{font-size:8px}
+
+&#x20; .asset-heading{padding:13px 15px 10px}
+&#x20; .asset-grid{grid-template-columns:1fr 1fr}
+&#x20; .asset-item{padding:15px}
+&#x20; .asset-item\:nth-child(2){border-right:0}
+&#x20; .asset-item\:nth-child(3){
+&#x20;   grid-column:1/-1;
+&#x20;   border-top:1px solid var(--line);
+&#x20; }
+
+&#x20; .asset-value{font-size:16px}
+&#x20; .asset-label{font-size:8px}
+&#x20; .asset-footer{font-size:10px;padding:9px 14px}
+
+&#x20; .panel{padding:16px}
+&#x20; .panel-heading{margin-bottom:16px}
+&#x20; .panel-title{font-size:14px}
+&#x20; .panel-description{font-size:9px}
+
+&#x20; .field-grid,.time-grid{grid-template-columns:1fr;gap:13px}
+&#x20; .choice{font-size:11px;min-height:38px;padding:7px 10px}
+&#x20; .side-column{grid-template-columns:1fr}
+&#x20; .duration-box{gap:10px;padding:12px}
+&#x20; .duration-value{font-size:16px}
+&#x20; .duration-input{width:85px}
+
+&#x20; .action-bar{
+&#x20;   align-items\:stretch;
+&#x20;   flex-direction\:column;
+&#x20;   gap:9px;
+&#x20;   bottom:6px;
+&#x20;   padding:11px;
+&#x20; }
+
+&#x20; .action-buttons{width:100%}
+&#x20; .action-buttons .btn{flex:1}
+&#x20; .action-buttons .btn-primary{min-width:0}
+&#x20; .form-message{min-height:16px}
+}
+
+@media(prefers-reduced-motion\:reduce){
+&#x20; \*,\*:before,\*:after{
+&#x20;   scroll-behavior\:auto!important;
+&#x20;   transition\:none!important;
+&#x20; }
+}
+\</style>
+
+\</head>
+
+\<body>
+
+\<header class="topbar">
+&#x20; \<div class="topbar-inner">
+&#x20;   \<div class="brand">
+&#x20;     \<div class="brand-symbol">TNC\</div>
+&#x20;     \<div>
+&#x20;       \<h1 class="brand-name">TNC NEXUS\</h1>
+&#x20;       \<p class="brand-sub">FUTURE MAINTENANCE SYSTEM\</p>
+&#x20;     \</div>
+&#x20;   \</div>
+
+```
+<div class="top-actions">
+  <div class="connection">
+    <span class="connection-dot" id="dbDot"></span>
+    <span id="dbStatus">CHECKING DATABASE</span>
   </div>
-</header>
 
-<main class="wrap">
+  <button type="button" class="btn btn-outline btn-small"
+    onclick="location.href='./Daily%20Report%20History.html'">
+    ประวัติการซ่อม
+  </button>
+</div>
+```
 
-  <section class="tag" aria-label="ข้อมูลแม่พิมพ์จาก QR Code">
-    <div><div class="k">Customer</div><div class="v" id="tagCustomer">-</div></div>
-    <div><div class="k">Part No.</div><div class="v big" id="tagPart">-</div></div>
-    <div><div class="k">Process</div><div class="v big" id="tagProcess">-</div></div>
-    <div class="tag-state" id="partNotice">กำลังตรวจสอบข้อมูลจาก QR Code...</div>
-  </section>
+&#x20; \</div>
+\</header>
 
-  <form id="reportForm" novalidate>
-    <input type="hidden" id="customer">
-    <input type="hidden" id="part_no">
-    <input type="hidden" id="process">
+\<main class="page">
 
-    <section class="card">
-      <h2><span class="step">1</span>ผู้ซ่อมและวันที่</h2>
+&#x20; \<section class="hero">
+&#x20;   \<div>
+&#x20;     \<div class="hero-kicker">DIE MAINTENANCE / WORKSPACE\</div>
+&#x20;     \<h1>รายงานซ่อมแม่พิมพ์ประจำวัน\</h1>
+&#x20;     \<p>บันทึกและจัดเก็บข้อมูลการบำรุงรักษาแม่พิมพ์เข้าสู่ระบบส่วนกลาง\</p>
+&#x20;   \</div>
+&#x20;   \<div class="hero-code">MODULE / DAILY-001\</div>
+&#x20; \</section>
 
-      <div class="grid">
+&#x20; \<section class="asset-panel">
+&#x20;   \<div class="asset-heading">
+&#x20;     \<div class="asset-heading-title">
+&#x20;       \<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+&#x20;         \<rect x="3" y="3" width="7" height="7" rx="1"/>
+&#x20;         \<rect x="14" y="3" width="7" height="7" rx="1"/>
+&#x20;         \<rect x="3" y="14" width="7" height="7" rx="1"/>
+&#x20;         \<path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 17v4"/>
+&#x20;       \</svg>
+&#x20;       VERIFIED ASSET INFORMATION
+&#x20;     \</div>
+&#x20;     \<span class="asset-badge">QR LINKED\</span>
+&#x20;   \</div>
+
+```
+<div class="asset-grid">
+  <div class="asset-item">
+    <div class="asset-label">CUSTOMER</div>
+    <div class="asset-value" id="tagCustomer">-</div>
+  </div>
+
+  <div class="asset-item">
+    <div class="asset-label">PART NUMBER</div>
+    <div class="asset-value accent" id="tagPart">-</div>
+  </div>
+
+  <div class="asset-item">
+    <div class="asset-label">PROCESS</div>
+    <div class="asset-value accent" id="tagProcess">-</div>
+  </div>
+</div>
+
+<div class="asset-footer" id="partNotice">
+  <span class="asset-status-dot"></span>
+  <span>กำลังตรวจสอบข้อมูล QR Code...</span>
+</div>
+```
+
+&#x20; \</section>
+
+&#x20; \<form id="reportForm" novalidate>
+&#x20;   \<input type="hidden" id="customer">
+&#x20;   \<input type="hidden" id="part_no">
+&#x20;   \<input type="hidden" id="process">
+
+```
+<div class="workspace">
+
+  <div class="form-column">
+
+    <section class="panel">
+      <div class="panel-heading">
+        <span class="panel-number">01</span>
         <div>
-          <label class="l" for="technician">ชื่อผู้ซ่อม</label>
-          <input
-            class="inp"
-            id="technician"
-            type="text"
-            autocomplete="name"
-            placeholder="กรอกชื่อผู้ซ่อม"
-            maxlength="150"
-            required
-          >
-        </div>
-
-        <div>
-          <label class="l" for="report_date">วันที่รายงาน</label>
-          <input class="inp" type="date" id="report_date" required>
+          <h2 class="panel-title">ข้อมูลผู้ปฏิบัติงาน</h2>
+          <p class="panel-description">ระบุผู้รับผิดชอบและวันที่ดำเนินการซ่อม</p>
         </div>
       </div>
 
-      <div class="group-err" id="err_tech">กรุณากรอกชื่อผู้ซ่อม</div>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label" for="technician">ชื่อผู้ซ่อม <span class="required">*</span></label>
+          <input class="input" id="technician" type="text"
+            autocomplete="name" placeholder="กรอกชื่อผู้ปฏิบัติงาน"
+            maxlength="150" required>
+          <div class="error-text" id="err_tech">กรุณากรอกชื่อผู้ซ่อม</div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="report_date">วันที่รายงาน <span class="required">*</span></label>
+          <input class="input" type="date" id="report_date" required>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2><span class="step">2</span>สาเหตุการซ่อม <small>เลือกได้หลายข้อ</small></h2>
-      <div class="chips" id="repairTypes"></div>
+    <section class="panel">
+      <div class="panel-heading">
+        <span class="panel-number">02</span>
+        <div>
+          <h2 class="panel-title">ประเภทงานซ่อม</h2>
+          <p class="panel-description">เลือกประเภทงานที่ดำเนินการ สามารถเลือกได้หลายรายการ</p>
+        </div>
+      </div>
+
+      <div class="option-grid" id="repairTypes"></div>
       <div class="other-box" id="other_repair_types">
-        <input class="inp" placeholder="ระบุสาเหตุการซ่อมอื่นๆ">
+        <input class="input" placeholder="ระบุประเภทงานซ่อมเพิ่มเติม">
       </div>
-      <div class="group-err" id="err_repair_types">กรุณาเลือกอย่างน้อย 1 ข้อ</div>
+      <div class="error-text" id="err_repair_types">กรุณาเลือกประเภทงานซ่อมอย่างน้อย 1 ข้อ</div>
     </section>
 
-    <section class="card">
-      <h2><span class="step">3</span>สาเหตุการเกิดปัญหา <small>เลือกได้หลายข้อ</small></h2>
-      <div class="chips" id="problemCauses"></div>
+    <section class="panel">
+      <div class="panel-heading">
+        <span class="panel-number">03</span>
+        <div>
+          <h2 class="panel-title">สาเหตุการเกิดปัญหา</h2>
+          <p class="panel-description">ระบุสาเหตุที่ตรวจพบจากการตรวจสอบแม่พิมพ์</p>
+        </div>
+      </div>
+
+      <div class="option-grid" id="problemCauses"></div>
       <div class="other-box" id="other_problem_causes">
-        <input class="inp" placeholder="ระบุสาเหตุการเกิดปัญหาอื่นๆ">
+        <input class="input" placeholder="ระบุสาเหตุเพิ่มเติม">
       </div>
     </section>
 
-    <section class="card">
-      <h2><span class="step">4</span>รายละเอียดการซ่อม <small>เลือกได้หลายข้อ</small></h2>
-      <div class="chips" id="repairActions"></div>
+    <section class="panel">
+      <div class="panel-heading">
+        <span class="panel-number">04</span>
+        <div>
+          <h2 class="panel-title">รายละเอียดการแก้ไข</h2>
+          <p class="panel-description">เลือกวิธีการซ่อมและการดำเนินการที่ทำจริง</p>
+        </div>
+      </div>
+
+      <div class="option-grid" id="repairActions"></div>
       <div class="other-box" id="other_repair_actions">
-        <input class="inp" placeholder="ระบุรายละเอียดการซ่อมอื่นๆ">
+        <input class="input" placeholder="ระบุรายละเอียดการแก้ไขเพิ่มเติม">
       </div>
-      <div class="group-err" id="err_repair_actions">กรุณาเลือกอย่างน้อย 1 ข้อ</div>
+      <div class="error-text" id="err_repair_actions">กรุณาเลือกวิธีการแก้ไขอย่างน้อย 1 ข้อ</div>
     </section>
 
-    <section class="card">
-      <h2><span class="step">5</span>เวลาและสถานะงาน</h2>
-
-      <div class="grid">
+    <section class="panel">
+      <div class="panel-heading">
+        <span class="panel-number">05</span>
         <div>
-          <label class="l" for="start_time">เวลาเริ่ม (24 ชม.)</label>
-          <div class="time-row">
-            <input class="inp" id="start_time" inputmode="numeric" maxlength="5" placeholder="08:30" autocomplete="off">
-            <button type="button" class="btn btn-soft btn-sm" data-now="start_time">ตอนนี้</button>
+          <h2 class="panel-title">ระยะเวลาการซ่อม</h2>
+          <p class="panel-description">บันทึกเวลาเริ่มต้นและสิ้นสุดของการดำเนินงาน</p>
+        </div>
+      </div>
+
+      <div class="time-grid">
+        <div class="field">
+          <label class="field-label" for="start_time">เวลาเริ่มต้น</label>
+          <div class="time-control">
+            <input class="input" id="start_time" inputmode="numeric"
+              maxlength="5" placeholder="08:30" autocomplete="off">
+            <button type="button" class="btn btn-soft btn-small" data-now="start_time">ตอนนี้</button>
           </div>
         </div>
 
-        <div>
-          <label class="l" for="end_time">เวลาเสร็จ (24 ชม.)</label>
-          <div class="time-row">
-            <input class="inp" id="end_time" inputmode="numeric" maxlength="5" placeholder="10:15" autocomplete="off">
-            <button type="button" class="btn btn-soft btn-sm" data-now="end_time">ตอนนี้</button>
+        <div class="field">
+          <label class="field-label" for="end_time">เวลาสิ้นสุด</label>
+          <div class="time-control">
+            <input class="input" id="end_time" inputmode="numeric"
+              maxlength="5" placeholder="10:15" autocomplete="off">
+            <button type="button" class="btn btn-soft btn-small" data-now="end_time">ตอนนี้</button>
           </div>
         </div>
+      </div>
 
-        <div>
-          <label class="l" for="duration_minutes">รวมเวลา (นาที)</label>
-          <input class="inp" type="number" id="duration_minutes" min="0" placeholder="คำนวณอัตโนมัติ">
-          <div class="hint">คำนวณจากเวลาเริ่ม–เสร็จ แก้ไขเองได้ รองรับงานข้ามเที่ยงคืน</div>
+      <div class="duration-box">
+        <div class="duration-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/>
+          </svg>
         </div>
-      <div style="margin-top:16px">
-        <label class="l" for="remarks">หมายเหตุ</label>
-        <textarea class="inp" id="remarks" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+        <div class="duration-content">
+          <div class="duration-label">TOTAL REPAIR DURATION</div>
+          <div class="duration-value" id="durationDisplay">— <small>MINUTES</small></div>
+        </div>
+        <input class="duration-input" type="number" id="duration_minutes"
+          min="0" step="1" placeholder="นาที" aria-label="ระยะเวลารวมเป็นนาที">
+      </div>
+
+      <div class="time-help">ระบบคำนวณจากเวลาเริ่มต้นและสิ้นสุดอัตโนมัติ รองรับงานข้ามเที่ยงคืน และสามารถแก้ไขจำนวนนาทีเองได้</div>
+
+      <div style="height:1px;background:var(--line);margin:19px 0"></div>
+
+      <div class="field">
+        <label class="field-label" for="remarks">หมายเหตุ / รายละเอียดเพิ่มเติม</label>
+        <textarea class="input" id="remarks"
+          placeholder="รายละเอียดเพิ่มเติม เช่น อะไหล่ที่เปลี่ยน หรือสิ่งที่ต้องติดตาม"></textarea>
       </div>
     </section>
 
-    <div class="savebar">
-      <div class="msg" id="message" role="status" aria-live="polite"></div>
-      <button type="reset" class="btn btn-soft">ล้างฟอร์ม</button>
-      <button type="submit" class="btn btn-primary" id="saveButton" disabled>บันทึกรายงาน</button>
-    </div>
-  </form>
-</main>
-
-<script>
-const db = window.TNC?.db;
-const CFG = window.TNC_DAILY;
-const $ = id => document.getElementById(id);
-
-const params = new URLSearchParams(location.search);
-const qrPartNo = (params.get("part") || "").trim();
-const qrProcess = (params.get("process") || "").trim();
-
-let currentPartId = null;
-let verifiedProcess = null;
-let isReady = false;
-
-const GROUPS = {
-  repair_types: "repairTypes",
-  problem_causes: "problemCauses",
-  repair_actions: "repairActions"
-};
-
-const CHECK_SVG =
-  '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
-
-function localDate() {
-  const d = new Date();
-  return new Date(
-    d.getTime() - d.getTimezoneOffset() * 60000
-  ).toISOString().slice(0, 10);
-}
-
-function setMsg(text, type = "info") {
-  const m = $("message");
-  m.className = "msg " + type;
-  m.textContent = text;
-}
-
-function setNotice(text, type = "") {
-  const n = $("partNotice");
-  n.className = "tag-state " + type;
-  n.textContent = text;
-}
-
-function esc(v) {
-  return String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-/* ---------- วาดตัวเลือก ---------- */
-
-function renderChips() {
-  Object.entries(GROUPS).forEach(([group, id]) => {
-    const options = CFG?.options?.[group] || [];
-
-    $(id).innerHTML = options.map(o => `
-      <label class="chip">
-        <input
-          type="checkbox"
-          value="${esc(o.value)}"
-          data-group="${group}"
-          ${o.other ? 'data-other="1"' : ""}
-          ${o.exclusive ? 'data-exclusive="1"' : ""}
-        >
-        <span class="box">${CHECK_SVG}</span>
-        ${esc(o.label)}
-      </label>
-    `).join("");
-  });
-}
-
-function getGroupValues(group) {
-  const otherText = $("other_" + group)
-    .querySelector("input").value.trim();
-
-  return [
-    ...$(GROUPS[group]).querySelectorAll("input:checked")
-  ].map(x => {
-    if (x.dataset.other) {
-      return otherText ? x.value + ": " + otherText : x.value;
-    }
-    return x.value;
-  });
-}
-
-document.addEventListener("change", e => {
-  const t = e.target;
-
-  if (!t.matches ||
-      !t.matches('input[type=checkbox][data-group]')) {
-    return;
-  }
-
-  const group = t.dataset.group;
-  const box = $(GROUPS[group]);
-
-  if (t.dataset.exclusive && t.checked) {
-    box.querySelectorAll("input").forEach(x => {
-      if (x !== t) x.checked = false;
-    });
-  } else if (t.checked) {
-    box.querySelectorAll("input[data-exclusive]").forEach(x => {
-      x.checked = false;
-    });
-  }
-
-  const otherOn = !!box.querySelector("input[data-other]:checked");
-
-  $("other_" + group).classList.toggle("show", otherOn);
-
-  if (otherOn) {
-    $("other_" + group).querySelector("input").focus();
-  }
-
-  const err = $("err_" + group);
-  if (err) err.classList.remove("show");
-});
-
-/* ---------- ตรวจ QR กับฐานข้อมูลกลาง ---------- */
-
-function lockForm() {
-  isReady = false;
-  currentPartId = null;
-  verifiedProcess = null;
-  $("saveButton").disabled = true;
-}
-
-async function loadQrData() {
-  lockForm();
-
-  if (!db) {
-    setNotice(
-      "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบ assets/js/supabase.js",
-      "err"
-    );
-    return;
-  }
-
-  if (!qrPartNo || !qrProcess) {
-    setNotice(
-      "QR Code นี้ไม่มี PART หรือ PROCESS กรุณาสแกน QR Code ที่หน้าแม่พิมพ์",
-      "err"
-    );
-    return;
-  }
-
-  $("tagPart").textContent = qrPartNo;
-  $("tagProcess").textContent = qrProcess;
-  $("tagCustomer").textContent = "...";
-
-  setNotice("กำลังตรวจสอบ PART และ PROCESS จากฐานข้อมูลกลาง...");
-
-  try {
-    const { data: part, error: pe } = await db
-      .from("tnc_spare_parts")
-      .select("id,customer,part_no")
-      .eq("part_no", qrPartNo)
-      .maybeSingle();
-
-    if (pe) throw pe;
-
-    if (!part) {
-      throw new Error(
-        "ไม่พบ PART " + qrPartNo + " ในฐานข้อมูลกลาง"
-      );
-    }
-
-    const { data: proc, error: xe } = await db
-      .from("tnc_spare_part_processes")
-      .select("id,process_name")
-      .eq("part_id", part.id)
-      .is("code_id", null)
-      .eq("process_name", qrProcess)
-      .maybeSingle();
-
-    if (xe) throw xe;
-
-    if (!proc) {
-      throw new Error(
-        "Process " + qrProcess +
-        " ไม่ได้ถูกกำหนดให้ PART " + qrPartNo
-      );
-    }
-
-    currentPartId = part.id;
-    verifiedProcess = proc.process_name;
-
-    $("customer").value = part.customer || "";
-    $("part_no").value = part.part_no;
-    $("process").value = proc.process_name;
-
-    $("tagCustomer").textContent = part.customer || "-";
-    $("tagPart").textContent = part.part_no;
-    $("tagProcess").textContent = proc.process_name;
-
-    isReady = true;
-    $("saveButton").disabled = false;
-
-    setNotice(
-      "✓ ตรวจสอบ QR สำเร็จ — พร้อมบันทึกรายงาน",
-      "ok"
-    );
-
-  } catch (err) {
-    console.error("QR verification error:", err);
-
-    lockForm();
-
-    $("tagCustomer").textContent = "-";
-
-    setNotice(
-      "ไม่สามารถใช้ QR นี้ได้: " + err.message,
-      "err"
-    );
-  }
-}
-
-/* ---------- เวลา ---------- */
-
-function normalizeTime(input) {
-  const raw = input.value.trim();
-  let out = "";
-
-  if (raw.includes(":")) {
-    const [h = "", m = ""] = raw.split(":", 2);
-
-    out =
-      h.replace(/\D/g, "").slice(0, 2) +
-      ":" +
-      m.replace(/\D/g, "").slice(0, 2);
-  } else {
-    const d = raw.replace(/\D/g, "").slice(0, 4);
-
-    out = d.length > 2
-      ? d.slice(0, 2) + ":" + d.slice(2)
-      : d;
-  }
-
-  input.value = out;
-}
-
-function validTime(input) {
-  const v = input.value.trim();
-
-  if (!v) {
-    input.setCustomValidity("");
-    return true;
-  }
-
-  const ok = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
-
-  input.setCustomValidity(
-    ok ? "" : "เวลาไม่ถูกต้อง กรอกเป็น HH:MM เช่น 08:30 หรือ 17:45"
-  );
-
-  return ok;
-}
-
-function calcDuration() {
-  const s = $("start_time");
-  const e = $("end_time");
-
-  if (!s.value || !e.value ||
-      !validTime(s) || !validTime(e)) {
-    $("duration_minutes").value = "";
-    return;
-  }
-
-  const [sh, sm] = s.value.split(":").map(Number);
-  const [eh, em] = e.value.split(":").map(Number);
-
-  let a = sh * 60 + sm;
-  let b = eh * 60 + em;
-
-  if (b < a) b += 1440;
-
-  $("duration_minutes").value = b - a;
-}
-
-["start_time", "end_time"].forEach(id => {
-  const el = $(id);
-
-  el.addEventListener("input", () => {
-    normalizeTime(el);
-    validTime(el);
-    calcDuration();
-  });
-
-  el.addEventListener("blur", () => {
-    validTime(el);
-    calcDuration();
-  });
-});
-
-document.querySelectorAll("[data-now]").forEach(b => {
-  b.addEventListener("click", () => {
-    const d = new Date();
-    const el = $(b.dataset.now);
-
-    el.value =
-      String(d.getHours()).padStart(2, "0") +
-      ":" +
-      String(d.getMinutes()).padStart(2, "0");
-
-    calcDuration();
-  });
-});
-
-/* ---------- ล้างข้อมูล ---------- */
-
-function clearRepairData() {
-  [
-    "start_time",
-    "end_time",
-    "duration_minutes",
-    "remarks"
-  ].forEach(id => {
-    $(id).value = "";
-  });
-
-  $("is_completed").checked = false;
-
-  document.querySelectorAll(
-    ".chip input[data-group]"
-  ).forEach(x => {
-    x.checked = false;
-  });
-
-  document.querySelectorAll(".other-box").forEach(b => {
-    b.classList.remove("show");
-    b.querySelector("input").value = "";
-  });
-
-  document.querySelectorAll(".group-err").forEach(x => {
-    x.classList.remove("show");
-  });
-}
-
-$("reportForm").addEventListener("reset", e => {
-  if (!confirm("ล้างข้อมูลที่กรอกทั้งหมดในฟอร์มนี้ใช่หรือไม่?")) {
-    e.preventDefault();
-    return;
-  }
-
-  setTimeout(() => {
-    clearRepairData();
-
-    $("report_date").value = localDate();
-    $("technician").value = "";
-
-    setMsg("");
-  }, 0);
-});
-
-/* ---------- บันทึกรายงาน ---------- */
-
-$("reportForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!validTime($("start_time")) ||
-      !validTime($("end_time"))) {
-    $("reportForm").reportValidity();
-    return;
-  }
-
-  if (!isReady || !currentPartId || !verifiedProcess) {
-    setMsg(
-      "QR Code ยังไม่ได้รับการตรวจสอบ ไม่สามารถบันทึกได้",
-      "err"
-    );
-    return;
-  }
-
-  const tech = $("technician").value.trim();
-  const types = getGroupValues("repair_types");
-  const acts = getGroupValues("repair_actions");
-
-  let firstBad = null;
-
-  const flag = (id, bad) => {
-    $(id).classList.toggle("show", bad);
-
-    if (bad && !firstBad) {
-      firstBad = $(id);
-    }
-  };
-
-  flag("err_tech", !tech);
-  flag("err_repair_types", !types.length);
-  flag("err_repair_actions", !acts.length);
-
-  if (firstBad) {
-    setMsg("กรุณากรอกข้อมูลที่จำเป็นให้ครบ", "err");
-
-    firstBad.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
-    return;
-  }
-
-  if (!db) {
-    setMsg("ไม่พบการเชื่อมต่อฐานข้อมูล", "err");
-    return;
-  }
-
-  const btn = $("saveButton");
-
-  btn.disabled = true;
-  btn.textContent = "กำลังบันทึก...";
-  setMsg("");
-
-  try {
-    const { data: check, error: ce } = await db
-      .from("tnc_spare_part_processes")
-      .select("id")
-      .eq("part_id", currentPartId)
-      .is("code_id", null)
-      .eq("process_name", verifiedProcess)
-      .maybeSingle();
-
-    if (ce) throw ce;
-
-    if (!check) {
-      throw new Error(
-        "Process นี้ไม่มีอยู่ในฐานข้อมูลแล้ว กรุณาตรวจสอบ QR"
-      );
-    }
-
-    const payload = {
-      report_date: $("report_date").value,
-      customer: $("customer").value.trim(),
-      part_no: $("part_no").value.trim(),
-      process: verifiedProcess,
-
-      repair_types: types,
-      problem_causes: getGroupValues("problem_causes"),
-      repair_actions: acts,
-
-      technician: tech,
-
-      start_time: $("start_time").value || null,
-      end_time: $("end_time").value || null,
-
-      duration_minutes: Number(
-        $("duration_minutes").value || 0
-      ),
-
-      is_completed: $("is_completed").checked,
-
-      remarks: $("remarks").value.trim() || null
-    };
-
-    const { error } = await db
-      .from("die_maintenance_reports")
-      .insert(payload);
-
-    if (error) throw error;
-
-    setMsg("✓ บันทึกรายงานเรียบร้อยแล้ว", "ok");
-
-    clearRepairData();
-
-    $("report_date").value = localDate();
-    $("technician").value = "";
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-
-  } catch (err) {
-    console.error("Save report error:", err);
-
-    setMsg(
-      "บันทึกไม่สำเร็จ: " + err.message,
-      "err"
-    );
-
-  } finally {
-    btn.disabled = !isReady;
-    btn.textContent = "บันทึกรายงาน";
-  }
-});
-
-/* ---------- เริ่มต้น ---------- */
-
-renderChips();
-
-$("report_date").value = localDate();
-$("report_date").max = localDate();
-
-loadQrData();
-</script>
-
-<script src="./assets/js/tnc-portal.js"></script>
-</body>
-</html>
+  </div>
+
+  <aside class="side-column">
+
+    <section class="side-panel">
+      <h3 class="side-title">WORKFLOW OVERVIEW</h3>
+
+      <div class="workflow">
+        <div class="workflow-row">
+          <span class="workflow-index">01</span>
+          <div class="workflow-copy">
+            <strong>QR Verification</strong>
+            <span>ตรวจสอบแม่พิมพ์จาก QR</span>
+          </div>
+        </div>
+
+        <div class="workflow-row">
+          <span class="workflow-index">02</span>
+          <div class="workflow-copy">
+            <strong>Repair Classification</strong>
+            <span>บันทึกประเภทและสาเหตุ</span>
+          </div>
+        </div>
+
+        <div class="workflow-row">
+          <span class="workflow-index">03</span>
+          <div class="workflow-copy">
+            <strong>Repair Execution</strong>
+            <span>ระบุวิธีการแก้ไข</span>
+          </div>
+        </div>
+
+        <div class="workflow-row">
+          <span class="workflow-index">04</span>
+          <div class="workflow-copy">
+            <strong>Time Tracking</strong>
+            <span>บันทึกเวลาการซ่อม</span>
+          </div>
+        </div>
+
+        <div class="workflow-row">
+          <span class="workflow-index">05</span>
+          <div class="workflow-copy">
+            <strong>Database Record</strong>
+            <span>บันทึกลงฐานข้อมูลกลาง</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="side-panel">
+      <h3 class="side-title">DATA INTEGRITY</h3>
+
+      <div class="side-info">
+        <strong>QR VALIDATION</strong><br>
+        ระบบตรวจสอบ Part No. และ Process กับฐานข้อมูลก่อนอนุญาตให้บันทึก
+      </div>
+
+      <div class="side-rule"></div>
+
+      <div class="side-info">
+        <strong>DATABASE</strong><br>
+        ข้อมูลจะถูกจัดเก็บในตาราง Daily Maintenance Reports ของ TNC
+      </div>
+
+      <div class="side-rule"></div>
+
+      <div class="side-info">
+        <strong>RECORD SECURITY</strong><br>
+        ป้องกันการกดบันทึกซ้ำระหว่างระบบกำลังส่งข้อมูล
+      </div>
+    </section>
+
+  </aside>
+</div>
+
+<div class="action-bar">
+  <div class="form-message" id="message" role="status" aria-live="polite"></div>
+
+  <div class="action-buttons">
+    <button type="reset" class="btn btn-soft">ล้างฟอร์ม</button>
+    <button type="submit" class="btn btn-primary" id="saveButton" disabled>
+      บันทึกรายงาน
+    </button>
+  </div>
+</div>
+```
+
+&#x20; \</form>
+
+&#x20; \<footer class="footer">TNC NEXUS · DIE MAINTENANCE DEPARTMENT\</footer> \</main>
+
+\<script> const db = window\.TNC?.db; const CFG = window\.TNC_DAILY; const $ = id => document.getElementById(id);  const params = new URLSearchParams(location.search); const qrPartNo = (params.get("part") || "").trim(); const qrProcess = (params.get("process") || "").trim();  let currentPartId = null; let verifiedProcess = null; let isReady = false; let isSaving = false;  const GROUPS = {   repair_types:"repairTypes",   problem_causes:"problemCauses",   repair_actions:"repairActions" };  const CHECK_SVG =   '\<svg viewBox="0 0 16 16">\<path d="M3 8.5l3.2 3.2L13 5"/>\</svg>';  function localDate(){   const d = new Date();   return new Date(     d.getTime() - d.getTimezoneOffset() \* 60000   ).toISOString().slice(0,10); }  function setMsg(text,type=""){   const m = $("message");   m.className = "form-message " + type;   m.textContent = text; }  function setNotice(text,type=""){   const n = $("partNotice");   n.className = "asset-footer " + type;   n.replaceChildren();    const dot = document.createElement("span");   dot.className = "asset-status-dot";    const label = document.createElement("span");   label.textContent = text;    n.append(dot,label); }  function setDbStatus(online){   $("dbDot").className = "connection-dot " + (online ? "online" : "offline");   $("dbStatus").textContent = online     ? "DATABASE CONNECTED"     : "DATABASE UNAVAILABLE"; }  function esc(v){   return String(v ?? "").replace(/[&<>"']/g,c=>({     "&":"\&amp;",     "<":"\&lt;",     ">":"\&gt;",     '"':"\&quot;",     "'":"\&#39;"   }[c])); }  /\* ---------- Render option groups ---------- \*/  function renderChips(){   Object.entries(GROUPS).forEach(([group,id])=>{     const options = CFG?.options?.[group] || [];      $(id).innerHTML = options.map(o=>\`       \<label class="choice">         \<input           type="checkbox"           value="${esc(o.value)}"           data-group="${group}"           ${o.other ? 'data-other="1"' : ""}           ${o.exclusive ? 'data-exclusive="1"' : ""}         >         \<span class="choice-box">${CHECK_SVG}\</span>         ${esc(o.label)}       \</label>     \`).join("");   }); }  function getGroupValues(group){   const otherText = $("other\_" + group)     .querySelector("input").value.trim();    return [     ...$(GROUPS[group]).querySelectorAll("input\:checked")   ].map(x=>{     if(x.dataset.other){       return otherText ? x.value + ": " + otherText : x.value;     }     return x.value;   }); }  document.addEventListener("change",e=>{   const t = e.target;    if(!t.matches('input[type="checkbox"][data-group]')) return;    const group = t.dataset.group;   const box = $(GROUPS[group]);    if(t.dataset.exclusive && t.checked){     box.querySelectorAll("input").forEach(x=>{       if(x !== t) x.checked = false;     });   }else if(t.checked){     box.querySelectorAll("input[data-exclusive]").forEach(x=>{       x.checked = false;     });   }    const otherOn = !!box.querySelector("input[data-other]\:checked");   $("other\_" + group).classList.toggle("show",otherOn);    if(otherOn){     $("other\_" + group).querySelector("input").focus();   }    const err = $("err\_" + group);   if(err) err.classList.remove("show"); });  /\* ---------- QR verification ---------- \*/  function lockForm(){   isReady = false;   currentPartId = null;   verifiedProcess = null;   $("saveButton").disabled = true; }  async function loadQrData(){   lockForm();   setDbStatus(!!db);    if(!db){     setNotice(       "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบ assets/js/supabase.js",       "err"     );     return;   }    if(!qrPartNo || !qrProcess){     setNotice(       "QR Code นี้ไม่มี PART หรือ PROCESS กรุณาสแกน QR Code จากหน้าแม่พิมพ์",       "err"     );     return;   }    $("tagPart").textContent = qrPartNo;   $("tagProcess").textContent = qrProcess;   $("tagCustomer").textContent = "...";    setNotice("กำลังตรวจสอบ PART และ PROCESS จากฐานข้อมูลกลาง...");    try{     const {data\:part,error\:pe} = await db       .from("tnc_spare_parts")       .select("id,customer,part_no")       .eq("part_no",qrPartNo)       .maybeSingle();      if(pe) throw pe;      if(!part){       throw new Error("ไม่พบ PART " + qrPartNo + " ในฐานข้อมูลกลาง");     }      const {data\:proc,error\:xe} = await db       .from("tnc_spare_part_processes")       .select("id,process_name")       .eq("part_id",part.id)       .is("code_id",null)       .eq("process_name",qrProcess)       .maybeSingle();      if(xe) throw xe;      if(!proc){       throw new Error(         "Process " + qrProcess +         " ไม่ได้ถูกกำหนดให้ PART " + qrPartNo       );     }      currentPartId = part.id;     verifiedProcess = proc.process_name;      $("customer").value = part.customer || "";     $("part_no").value = part.part_no;     $("process").value = proc.process_name;      $("tagCustomer").textContent = part.customer || "-";     $("tagPart").textContent = part.part_no;     $("tagProcess").textContent = proc.process_name;      isReady = true;     $("saveButton").disabled = false;      setNotice("ตรวจสอบ QR สำเร็จ — พร้อมบันทึกรายงาน","ok");    }catch(err){     console.error("QR verification error:",err);      lockForm();     $("tagCustomer").textContent = "-";      setNotice("ไม่สามารถใช้ QR นี้ได้: " + err.message,"err");   } }  /\* ---------- Time tracking ---------- \*/  function normalizeTime(input){   const raw = input.value.trim();   let out = "";    if(raw\.includes(":")){     const [h="",m=""] = raw\.split(":",2);      out =       h.replace(/\D/g,"").slice(0,2) +       ":" +       m.replace(/\D/g,"").slice(0,2);   }else{     const d = raw\.replace(/\D/g,"").slice(0,4);      out = d.length > 2       ? d.slice(0,2) + ":" + d.slice(2)       : d;   }    input.value = out; }  function validTime(input){   const v = input.value.trim();    if(!v){     input.setCustomValidity("");     return true;   }    const ok = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);    input.setCustomValidity(     ok ? "" : "เวลาไม่ถูกต้อง กรอกเป็น HH\:MM เช่น 08:30 หรือ 17:45"   );    return ok; }  function updateDurationDisplay(){   const value = $("duration_minutes").value;   $("durationDisplay").innerHTML = value !== ""     ? \`${Number(value).toLocaleString("th-TH")} \<small>MINUTES\</small>\`     : \`— \<small>MINUTES\</small>\`; }  function calcDuration(){   const s = $("start_time");   const e = $("end_time");    if(!s.value || !e.value || !validTime(s) || !validTime(e)){     $("duration_minutes").value = "";     updateDurationDisplay();     return;   }    const [sh,sm] = s.value.split(":").map(Number);   const [eh,em] = e.value.split(":").map(Number);    let a = sh \* 60 + sm;   let b = eh \* 60 + em;    if(b < a) b += 1440;    $("duration_minutes").value = b - a;   updateDurationDisplay(); }  ["start_time","end_time"].forEach(id=>{   const el = $(id);    el.addEventListener("input",()=>{     normalizeTime(el);     validTime(el);     calcDuration();   });    el.addEventListener("blur",()=>{     validTime(el);     calcDuration();   }); });  $("duration_minutes").addEventListener("input",updateDurationDisplay);  document.querySelectorAll("[data-now]").forEach(b=>{   b.addEventListener("click",()=>{     const d = new Date();     const el = $(b.dataset.now);      el.value =       String(d.getHours()).padStart(2,"0") +       ":" +       String(d.getMinutes()).padStart(2,"0");      validTime(el);     calcDuration();   }); });  /\* ---------- Clear form ---------- \*/  function clearRepairData(){   [     "start_time",     "end_time",     "duration_minutes",     "remarks"   ].forEach(id=>{     $(id).value = "";   });    document.querySelectorAll(     '.choice input[data-group]'   ).forEach(x=>{     x.checked = false;   });    document.querySelectorAll(".other-box").forEach(b=>{     b.classList.remove("show");     b.querySelector("input").value = "";   });    document.querySelectorAll(".error-text").forEach(x=>{     x.classList.remove("show");   });    $("start_time").setCustomValidity("");   $("end_time").setCustomValidity("");    updateDurationDisplay(); }  $("reportForm").addEventListener("reset",e=>{   if(isSaving || !confirm("ล้างข้อมูลที่กรอกทั้งหมดในฟอร์มนี้ใช่หรือไม่?")){     e.preventDefault();     return;   }    setTimeout(()=>{     clearRepairData();      $("report_date").value = localDate();     $("technician").value = "";      setMsg("");   },0); });  /\* ---------- Save report ---------- \*/  $("reportForm").addEventListener("submit",async e=>{   e.preventDefault();    if(isSaving) return;    if(!validTime($("start_time")) || !validTime($("end_time"))){     $("reportForm").reportValidity();     return;   }    if(!isReady || !currentPartId || !verifiedProcess){     setMsg("QR Code ยังไม่ได้รับการตรวจสอบ ไม่สามารถบันทึกได้","err");     return;   }    const tech = $("technician").value.trim();   const types = getGroupValues("repair_types");   const acts = getGroupValues("repair_actions");    let firstBad = null;    const flag = (id,bad)=>{     $(id).classList.toggle("show",bad);     if(bad && !firstBad) firstBad = $(id);   };    flag("err_tech",!tech);   flag("err_repair_types",!types.length);   flag("err_repair_actions",!acts.length);    if(!$("report_date").value){     $("report_date").focus();     setMsg("กรุณาเลือกวันที่รายงาน","err");     return;   }    if(firstBad){     setMsg("กรุณากรอกข้อมูลที่จำเป็นให้ครบ","err");      firstBad.scrollIntoView({       behavior:"smooth",       block:"center"     });      return;   }    const duration = $("duration_minutes").value;    if(duration !== "" && (!Number.isInteger(Number(duration)) || Number(duration) < 0)){     $("duration_minutes").focus();     setMsg("ระยะเวลาต้องเป็นจำนวนนาทีตั้งแต่ 0 ขึ้นไป","err");     return;   }    if(!db){     setMsg("ไม่พบการเชื่อมต่อฐานข้อมูล","err");     return;   }    isSaving = true;    const btn = $("saveButton");   btn.disabled = true;   btn.textContent = "กำลังบันทึก...";   setMsg("");    try{     const {data\:check,error\:ce} = await db       .from("tnc_spare_part_processes")       .select("id")       .eq("part_id",currentPartId)       .is("code_id",null)       .eq("process_name",verifiedProcess)       .maybeSingle();      if(ce) throw ce;      if(!check){       throw new Error(         "Process นี้ไม่มีอยู่ในฐานข้อมูลแล้ว กรุณาตรวจสอบ QR"       );     }      const payload = {       report_date:$("report_date").value,       customer:$("customer").value.trim(),       part_no:$("part_no").value.trim(),       process\:verifiedProcess,        repair_types\:types,       problem_causes\:getGroupValues("problem_causes"),       repair_actions\:acts,        technician\:tech,        start_time:$("start_time").value || null,       end_time:$("end_time").value || null,        duration_minutes\:Number(duration || 0),        remarks:$("remarks").value.trim() || null     };      const {error} = await db       .from("die_maintenance_reports")       .insert(payload);      if(error) throw error;      setMsg("บันทึกรายงานเรียบร้อยแล้ว","ok");      clearRepairData();      $("report_date").value = localDate();     $("technician").value = "";      window\.scrollTo({       top:0,       behavior:"smooth"     });    }catch(err){     console.error("Save report error:",err);     setMsg("บันทึกไม่สำเร็จ: " + err.message,"err");    }finally{     isSaving = false;     btn.disabled = !isReady;     btn.textContent = "บันทึกรายงาน";   } });  /\* ---------- Initialize ---------- \*/  renderChips();  $("report_date").value = localDate(); $("report_date").max = localDate();  updateDurationDisplay(); setDbStatus(!!db); loadQrData(); \</script>
+
+\</body> \</html>
