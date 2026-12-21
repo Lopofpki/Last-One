@@ -1,415 +1,217 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#eef2f7">
-<title>TNC | Daily Maintenance Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2238">
+<title>Daily Maintenance Report | TNC</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./assets/js/supabase.js"></script>
+<script src="./assets/js/tnc-daily-options.js"></script>
 
+<link rel="stylesheet" href="./assets/css/tnc-daily.css">
 <link rel="stylesheet" href="./assets/css/tnc-portal.css">
-<link rel="stylesheet" href="./assets/css/tnc-daily-report.css">
 </head>
 
-<body class="dr-page">
+<body>
 
-<header class="dr-header">
-  <div class="dr-shell dr-header-inner">
-    <div class="dr-brand">
-      <div class="dr-brand-mark">TNC</div>
-      <div class="dr-brand-copy">
-        <p class="dr-brand-name">TNC NEXUS</p>
-        <p class="dr-brand-sub">FUTURE MAINTENANCE SYSTEM</p>
+<header class="tnc-head">
+  <div class="tnc-head-in">
+    <div class="tnc-brand">
+      <div class="tnc-mark">TNC</div>
+      <div>
+        <h1>รายงานซ่อมแม่พิมพ์ประจำวัน</h1>
+        <p>Mold Daily Maintenance Report · Die Maintenance Department</p>
       </div>
     </div>
 
-    <a class="dr-history-link" href="./Daily%20Report%20History.html">
-      <span class="dr-history-icon" aria-hidden="true">↗</span>
-      <span>REPORT HISTORY</span>
-    </a>
+    <div class="head-actions">
+      <button type="button" class="btn btn-ghost btn-sm"
+        onclick="location.href='./Daily%20Report%20History.html'">
+        ดูประวัติการซ่อม
+      </button>
+    </div>
   </div>
 </header>
 
-<main class="dr-shell dr-main">
+<main class="wrap">
 
-  <section class="dr-hero">
+  <section class="tag" aria-label="ข้อมูลแม่พิมพ์จาก QR Code">
     <div>
-      <p class="dr-eyebrow">DIE MAINTENANCE / DAILY LOG</p>
-      <h1 class="dr-title">รายงานซ่อมแม่พิมพ์ประจำวัน</h1>
-      <p class="dr-description">
-        บันทึกรายละเอียดการซ่อมและตรวจสอบข้อมูล PART จาก QR Code
-      </p>
-    </div>
-  </section>
-
-  <!-- QR ASSET INFORMATION -->
-  <section class="dr-asset" aria-label="QR Code asset information">
-
-    <div class="dr-asset-cell">
-      <span class="dr-asset-label">CUSTOMER</span>
-      <strong class="dr-asset-value" id="customerDisplay">กำลังตรวจสอบ...</strong>
+      <div class="k">Customer</div>
+      <div class="v" id="tagCustomer">-</div>
     </div>
 
-    <div class="dr-asset-cell part">
-      <span class="dr-asset-label">PART NUMBER</span>
-      <strong class="dr-asset-value" id="partDisplay">กำลังตรวจสอบ...</strong>
+    <div>
+      <div class="k">Part No.</div>
+      <div class="v big" id="tagPart">-</div>
     </div>
 
-    <div class="dr-asset-cell">
-      <span class="dr-asset-label">PROCESS</span>
-      <strong class="dr-asset-value" id="processDisplay">กำลังตรวจสอบ...</strong>
+    <div>
+      <div class="k">Process</div>
+      <div class="v big" id="tagProcess">-</div>
     </div>
 
-    <div class="dr-asset-state" id="partNotice" role="status" aria-live="polite">
+    <div class="tag-state" id="partNotice">
       กำลังตรวจสอบข้อมูลจาก QR Code...
     </div>
   </section>
 
-  <form id="reportForm" autocomplete="off">
+  <form id="reportForm" novalidate>
 
-    <!-- 01 PART INFORMATION -->
-    <section class="dr-card">
+    <input type="hidden" id="customer">
+    <input type="hidden" id="part_no">
+    <input type="hidden" id="process">
 
-      <div class="dr-card-heading">
-        <span class="dr-step">01</span>
-        <div class="dr-heading-copy">
-          <h2 class="dr-heading-title">ข้อมูล PART</h2>
-          <span class="dr-heading-sub">PART INFORMATION</span>
+    <section class="card">
+      <h2><span class="step">1</span>ผู้ซ่อมและวันที่</h2>
+
+      <div class="grid">
+        <div>
+          <label class="l" for="technician">ชื่อผู้ซ่อม</label>
+          <input class="inp" id="technician"
+            type="text" autocomplete="name"
+            placeholder="กรอกชื่อผู้ซ่อม"
+            maxlength="150" required>
+        </div>
+
+        <div>
+          <label class="l" for="report_date">วันที่รายงาน</label>
+          <input class="inp" type="date"
+            id="report_date" required>
         </div>
       </div>
 
-      <div class="dr-grid">
+      <div class="group-err" id="err_tech">
+        กรุณากรอกชื่อผู้ซ่อม
+      </div>
+    </section>
 
-        <div class="dr-field">
-          <label class="dr-label" for="report_date">
-            วันที่รายงาน <span class="dr-required">*</span>
-          </label>
-          <input class="dr-input" type="date" id="report_date" required>
-        </div>
+    <section class="card">
+      <h2><span class="step">2</span>สาเหตุการซ่อม <small>เลือกได้หลายข้อ</small></h2>
+      <div class="chips" id="repairTypes"></div>
 
-        <div class="dr-field">
-          <label class="dr-label" for="customer">Customer</label>
-          <input class="dr-input" type="text" id="customer"
-                 placeholder="Customer" readonly required>
-        </div>
+      <div class="other-box" id="other_repair_types">
+        <input class="inp" placeholder="ระบุสาเหตุการซ่อมอื่นๆ">
+      </div>
 
-        <div class="dr-field">
-          <label class="dr-label" for="part_no">Part No.</label>
-          <input class="dr-input" type="text" id="part_no"
-                 placeholder="Part Number" readonly required>
-          <div class="dr-hint">กำหนดจาก QR Code ไม่สามารถแก้ไขได้</div>
-        </div>
+      <div class="group-err" id="err_repair_types">
+        กรุณาเลือกอย่างน้อย 1 ข้อ
+      </div>
+    </section>
 
-        <div class="dr-field">
-          <label class="dr-label" for="process">Process</label>
-          <input class="dr-input" type="text" id="process"
-                 placeholder="Process" readonly required>
-          <div class="dr-hint" id="processNote">
-            กำหนดจาก QR Code ไม่สามารถแก้ไขได้
+    <section class="card">
+      <h2><span class="step">3</span>สาเหตุการเกิดปัญหา <small>เลือกได้หลายข้อ</small></h2>
+      <div class="chips" id="problemCauses"></div>
+
+      <div class="other-box" id="other_problem_causes">
+        <input class="inp" placeholder="ระบุสาเหตุการเกิดปัญหาอื่นๆ">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span>รายละเอียดการซ่อม <small>เลือกได้หลายข้อ</small></h2>
+      <div class="chips" id="repairActions"></div>
+
+      <div class="other-box" id="other_repair_actions">
+        <input class="inp" placeholder="ระบุรายละเอียดการซ่อมอื่นๆ">
+      </div>
+
+      <div class="group-err" id="err_repair_actions">
+        กรุณาเลือกอย่างน้อย 1 ข้อ
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">5</span>เวลาและสถานะงาน</h2>
+
+      <div class="grid">
+        <div>
+          <label class="l" for="start_time">เวลาเริ่ม (24 ชม.)</label>
+          <div class="time-row">
+            <input class="inp" id="start_time"
+              inputmode="numeric" maxlength="5"
+              placeholder="08:30" autocomplete="off">
+
+            <button type="button" class="btn btn-soft btn-sm"
+              data-now="start_time">ตอนนี้</button>
           </div>
         </div>
 
-      </div>
-    </section>
+        <div>
+          <label class="l" for="end_time">เวลาเสร็จ (24 ชม.)</label>
+          <div class="time-row">
+            <input class="inp" id="end_time"
+              inputmode="numeric" maxlength="5"
+              placeholder="10:15" autocomplete="off">
 
-    <!-- 02 REPAIR TYPE -->
-    <section class="dr-card">
-
-      <div class="dr-card-heading">
-        <span class="dr-step">02</span>
-        <div class="dr-heading-copy">
-          <h2 class="dr-heading-title">ประเภทงานซ่อม</h2>
-          <span class="dr-heading-sub">REPAIR TYPE</span>
-        </div>
-      </div>
-
-      <div class="dr-options" id="repairTypes">
-
-        <label class="dr-option">
-          <input type="checkbox" value="ครีบ">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>ครีบ</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="ค่าNG ,JIG NG">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>ค่าNG ,JIG NG</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="อะไหล่ชำรุด">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>อะไหล่ชำรุด</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="รอย">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>รอย</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="Guide หัก,Guide ติด">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>Guide หัก,Guide ติด</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="อื่นๆ">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>อื่นๆ</span>
-        </label>
-
-      </div>
-    </section>
-
-    <!-- 03 PROBLEM CAUSE -->
-    <section class="dr-card">
-
-      <div class="dr-card-heading">
-        <span class="dr-step">03</span>
-        <div class="dr-heading-copy">
-          <h2 class="dr-heading-title">สาเหตุการเกิดปัญหา</h2>
-          <span class="dr-heading-sub">PROBLEM CAUSE</span>
-        </div>
-      </div>
-
-      <div class="dr-options" id="problemCauses">
-
-        <label class="dr-option">
-          <input type="checkbox" value="Punch แตก,หัก,บิ่น">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>Punch แตก,หัก,บิ่น</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="DIE แตก,หัก,บิ่น">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>DIE แตก,หัก,บิ่น</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="ปั้มซ้ำ">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>ปั้มซ้ำ</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="วางไม่ตรงGUIDE">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>วางไม่ตรงGUIDE</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="ไม่มี">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>ไม่มี</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="อื่นๆ">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>อื่นๆ</span>
-        </label>
-
-      </div>
-    </section>
-
-    <!-- 04 REPAIR ACTION -->
-    <section class="dr-card">
-
-      <div class="dr-card-heading">
-        <span class="dr-step">04</span>
-        <div class="dr-heading-copy">
-          <h2 class="dr-heading-title">รายละเอียดการแก้ไข</h2>
-          <span class="dr-heading-sub">REPAIR ACTION</span>
-        </div>
-      </div>
-
-      <div class="dr-options" id="repairActions">
-
-        <label class="dr-option">
-          <input type="checkbox" value="เปลี่ยนของใหม่">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>เปลี่ยนอะไหล่ใหม่</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="ถอดล้าง+ปรับระดับ">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>ปรับ Insert</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="เปลี่ยนเม็ด">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>Grinding Punch</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="ล้างทำความสะอาด">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>Grinding DIE</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="เปลี่ยนแหวนรอง">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>เชื่อม Insert Punch</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="เปลี่ยนขอบพลาสติก">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>เชื่อม Insert DIE</span>
-        </label>
-
-        <label class="dr-option">
-          <input type="checkbox" value="อื่นๆ - ระบุ">
-          <span class="dr-option-mark" aria-hidden="true"></span>
-          <span>อื่นๆ - ระบุ</span>
-        </label>
-
-      </div>
-    </section>
-
-    <!-- 05 REPAIR INFORMATION -->
-    <section class="dr-card">
-
-      <div class="dr-card-heading">
-        <span class="dr-step">05</span>
-        <div class="dr-heading-copy">
-          <h2 class="dr-heading-title">ข้อมูลการซ่อม</h2>
-          <span class="dr-heading-sub">MAINTENANCE DETAILS</span>
-        </div>
-      </div>
-
-      <div class="dr-grid">
-
-        <div class="dr-field">
-          <label class="dr-label" for="technician">ผู้ซ่อม</label>
-          <input class="dr-input" type="text" id="technician"
-                 placeholder="ชื่อผู้ซ่อม">
-        </div>
-
-        <div class="dr-field">
-          <label class="dr-label" for="start_time">
-            เวลาเริ่ม <span class="dr-required">*</span>
-          </label>
-          <input
-            class="dr-input dr-time-input"
-            type="text"
-            id="start_time"
-            inputmode="numeric"
-            maxlength="5"
-            placeholder="HH:MM"
-            autocomplete="off"
-            aria-describedby="timeHint"
-          >
-        </div>
-
-        <div class="dr-field">
-          <label class="dr-label" for="end_time">
-            เวลาสิ้นสุด <span class="dr-required">*</span>
-          </label>
-          <input
-            class="dr-input dr-time-input"
-            type="text"
-            id="end_time"
-            inputmode="numeric"
-            maxlength="5"
-            placeholder="HH:MM"
-            autocomplete="off"
-            aria-describedby="timeHint"
-          >
-        </div>
-
-        <div class="dr-field">
-          <label class="dr-label" for="duration_minutes">รวมเวลาซ่อม</label>
-          <div class="dr-duration-wrap">
-            <input class="dr-input" type="number" id="duration_minutes"
-                   min="0" step="1" placeholder="คำนวณอัตโนมัติ">
-            <span class="dr-duration-unit">MIN</span>
-          </div>
-          <div class="dr-hint">
-            คำนวณจากเวลาเริ่มและเวลาสิ้นสุด สามารถแก้ไขได้
+            <button type="button" class="btn btn-soft btn-sm"
+              data-now="end_time">ตอนนี้</button>
           </div>
         </div>
 
+        <div>
+          <label class="l" for="duration_minutes">รวมเวลา (นาที)</label>
+          <input class="inp" type="number"
+            id="duration_minutes" min="0"
+            placeholder="คำนวณอัตโนมัติ">
+
+          <div class="hint">
+            คำนวณจากเวลาเริ่ม–เสร็จ แก้ไขเองได้ รองรับงานข้ามเที่ยงคืน
+          </div>
+        </div>
       </div>
 
-      <div class="dr-hint" id="timeHint" style="margin-top:12px">
-        ระบบเวลา 24 ชั่วโมง เช่น 08:30 หรือ 14:45
-        สามารถพิมพ์ 0830 แล้วระบบจัดรูปแบบให้อัตโนมัติ
-        รองรับงานซ่อมข้ามเที่ยงคืน
+      <div style="margin-top:16px">
+        <label class="l" for="remarks">หมายเหตุ</label>
+        <textarea class="inp" id="remarks"
+          placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
       </div>
-
-      <div class="dr-field" style="margin-top:19px">
-        <label class="dr-label" for="remarks">
-          หมายเหตุ / รายละเอียดเพิ่มเติม
-        </label>
-        <textarea class="dr-input dr-textarea" id="remarks"
-                  placeholder="บันทึกรายละเอียดเพิ่มเติม..."></textarea>
-      </div>
-
     </section>
 
-    <!-- ACTIONS -->
-    <section class="dr-card dr-actions-card">
+    <div class="savebar">
+      <div class="msg" id="message" role="status" aria-live="polite"></div>
 
-      <div class="dr-actions">
+      <button type="reset" class="btn btn-soft">
+        ล้างฟอร์ม
+      </button>
 
-        <button type="submit" class="dr-btn dr-btn-primary"
-                id="saveButton" disabled>
-          <span aria-hidden="true">✓</span>
-          SAVE REPORT
-        </button>
-
-        <button type="reset" class="dr-btn dr-btn-secondary">
-          CLEAR FORM
-        </button>
-
-        <a class="dr-btn dr-btn-history"
-           href="./Daily%20Report%20History.html">
-          VIEW HISTORY
-        </a>
-
-      </div>
-
-      <div class="dr-message" id="message"
-           role="status" aria-live="polite"></div>
-
-    </section>
+      <button type="submit" class="btn btn-primary"
+        id="saveButton" disabled>
+        บันทึกรายงาน
+      </button>
+    </div>
 
   </form>
-
-  <footer class="dr-footer">
-    TNC NEXUS · DIE MAINTENANCE DEPARTMENT
-  </footer>
-
 </main>
 
 <script>
-"use strict";
-
-/* =========================================================
-   TNC DAILY REPORT
-   Supabase + QR verification + 24-hour time
-   ========================================================= */
-
 const db = window.TNC?.db;
+const CFG = window.TNC_DAILY;
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
 
+const params = new URLSearchParams(location.search);
 const qrPartNo = (params.get("part") || "").trim();
 const qrProcess = (params.get("process") || "").trim();
 
 let currentPartId = null;
 let verifiedProcess = null;
 let isReady = false;
+
+const GROUPS = {
+  repair_types: "repairTypes",
+  problem_causes: "problemCauses",
+  repair_actions: "repairActions"
+};
+
+const CHECK_SVG =
+  '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
 
 function localDate() {
   const d = new Date();
@@ -419,76 +221,113 @@ function localDate() {
   ).toISOString().slice(0, 10);
 }
 
-$("report_date").value = localDate();
-
-/* =========================================================
-   MESSAGE
-   ========================================================= */
-
-function showMessage(message, type = "info") {
-  const el = $("message");
-
-  el.className = "dr-message";
-
-  if (type) {
-    el.classList.add(type);
-  }
-
-  el.textContent = message;
+function setMsg(text, type = "info") {
+  const m = $("message");
+  m.className = "msg " + type;
+  m.textContent = text;
 }
 
-function setNotice(message, type = "info") {
-  const el = $("partNotice");
-
-  el.className = "dr-asset-state";
-
-  if (type === "success") {
-    el.classList.add("success");
-  }
-
-  if (type === "error") {
-    el.classList.add("error");
-  }
-
-  el.textContent = message;
+function setNotice(text, type = "") {
+  const n = $("partNotice");
+  n.className = "tag-state " + type;
+  n.textContent = text;
 }
 
-/* =========================================================
-   CHECKBOX
-   ========================================================= */
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
 
-function getChecked(id) {
+/* ---------- วาดตัวเลือก ---------- */
+
+function renderChips() {
+  Object.entries(GROUPS).forEach(([group, id]) => {
+    const options = CFG?.options?.[group] || [];
+
+    $(id).innerHTML = options.map(o => `
+      <label class="chip">
+        <input
+          type="checkbox"
+          value="${esc(o.value)}"
+          data-group="${group}"
+          ${o.other ? 'data-other="1"' : ""}
+          ${o.exclusive ? 'data-exclusive="1"' : ""}
+        >
+        <span class="box">${CHECK_SVG}</span>
+        ${esc(o.label)}
+      </label>
+    `).join("");
+  });
+}
+
+function getGroupValues(group) {
+  const otherText = $("other_" + group)
+    .querySelector("input").value.trim();
+
   return [
-    ...$(id).querySelectorAll("input:checked")
-  ].map(x => x.value);
+    ...$(GROUPS[group]).querySelectorAll("input:checked")
+  ].map(x => {
+    if (x.dataset.other) {
+      return otherText ? x.value + ": " + otherText : x.value;
+    }
+
+    return x.value;
+  });
 }
 
-/* =========================================================
-   QR FORM CONTROL
-   ========================================================= */
+document.addEventListener("change", e => {
+  const t = e.target;
+
+  if (!t.matches ||
+      !t.matches('input[type=checkbox][data-group]')) {
+    return;
+  }
+
+  const group = t.dataset.group;
+  const box = $(GROUPS[group]);
+
+  if (t.dataset.exclusive && t.checked) {
+    box.querySelectorAll("input").forEach(x => {
+      if (x !== t) x.checked = false;
+    });
+  } else if (t.checked) {
+    box.querySelectorAll("input[data-exclusive]").forEach(x => {
+      x.checked = false;
+    });
+  }
+
+  const otherOn = !!box.querySelector("input[data-other]:checked");
+
+  $("other_" + group).classList.toggle("show", otherOn);
+
+  if (otherOn) {
+    $("other_" + group).querySelector("input").focus();
+  }
+
+  const err = $("err_" + group);
+  if (err) err.classList.remove("show");
+});
+
+/* ---------- ตรวจ QR กับฐานข้อมูลเดิม ---------- */
 
 function lockForm() {
   isReady = false;
   currentPartId = null;
   verifiedProcess = null;
-
   $("saveButton").disabled = true;
 }
 
-function updateAssetDisplay() {
-  $("customerDisplay").textContent =
-    $("customer").value || "—";
-
-  $("partDisplay").textContent =
-    $("part_no").value || "—";
-
-  $("processDisplay").textContent =
-    $("process").value || "—";
+function normalizeProcess(value) {
+  return String(value ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }
-
-/* =========================================================
-   QR VERIFICATION
-   ========================================================= */
 
 async function loadQrData() {
   lockForm();
@@ -496,44 +335,34 @@ async function loadQrData() {
   if (!db) {
     setNotice(
       "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบ assets/js/supabase.js",
-      "error"
+      "err"
     );
-
-    updateAssetDisplay();
     return;
   }
 
   if (!qrPartNo || !qrProcess) {
     setNotice(
-      "QR Code นี้ไม่มี PART หรือ PROCESS กรุณาใช้ QR Code ที่กำหนดไว้",
-      "error"
+      "QR Code นี้ไม่มี PART หรือ PROCESS กรุณาสแกน QR Code ที่หน้าแม่พิมพ์",
+      "err"
     );
-
-    updateAssetDisplay();
     return;
   }
 
-  $("part_no").value = qrPartNo;
-  $("process").value = qrProcess;
-  $("customer").value = "";
+  $("tagPart").textContent = qrPartNo;
+  $("tagProcess").textContent = qrProcess;
+  $("tagCustomer").textContent = "...";
 
-  updateAssetDisplay();
-
-  setNotice(
-    "กำลังตรวจสอบ PART และ PROCESS จากฐานข้อมูลกลาง..."
-  );
+  setNotice("กำลังตรวจสอบ PART และ PROCESS จากฐานข้อมูลกลาง...");
 
   try {
-    const {
-      data: part,
-      error: partError
-    } = await db
+    // ค้นหา PART จากตารางเดิม
+    const { data: part, error: pe } = await db
       .from("tnc_spare_parts")
       .select("id,customer,part_no")
       .eq("part_no", qrPartNo)
       .maybeSingle();
 
-    if (partError) throw partError;
+    if (pe) throw pe;
 
     if (!part) {
       throw new Error(
@@ -541,291 +370,276 @@ async function loadQrData() {
       );
     }
 
-    const {
-      data: process,
-      error: processError
-    } = await db
-      .from("tnc_part_processes")
+    // ดึง PROCESS ทั้งหมดของ PART จากตารางเดิม
+    const { data: processes, error: xe } = await db
+      .from("tnc_spare_part_processes")
       .select("id,process_name")
       .eq("part_id", part.id)
-      .eq("process_name", qrProcess)
-      .maybeSingle();
+      .is("code_id", null);
 
-    if (processError) throw processError;
+    if (xe) throw xe;
 
-    if (!process) {
+    // เทียบชื่อ PROCESS โดยไม่ติดปัญหาช่องว่างเกิน
+    const proc = (processes || []).find(item =>
+      normalizeProcess(item.process_name) ===
+      normalizeProcess(qrProcess)
+    );
+
+    if (!proc) {
+      const available = (processes || [])
+        .map(item => item.process_name)
+        .filter(Boolean);
+
       throw new Error(
         "Process " + qrProcess +
-        " ไม่ได้ถูกกำหนดให้ PART " + qrPartNo
+        " ไม่ได้ถูกกำหนดให้ PART " + qrPartNo +
+        (available.length
+          ? " | PROCESS ที่พบ: " + available.join(", ")
+          : " | ไม่พบ PROCESS ในรายการของ PART นี้")
       );
     }
 
     currentPartId = part.id;
-    verifiedProcess = process.process_name;
+    verifiedProcess = proc.process_name;
 
     $("customer").value = part.customer || "";
     $("part_no").value = part.part_no;
-    $("process").value = process.process_name;
+    $("process").value = proc.process_name;
 
-    updateAssetDisplay();
+    $("tagCustomer").textContent = part.customer || "-";
+    $("tagPart").textContent = part.part_no;
+    $("tagProcess").textContent = proc.process_name;
 
     isReady = true;
     $("saveButton").disabled = false;
 
     setNotice(
-      "ตรวจสอบ QR สำเร็จ: " +
-      part.customer + " | " +
-      part.part_no + " | Process " +
-      process.process_name,
-      "success"
+      "✓ ตรวจสอบ QR สำเร็จ — พร้อมบันทึกรายงาน",
+      "ok"
     );
 
-    $("processNote").textContent =
-      "Process ถูกกำหนดจาก QR Code และตรวจสอบกับฐานข้อมูลกลางแล้ว";
-
-  } catch (error) {
-    console.error("QR verification error:", error);
+  } catch (err) {
+    console.error("QR verification error:", err);
 
     lockForm();
-    updateAssetDisplay();
+
+    $("tagCustomer").textContent = "-";
 
     setNotice(
-      "ไม่สามารถใช้ QR นี้ได้: " + error.message,
-      "error"
+      "ไม่สามารถใช้ QR นี้ได้: " + err.message,
+      "err"
     );
-
-    showMessage(error.message, "error");
   }
 }
 
-/* =========================================================
-   24-HOUR TIME FUNCTIONS
-   ========================================================= */
+/* ---------- เวลา ---------- */
 
-// รับเฉพาะเวลา HH:MM ในระบบ 24 ชั่วโมง
-function isValid24HourTime(value) {
-  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(
-    String(value || "").trim()
-  );
-}
+function normalizeTime(input) {
+  const raw = input.value.trim();
+  let out = "";
 
-// แปลงตัวเลขที่พิมพ์ให้เป็น HH:MM
-// 0830 -> 08:30
-// 1435 -> 14:35
-function formatTimeInput(input) {
-  let digits = input.value
-    .replace(/\D/g, "")
-    .slice(0, 4);
+  if (raw.includes(":")) {
+    const [h = "", m = ""] = raw.split(":", 2);
 
-  if (digits.length > 2) {
-    input.value =
-      digits.slice(0, 2) + ":" + digits.slice(2);
+    out =
+      h.replace(/\D/g, "").slice(0, 2) +
+      ":" +
+      m.replace(/\D/g, "").slice(0, 2);
   } else {
-    input.value = digits;
+    const d = raw.replace(/\D/g, "").slice(0, 4);
+
+    out = d.length > 2
+      ? d.slice(0, 2) + ":" + d.slice(2)
+      : d;
   }
+
+  input.value = out;
 }
 
-// คำนวณระยะเวลาซ่อม
-function calculateDuration() {
-  const start = $("start_time").value.trim();
-  const end = $("end_time").value.trim();
+function validTime(input) {
+  const v = input.value.trim();
 
-  if (
-    !isValid24HourTime(start) ||
-    !isValid24HourTime(end)
-  ) {
+  if (!v) {
+    input.setCustomValidity("");
+    return true;
+  }
+
+  const ok = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+  input.setCustomValidity(
+    ok ? "" : "เวลาไม่ถูกต้อง กรอกเป็น HH:MM เช่น 08:30 หรือ 17:45"
+  );
+
+  return ok;
+}
+
+function calcDuration() {
+  const s = $("start_time");
+  const e = $("end_time");
+
+  if (!s.value || !e.value ||
+      !validTime(s) || !validTime(e)) {
+    $("duration_minutes").value = "";
     return;
   }
 
-  const [startHour, startMinute] =
-    start.split(":").map(Number);
+  const [sh, sm] = s.value.split(":").map(Number);
+  const [eh, em] = e.value.split(":").map(Number);
 
-  const [endHour, endMinute] =
-    end.split(":").map(Number);
+  let a = sh * 60 + sm;
+  let b = eh * 60 + em;
 
-  const startTotal =
-    startHour * 60 + startMinute;
+  if (b < a) b += 1440;
 
-  let endTotal =
-    endHour * 60 + endMinute;
-
-  // รองรับงานซ่อมข้ามเที่ยงคืน
-  if (endTotal < startTotal) {
-    endTotal += 1440;
-  }
-
-  $("duration_minutes").value =
-    endTotal - startTotal;
+  $("duration_minutes").value = b - a;
 }
 
-// จัดรูปแบบเวลาขณะพิมพ์
 ["start_time", "end_time"].forEach(id => {
-  const input = $(id);
+  const el = $(id);
 
-  input.addEventListener("input", () => {
-    formatTimeInput(input);
-    calculateDuration();
+  el.addEventListener("input", () => {
+    normalizeTime(el);
+    validTime(el);
+    calcDuration();
   });
 
-  input.addEventListener("blur", () => {
-    const value = input.value.trim();
-
-    if (!value) return;
-
-    if (!isValid24HourTime(value)) {
-      input.setCustomValidity(
-        "กรุณากรอกเวลาแบบ 24 ชั่วโมง HH:MM เช่น 08:30"
-      );
-    } else {
-      input.setCustomValidity("");
-    }
-
-    calculateDuration();
-  });
-
-  input.addEventListener("focus", () => {
-    input.setCustomValidity("");
+  el.addEventListener("blur", () => {
+    validTime(el);
+    calcDuration();
   });
 });
 
-// หากผู้ใช้แก้ไขนาทีเอง จะไม่คำนวณทับทันที
-$("duration_minutes").addEventListener("input", () => {
-  $("duration_minutes").dataset.manual = "true";
-});
+document.querySelectorAll("[data-now]").forEach(b => {
+  b.addEventListener("click", () => {
+    const d = new Date();
+    const el = $(b.dataset.now);
 
-// เมื่อเวลาเริ่มหรือสิ้นสุดเปลี่ยน ให้คำนวณใหม่
-["start_time", "end_time"].forEach(id => {
-  $(id).addEventListener("change", () => {
-    $("duration_minutes").dataset.manual = "false";
-    calculateDuration();
+    el.value =
+      String(d.getHours()).padStart(2, "0") +
+      ":" +
+      String(d.getMinutes()).padStart(2, "0");
+
+    calcDuration();
   });
 });
 
-/* =========================================================
-   FORM RESET
-   ========================================================= */
+/* ---------- ล้างข้อมูล ---------- */
 
-$("reportForm").addEventListener("reset", function() {
+function clearRepairData() {
+  [
+    "start_time",
+    "end_time",
+    "duration_minutes",
+    "remarks"
+  ].forEach(id => {
+    $(id).value = "";
+  });
+
+  document.querySelectorAll(
+    ".chip input[data-group]"
+  ).forEach(x => {
+    x.checked = false;
+  });
+
+  document.querySelectorAll(".other-box").forEach(b => {
+    b.classList.remove("show");
+    b.querySelector("input").value = "";
+  });
+
+  document.querySelectorAll(".group-err").forEach(x => {
+    x.classList.remove("show");
+  });
+}
+
+$("reportForm").addEventListener("reset", e => {
+  if (!confirm("ล้างข้อมูลที่กรอกทั้งหมดในฟอร์มนี้ใช่หรือไม่?")) {
+    e.preventDefault();
+    return;
+  }
+
   setTimeout(() => {
+    clearRepairData();
+
     $("report_date").value = localDate();
-
     $("technician").value = "";
-    $("start_time").value = "";
-    $("end_time").value = "";
-    $("duration_minutes").value = "";
-    $("duration_minutes").dataset.manual = "false";
-    $("remarks").value = "";
 
-    $("start_time").setCustomValidity("");
-    $("end_time").setCustomValidity("");
-
-    document.querySelectorAll(
-      "#repairTypes input," +
-      "#problemCauses input," +
-      "#repairActions input"
-    ).forEach(input => {
-      input.checked = false;
-    });
-
-    showMessage("");
-
-    // ตรวจสอบ QR อีกครั้งเพื่อคงข้อมูล PART ไว้
-    loadQrData();
-
+    setMsg("");
   }, 0);
 });
 
-/* =========================================================
-   FORM SUBMIT
-   ========================================================= */
+/* ---------- บันทึกรายงาน ---------- */
 
-$("reportForm").addEventListener("submit", async function(e) {
+$("reportForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  if (!validTime($("start_time")) ||
+      !validTime($("end_time"))) {
+    $("reportForm").reportValidity();
+    return;
+  }
+
   if (!isReady || !currentPartId || !verifiedProcess) {
-    showMessage(
+    setMsg(
       "QR Code ยังไม่ได้รับการตรวจสอบ ไม่สามารถบันทึกได้",
-      "error"
+      "err"
     );
+    return;
+  }
+
+  const tech = $("technician").value.trim();
+  const types = getGroupValues("repair_types");
+  const acts = getGroupValues("repair_actions");
+
+  let firstBad = null;
+
+  const flag = (id, bad) => {
+    $(id).classList.toggle("show", bad);
+
+    if (bad && !firstBad) {
+      firstBad = $(id);
+    }
+  };
+
+  flag("err_tech", !tech);
+  flag("err_repair_types", !types.length);
+  flag("err_repair_actions", !acts.length);
+
+  if (firstBad) {
+    setMsg("กรุณากรอกข้อมูลที่จำเป็นให้ครบ", "err");
+
+    firstBad.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
 
     return;
   }
 
-  const start = $("start_time").value.trim();
-  const end = $("end_time").value.trim();
-
-  // ตรวจสอบรูปแบบเวลา
-  if (start && !isValid24HourTime(start)) {
-    showMessage(
-      "เวลาเริ่มไม่ถูกต้อง กรุณาใช้รูปแบบ 24 ชั่วโมง เช่น 08:30",
-      "error"
-    );
-
-    $("start_time").focus();
+  if (!db) {
+    setMsg("ไม่พบการเชื่อมต่อฐานข้อมูล", "err");
     return;
   }
 
-  if (end && !isValid24HourTime(end)) {
-    showMessage(
-      "เวลาสิ้นสุดไม่ถูกต้อง กรุณาใช้รูปแบบ 24 ชั่วโมง เช่น 14:45",
-      "error"
-    );
+  const btn = $("saveButton");
 
-    $("end_time").focus();
-    return;
-  }
-
-  // ต้องกรอกเวลาเริ่มและสิ้นสุดคู่กัน
-  if (Boolean(start) !== Boolean(end)) {
-    showMessage(
-      "กรุณากรอกเวลาเริ่มและเวลาสิ้นสุดให้ครบทั้งสองช่อง",
-      "error"
-    );
-
-    return;
-  }
-
-  if (start && end) {
-    calculateDuration();
-  }
-
-  const durationValue = $("duration_minutes").value;
-
-  if (
-    durationValue !== "" &&
-    (
-      !Number.isFinite(Number(durationValue)) ||
-      Number(durationValue) < 0
-    )
-  ) {
-    showMessage(
-      "ระยะเวลาซ่อมไม่ถูกต้อง",
-      "error"
-    );
-
-    return;
-  }
-
-  const button = $("saveButton");
-
-  button.disabled = true;
-  button.textContent = "SAVING...";
-
-  showMessage("");
+  btn.disabled = true;
+  btn.textContent = "กำลังบันทึก...";
+  setMsg("");
 
   try {
-    // ตรวจสอบ QR กับฐานข้อมูลอีกครั้งก่อนบันทึก
-    const {
-      data: check,
-      error: checkError
-    } = await db
-      .from("tnc_part_processes")
-      .select("id")
+    // ตรวจ PROCESS ซ้ำด้วยตารางเดิมและเงื่อนไขเดิม
+    const { data: processes, error: ce } = await db
+      .from("tnc_spare_part_processes")
+      .select("id,process_name")
       .eq("part_id", currentPartId)
-      .eq("process_name", verifiedProcess)
-      .maybeSingle();
+      .is("code_id", null);
 
-    if (checkError) throw checkError;
+    if (ce) throw ce;
+
+    const check = (processes || []).find(item =>
+      normalizeProcess(item.process_name) ===
+      normalizeProcess(verifiedProcess)
+    );
 
     if (!check) {
       throw new Error(
@@ -835,95 +649,68 @@ $("reportForm").addEventListener("submit", async function(e) {
 
     const payload = {
       report_date: $("report_date").value,
-
       customer: $("customer").value.trim(),
-
       part_no: $("part_no").value.trim(),
-
       process: verifiedProcess,
 
-      repair_types: getChecked("repairTypes"),
+      repair_types: types,
+      problem_causes: getGroupValues("problem_causes"),
+      repair_actions: acts,
 
-      problem_causes: getChecked("problemCauses"),
+      technician: tech,
 
-      repair_actions: getChecked("repairActions"),
-
-      technician:
-        $("technician").value.trim() || null,
-
-      // ส่งเวลาเป็น HH:MM
-      start_time: start || null,
-
-      end_time: end || null,
+      start_time: $("start_time").value || null,
+      end_time: $("end_time").value || null,
 
       duration_minutes: Number(
         $("duration_minutes").value || 0
       ),
 
-      remarks:
-        $("remarks").value.trim() || null
+      is_completed: $("is_completed")?.checked ?? false,
+
+      remarks: $("remarks").value.trim() || null
     };
 
-    // ไม่ส่ง is_completed
     const { error } = await db
       .from("die_maintenance_reports")
       .insert(payload);
 
     if (error) throw error;
 
-    showMessage(
-      "บันทึกรายงานเรียบร้อยแล้ว",
-      "success"
-    );
+    setMsg("✓ บันทึกรายงานเรียบร้อยแล้ว", "ok");
 
-    // เคลียร์ข้อมูลการซ่อมหลังบันทึกสำเร็จ
-    $("technician").value = "";
-    $("start_time").value = "";
-    $("end_time").value = "";
-    $("duration_minutes").value = "";
-    $("duration_minutes").dataset.manual = "false";
-    $("remarks").value = "";
-
-    $("start_time").setCustomValidity("");
-    $("end_time").setCustomValidity("");
-
-    document.querySelectorAll(
-      "#repairTypes input," +
-      "#problemCauses input," +
-      "#repairActions input"
-    ).forEach(input => {
-      input.checked = false;
-    });
+    clearRepairData();
 
     $("report_date").value = localDate();
+    $("technician").value = "";
 
     window.scrollTo({
       top: 0,
       behavior: "smooth"
     });
 
-  } catch (error) {
-    console.error("Save report error:", error);
+  } catch (err) {
+    console.error("Save report error:", err);
 
-    showMessage(
-      "บันทึกไม่สำเร็จ: " + error.message,
-      "error"
+    setMsg(
+      "บันทึกไม่สำเร็จ: " + err.message,
+      "err"
     );
 
   } finally {
-    button.disabled = !isReady;
-
-    button.innerHTML =
-      '<span aria-hidden="true">✓</span> SAVE REPORT';
+    btn.disabled = !isReady;
+    btn.textContent = "บันทึกรายงาน";
   }
 });
 
-/* =========================================================
-   INITIALIZE
-   ========================================================= */
+/* ---------- เริ่มต้น ---------- */
+
+renderChips();
+
+$("report_date").value = localDate();
+$("report_date").max = localDate();
 
 loadQrData();
-
 </script>
 
 <script src="./assets/js/tnc-portal.js"></script>
