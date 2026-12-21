@@ -395,160 +395,307 @@ tbody tr:hover{background:rgba(227,38,54,.045)}
 ========================================= */
 
 const db=window.TNC?.db;
-let dailyData=[],pmData=[],partsData=[],codesData=[],processesData=[],movementsData=[],backupData=[];
-let monthlyChart=null,pmChart=null,stockChart=null,adminUser=null,dashboardLoading=false;
+
+let dailyData=[];
+let pmData=[];
+let partsData=[];
+let codesData=[];
+let processesData=[];
+let movementsData=[];
+let backupData=[];
+
+let monthlyChart=null;
+let pmChart=null;
+let stockChart=null;
+let adminUser=null;
+let dashboardLoading=false;
+
 const $=id=>document.getElementById(id);
 
 function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-function showMessage(message){alert(message)}
+
+function showMessage(message){
+ alert(message);
+}
+
 function formatDate(value){
  if(!value)return "-";
  const d=new Date(value);
  return isNaN(d.getTime())?String(value):d.toLocaleString("th-TH");
 }
+
 function dateOnly(value){
  if(!value)return "-";
  const d=new Date(value);
  return isNaN(d.getTime())?String(value):d.toLocaleDateString("th-TH");
 }
-function number(value){return (Number(value)||0).toLocaleString("en-US")}
-function normalized(value){return String(value??"").trim().toLowerCase()}
 
+function number(value){
+ return (Number(value)||0).toLocaleString("en-US");
+}
+
+function normalized(value){
+ return String(value??"").trim().toLowerCase();
+}
+
+function isInMovement(value){
+ const type=normalized(value);
+ return type==="in"||type==="รับเข้า";
+}
+
+function isOutMovement(value){
+ const type=normalized(value);
+ return type==="out"||type==="เบิกออก";
+}
+
+function isSentStatus(value){
+ return ["sent","success","completed"].includes(normalized(value));
+}
+
+function isPendingStatus(value){
+ return ["pending","queued","processing"].includes(normalized(value));
+}
+
+function isFailedStatus(value){
+ return ["failed","error"].includes(normalized(value));
+}
+
+/* LOGIN MODAL */
 function openAdmin(){
  $("loginModal").classList.add("show");
  $("loginError").textContent="";
 }
-function closeLogin(){$("loginModal").classList.remove("show")}
+
+function closeLogin(){
+ $("loginModal").classList.remove("show");
+}
 
 /* ADMIN PERMISSION */
 async function checkAdmin(user){
  if(!user||!db)return false;
+
  try{
   const {data,error}=await db.rpc("is_tnc_admin");
   if(!error&&data===true)return true;
- }catch(e){}
+ }catch(error){
+  console.warn("Admin RPC check:",error);
+ }
+
  try{
-  const {data,error}=await db.from("tnc_admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+  const {data,error}=await db
+   .from("tnc_admin_users")
+   .select("user_id")
+   .eq("user_id",user.id)
+   .maybeSingle();
+
   if(!error&&data)return true;
- }catch(e){}
+ }catch(error){
+  console.warn("Admin table check:",error);
+ }
+
  return false;
 }
 
 async function loginAdmin(event){
  event.preventDefault();
- if(!db){$("loginError").textContent="ไม่พบ Supabase Client";return}
+
+ if(!db){
+  $("loginError").textContent="ไม่พบ Supabase Client";
+  return;
+ }
+
  const button=$("loginSubmit");
- button.disabled=true;button.textContent="VERIFYING...";
+ button.disabled=true;
+ button.textContent="VERIFYING...";
+ $("loginError").textContent="";
+
  try{
   const {data,error}=await db.auth.signInWithPassword({
    email:$("adminEmail").value.trim(),
    password:$("adminPassword").value
   });
+
   if(error)throw error;
+
   const allowed=await checkAdmin(data.user);
+
   if(!allowed){
    await db.auth.signOut();
    throw new Error("บัญชีนี้ไม่มีสิทธิ์ Admin");
   }
+
   adminUser=data.user;
+
   closeLogin();
+
   $("loginButton").classList.add("hidden");
   $("logoutButton").classList.remove("hidden");
   $("sidebarUser").textContent="ADMIN: "+data.user.email;
+
   await openDashboard();
+
  }catch(error){
   $("loginError").textContent=error.message||"Login ไม่สำเร็จ";
  }finally{
-  button.disabled=false;button.textContent="SIGN IN";
+  button.disabled=false;
+  button.textContent="SIGN IN";
  }
 }
 
 async function logoutAdmin(){
  if(!confirm("ต้องการออกจากระบบ Admin หรือไม่?"))return;
- if(db)await db.auth.signOut();
+
+ try{
+  if(db)await db.auth.signOut();
+ }catch(error){
+  console.error("Logout error:",error);
+ }
+
  adminUser=null;
+
  $("adminDashboard").classList.remove("show");
  $("portalSection").classList.remove("hidden");
  $("loginButton").classList.remove("hidden");
  $("logoutButton").classList.add("hidden");
  $("sidebarUser").textContent="EMPLOYEE ACCESS";
  $("pageName").textContent="Application Portal";
+
  showPortal();
 }
 
 async function restoreSession(){
  if(!db)return;
+
  try{
-  const {data}=await db.auth.getSession();
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
   const user=data?.session?.user;
   if(!user)return;
+
   if(await checkAdmin(user)){
    adminUser=user;
+
    $("loginButton").classList.add("hidden");
    $("logoutButton").classList.remove("hidden");
    $("sidebarUser").textContent="ADMIN: "+user.email;
   }else{
    await db.auth.signOut();
   }
- }catch(e){console.error("Session:",e)}
+
+ }catch(error){
+  console.error("Session restore:",error);
+ }
 }
 
 async function openDashboard(){
- if(!adminUser){openAdmin();return}
+ if(!adminUser){
+  openAdmin();
+  return;
+ }
+
  if(!await checkAdmin(adminUser)){
   showMessage("ไม่มีสิทธิ์ Admin");
   await logoutAdmin();
   return;
  }
+
  $("portalSection").classList.add("hidden");
  $("adminDashboard").classList.add("show");
  $("pageName").textContent="Master Dashboard";
+
  await loadDashboard();
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 /* DATE FILTER */
-function getDateFilter(){return {from:$("dateFrom").value,to:$("dateTo").value}}
+function getDateFilter(){
+ return {
+  from:$("dateFrom").value,
+  to:$("dateTo").value
+ };
+}
+
 function filterByDate(rows,dateField){
  const {from,to}=getDateFilter();
+
  return rows.filter(row=>{
   const date=String(row[dateField]||"").slice(0,10);
+
   if(from&&(!date||date<from))return false;
   if(to&&(!date||date>to))return false;
+
   return true;
  });
 }
+
 function resetFilters(){
- $("dateFrom").value="";$("dateTo").value="";
+ $("dateFrom").value="";
+ $("dateTo").value="";
  loadDashboard();
 }
 
 /* DATABASE PAGINATION */
 async function getAll(table){
- let result=[],start=0;
+ if(!db)throw new Error("ไม่พบ Supabase Client");
+
+ const result=[];
+ let start=0;
  const pageSize=1000;
+
  while(true){
-  const {data,error}=await db.from(table).select("*").order("id",{ascending:true}).range(start,start+pageSize-1);
-  if(error)throw new Error(table+": "+error.message);
-  result=result.concat(data||[]);
-  if(!data||data.length<pageSize)break;
+  const {data,error}=await db
+   .from(table)
+   .select("*")
+   .order("id",{ascending:true})
+   .range(start,start+pageSize-1);
+
+  if(error){
+   throw new Error(table+": "+error.message);
+  }
+
+  const rows=data||[];
+  result.push(...rows);
+
+  if(rows.length<pageSize)break;
+
   start+=pageSize;
  }
+
  return result;
 }
 
 /* LOAD ALL DATA */
 async function loadDashboard(){
  if(dashboardLoading)return;
- if(!adminUser||!await checkAdmin(adminUser)){showMessage("ไม่มีสิทธิ์ Admin");return}
+
+ if(!adminUser||!await checkAdmin(adminUser)){
+  showMessage("ไม่มีสิทธิ์ Admin");
+  return;
+ }
+
  dashboardLoading=true;
- $("activityTable").innerHTML='<tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>';
- $("lowStockTable").innerHTML='<tr><td colspan="7" class="empty">กำลังโหลดข้อมูล...</td></tr>';
- $("backupMonitor").innerHTML='<div class="empty">กำลังโหลดสถานะ Backup...</div>';
+
+ $("activityTable").innerHTML=
+  '<tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+
+ $("lowStockTable").innerHTML=
+  '<tr><td colspan="7" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+
+ $("backupMonitor").innerHTML=
+  '<div class="empty">กำลังโหลดสถานะ Backup...</div>';
 
  try{
+  /*
+   * โหลดข้อมูลจากตารางเดิมทั้งหมด
+   * ไม่เปลี่ยนชื่อตารางและไม่สร้างตารางใหม่
+   */
   const results=await Promise.all([
    getAll("die_maintenance_reports"),
    getAll("tnc_pm_checklists"),
@@ -558,38 +705,82 @@ async function loadDashboard(){
    getAll("tnc_spare_stock_movements"),
    getAll("tnc_backup_queue")
   ]);
-  [dailyData,pmData,partsData,codesData,processesData,movementsData,backupData]=results;
+
+  [
+   dailyData,
+   pmData,
+   partsData,
+   codesData,
+   processesData,
+   movementsData,
+   backupData
+  ]=results;
+
   renderDashboard();
+
  }catch(error){
-  console.error(error);
-  $("activityTable").innerHTML=`<tr><td colspan="5" class="empty">โหลดข้อมูลไม่สำเร็จ: ${escapeHTML(error.message)}</td></tr>`;
-  $("lowStockTable").innerHTML='<tr><td colspan="7" class="empty">ไม่สามารถแสดงข้อมูลได้</td></tr>';
-  $("backupMonitor").innerHTML=`<div class="backup-error">${escapeHTML(error.message)}</div>`;
+  console.error("Dashboard load error:",error);
+
+  $("activityTable").innerHTML=
+   `<tr><td colspan="5" class="empty">โหลดข้อมูลไม่สำเร็จ: ${escapeHTML(error.message)}</td></tr>`;
+
+  $("lowStockTable").innerHTML=
+   '<tr><td colspan="7" class="empty">ไม่สามารถแสดงข้อมูลได้</td></tr>';
+
+  $("backupMonitor").innerHTML=
+   `<div class="backup-error">${escapeHTML(error.message)}</div>`;
+
   showMessage("โหลด Dashboard ไม่สำเร็จ\n"+error.message);
- }finally{dashboardLoading=false}
+
+ }finally{
+  dashboardLoading=false;
+ }
 }
 
 /* STOCK CALCULATION */
 function getStockRows(){
- const partMap=new Map(partsData.map(p=>[String(p.id),p]));
+ const partMap=new Map(
+  partsData.map(part=>[String(part.id),part])
+ );
+
  const stock=new Map();
- codesData.forEach(c=>{
-  stock.set(String(c.id),{code:c,part:partMap.get(String(c.part_id)),balance:0});
+
+ codesData.forEach(code=>{
+  stock.set(String(code.id),{
+   code,
+   part:partMap.get(String(code.part_id))||null,
+   balance:0
+  });
  });
- movementsData.forEach(m=>{
-  const id=String(m.code_id);
-  if(!stock.has(id))return;
-  const qty=Number(m.quantity)||0;
-  const type=String(m.movement_type||"").trim().toUpperCase();
-  if(type==="IN"||type==="รับเข้า")stock.get(id).balance+=qty;
-  else if(type==="OUT"||type==="เบิกออก")stock.get(id).balance-=qty;
+
+ /*
+  * คำนวณยอดคงเหลือจาก Stock Movements ทั้งหมด
+  * ไม่ใช้วันที่ Filter เพราะ Balance ต้องเป็นยอดคงเหลือปัจจุบัน
+  */
+ movementsData.forEach(movement=>{
+  const codeId=String(movement.code_id);
+  const row=stock.get(codeId);
+
+  if(!row)return;
+
+  const quantity=Number(movement.quantity)||0;
+
+  if(isInMovement(movement.movement_type)){
+   row.balance+=quantity;
+  }else if(isOutMovement(movement.movement_type)){
+   row.balance-=quantity;
+  }
  });
+
  return [...stock.values()];
 }
+
 function getStockStatus(row){
- const min=Number(row.code.min_qty)||0;
+ const min=Number(row.code?.min_qty)||0;
+
  if(row.balance<=0)return "OUT OF STOCK";
  if(row.balance<=min)return "LOW STOCK";
+
  return "NORMAL";
 }
 
@@ -599,13 +790,24 @@ function renderDashboard(){
  const pm=filterByDate(pmData,"check_date");
  const moves=filterByDate(movementsData,"movement_date");
 
- const totalDefect=pm.reduce((s,r)=>s+(Number(r.defect_count)||0),0);
- const totalIn=moves.filter(m=>["IN","รับเข้า"].includes(String(m.movement_type||"").trim().toUpperCase())).reduce((s,m)=>s+(Number(m.quantity)||0),0);
- const totalOut=moves.filter(m=>["OUT","เบิกออก"].includes(String(m.movement_type||"").trim().toUpperCase())).reduce((s,m)=>s+(Number(m.quantity)||0),0);
- const minutes=daily.reduce((s,r)=>s+(Number(r.duration_minutes)||0),0)+pm.reduce((s,r)=>s+(Number(r.duration_minutes)||0),0);
+ const totalDefect=pm.reduce((sum,row)=>{
+  return sum+(Number(row.defect_count)||0);
+ },0);
+
+ const totalIn=moves
+  .filter(row=>isInMovement(row.movement_type))
+  .reduce((sum,row)=>sum+(Number(row.quantity)||0),0);
+
+ const totalOut=moves
+  .filter(row=>isOutMovement(row.movement_type))
+  .reduce((sum,row)=>sum+(Number(row.quantity)||0),0);
+
+ const totalMinutes=
+  daily.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0)+
+  pm.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0);
 
  const stock=getStockRows();
- const low=stock.filter(s=>getStockStatus(s)!=="NORMAL");
+ const low=stock.filter(row=>getStockStatus(row)!=="NORMAL");
 
  $("kDaily").textContent=number(daily.length);
  $("kPM").textContent=number(pm.length);
@@ -613,7 +815,7 @@ function renderDashboard(){
  $("kParts").textContent=number(partsData.length);
  $("kIn").textContent=number(totalIn);
  $("kOut").textContent=number(totalOut);
- $("kTime").textContent=(minutes/60).toFixed(1);
+ $("kTime").textContent=(totalMinutes/60).toFixed(1);
  $("kLow").textContent=number(low.length);
 
  renderCharts(daily,pm,stock);
@@ -624,192 +826,462 @@ function renderDashboard(){
 
 /* CHARTS */
 function renderCharts(daily,pm,stock){
- const labels=[],dailyCounts=[],pmCounts=[];
+ const labels=[];
+ const dailyCounts=[];
+ const pmCounts=[];
+
  const now=new Date();
+
  for(let i=5;i>=0;i--){
   const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-  const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-  labels.push(d.toLocaleDateString("th-TH",{month:"short",year:"2-digit"}));
-  dailyCounts.push(daily.filter(r=>String(r.report_date||"").startsWith(key)).length);
-  pmCounts.push(pm.filter(r=>String(r.check_date||"").startsWith(key)).length);
+
+  const key=
+   d.getFullYear()+"-"+
+   String(d.getMonth()+1).padStart(2,"0");
+
+  labels.push(
+   d.toLocaleDateString("th-TH",{
+    month:"short",
+    year:"2-digit"
+   })
+  );
+
+  dailyCounts.push(
+   daily.filter(row=>String(row.report_date||"").startsWith(key)).length
+  );
+
+  pmCounts.push(
+   pm.filter(row=>String(row.check_date||"").startsWith(key)).length
+  );
  }
+
  const common={
-  responsive:true,maintainAspectRatio:false,
-  plugins:{legend:{labels:{color:"#c0c3c8",font:{family:"Kanit",size:10},boxWidth:10,padding:15}}},
+  responsive:true,
+  maintainAspectRatio:false,
+  plugins:{
+   legend:{
+    labels:{
+     color:"#c0c3c8",
+     font:{family:"Kanit",size:10},
+     boxWidth:10,
+     padding:15
+    }
+   }
+  },
   scales:{
-   x:{ticks:{color:"#9299a3",font:{family:"Kanit",size:9}},grid:{color:"#ffffff08"}},
-   y:{beginAtZero:true,ticks:{color:"#9299a3",precision:0,font:{family:"Kanit",size:9}},grid:{color:"#ffffff0c"}}
+   x:{
+    ticks:{color:"#9299a3",font:{family:"Kanit",size:9}},
+    grid:{color:"#ffffff08"}
+   },
+   y:{
+    beginAtZero:true,
+    ticks:{
+     color:"#9299a3",
+     precision:0,
+     font:{family:"Kanit",size:9}
+    },
+    grid:{color:"#ffffff0c"}
+   }
   }
  };
+
  if(monthlyChart)monthlyChart.destroy();
+
  monthlyChart=new Chart($("monthlyChart"),{
   type:"bar",
-  data:{labels,datasets:[
-   {label:"Daily Report",data:dailyCounts,backgroundColor:"#e32636",borderRadius:4,maxBarThickness:28},
-   {label:"PM Checklist",data:pmCounts,backgroundColor:"#858b94",borderRadius:4,maxBarThickness:28}
-  ]},options:common
+  data:{
+   labels,
+   datasets:[
+    {
+     label:"Daily Report",
+     data:dailyCounts,
+     backgroundColor:"#e32636",
+     borderRadius:4,
+     maxBarThickness:28
+    },
+    {
+     label:"PM Checklist",
+     data:pmCounts,
+     backgroundColor:"#858b94",
+     borderRadius:4,
+     maxBarThickness:28
+    }
+   ]
+  },
+  options:common
  });
 
- const normal=pm.reduce((s,r)=>s+(Number(r.normal_count)||0),0);
- const defect=pm.reduce((s,r)=>s+(Number(r.defect_count)||0),0);
- const na=pm.reduce((s,r)=>s+(Number(r.na_count)||0),0);
- const pending=pm.reduce((s,r)=>s+(Number(r.pending_count)||0),0);
+ const normal=pm.reduce((sum,row)=>sum+(Number(row.normal_count)||0),0);
+ const defect=pm.reduce((sum,row)=>sum+(Number(row.defect_count)||0),0);
+ const na=pm.reduce((sum,row)=>sum+(Number(row.na_count)||0),0);
+ const pending=pm.reduce((sum,row)=>sum+(Number(row.pending_count)||0),0);
+
  if(pmChart)pmChart.destroy();
+
  pmChart=new Chart($("pmChart"),{
   type:"doughnut",
-  data:{labels:["Normal","Defect","N/A","Pending"],datasets:[{
-   data:[normal,defect,na,pending],
-   backgroundColor:["#54d69b","#e32636","#858b94","#f0b44d"],
-   borderColor:"#191b1f",borderWidth:3,hoverOffset:5
-  }]},
-  options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom",labels:{color:"#c0c3c8",font:{family:"Kanit",size:9},boxWidth:9,padding:13}}}}
+  data:{
+   labels:["Normal","Defect","N/A","Pending"],
+   datasets:[{
+    data:[normal,defect,na,pending],
+    backgroundColor:["#54d69b","#e32636","#858b94","#f0b44d"],
+    borderColor:"#191b1f",
+    borderWidth:3,
+    hoverOffset:5
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   cutout:"68%",
+   plugins:{
+    legend:{
+     position:"bottom",
+     labels:{
+      color:"#c0c3c8",
+      font:{family:"Kanit",size:9},
+      boxWidth:9,
+      padding:13
+     }
+    }
+   }
+  }
  });
 
- const outCount=stock.filter(s=>s.balance<=0).length;
- const lowCount=stock.filter(s=>s.balance>0&&s.balance<=(Number(s.code.min_qty)||0)).length;
+ const outCount=stock.filter(row=>row.balance<=0).length;
+
+ const lowCount=stock.filter(row=>{
+  return row.balance>0&&
+   row.balance<=(Number(row.code.min_qty)||0);
+ }).length;
+
  const normalStock=stock.length-outCount-lowCount;
+
  if(stockChart)stockChart.destroy();
+
  stockChart=new Chart($("stockChart"),{
   type:"doughnut",
-  data:{labels:["Normal","Low Stock","Out of Stock"],datasets:[{
-   data:[normalStock,lowCount,outCount],
-   backgroundColor:["#54d69b","#f0b44d","#e32636"],
-   borderColor:"#191b1f",borderWidth:3,hoverOffset:5
-  }]},
-  options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom",labels:{color:"#c0c3c8",font:{family:"Kanit",size:9},boxWidth:9,padding:13}}}}
+  data:{
+   labels:["Normal","Low Stock","Out of Stock"],
+   datasets:[{
+    data:[normalStock,lowCount,outCount],
+    backgroundColor:["#54d69b","#f0b44d","#e32636"],
+    borderColor:"#191b1f",
+    borderWidth:3,
+    hoverOffset:5
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   cutout:"68%",
+   plugins:{
+    legend:{
+     position:"bottom",
+     labels:{
+      color:"#c0c3c8",
+      font:{family:"Kanit",size:9},
+      boxWidth:9,
+      padding:13
+     }
+    }
+   }
+  }
  });
 }
 
 /* RECENT ACTIVITIES */
 function renderActivities(daily,pm,moves){
  const list=[];
- daily.forEach(r=>list.push({
-  date:r.report_date||r.created_at,type:"Daily Report",part:r.part_no,
-  detail:[
-   Array.isArray(r.repair_types)?r.repair_types.join(", "):"",
-   Array.isArray(r.problem_causes)?r.problem_causes.join(", "):"",
-   Array.isArray(r.repair_actions)?r.repair_actions.join(", "):"",
-   r.remarks||""
-  ].filter(Boolean).join(" | ")||"บันทึกงานซ่อม",
-  person:r.technician||"-"
- }));
- pm.forEach(r=>list.push({
-  date:r.check_date||r.created_at,type:"PM Checklist",part:r.part_no,
-  detail:"Normal "+number(r.normal_count)+" / Defect "+number(r.defect_count)+" / N/A "+number(r.na_count)+" / Pending "+number(r.pending_count),
-  person:r.checked_by||"-"
- }));
 
- const codeMap=new Map(codesData.map(c=>[String(c.id),c]));
- const partMap=new Map(partsData.map(p=>[String(p.id),p]));
- moves.forEach(m=>{
-  const code=codeMap.get(String(m.code_id));
-  const part=code?partMap.get(String(code.part_id)):null;
-  const movementType=String(m.movement_type||"").toUpperCase();
+ daily.forEach(row=>{
+  const detailParts=[
+   Array.isArray(row.repair_types)?row.repair_types.join(", "):row.repair_types,
+   Array.isArray(row.problem_causes)?row.problem_causes.join(", "):row.problem_causes,
+   Array.isArray(row.repair_actions)?row.repair_actions.join(", "):row.repair_actions,
+   row.remarks
+  ].filter(Boolean);
+
   list.push({
-   date:m.movement_date||m.created_at,
-   type:movementType==="IN"?"Stock IN":movementType==="OUT"?"Stock OUT":"Stock "+(m.movement_type||""),
+   date:row.report_date||row.created_at,
+   type:"Daily Report",
+   part:row.part_no||"-",
+   detail:detailParts.join(" | ")||"บันทึกงานซ่อม",
+   person:row.technician||"-"
+  });
+ });
+
+ pm.forEach(row=>{
+  list.push({
+   date:row.check_date||row.created_at,
+   type:"PM Checklist",
+   part:row.part_no||"-",
+   detail:
+    "Normal "+number(row.normal_count)+
+    " / Defect "+number(row.defect_count)+
+    " / N/A "+number(row.na_count)+
+    " / Pending "+number(row.pending_count),
+   person:row.checked_by||"-"
+  });
+ });
+
+ const codeMap=new Map(
+  codesData.map(code=>[String(code.id),code])
+ );
+
+ const partMap=new Map(
+  partsData.map(part=>[String(part.id),part])
+ );
+
+ moves.forEach(movement=>{
+  const code=codeMap.get(String(movement.code_id));
+  const part=code?partMap.get(String(code.part_id)):null;
+
+  let movementType="Stock";
+
+  if(isInMovement(movement.movement_type)){
+   movementType="Stock IN";
+  }else if(isOutMovement(movement.movement_type)){
+   movementType="Stock OUT";
+  }else{
+   movementType="Stock "+(movement.movement_type||"");
+  }
+
+  list.push({
+   date:movement.movement_date||movement.created_at,
+   type:movementType,
    part:part?.part_no||"-",
-   detail:[code?.code||"",code?.part_name||"", "Qty: "+number(m.quantity),m.remark||""].filter(Boolean).join(" | "),
+   detail:[
+    code?.code||"",
+    code?.part_name||"",
+    "Qty: "+number(movement.quantity),
+    movement.remark||""
+   ].filter(Boolean).join(" | "),
    person:"-"
   });
  });
- list.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
- $("activityTable").innerHTML=list.slice(0,20).map(r=>`
+
+ list.sort((a,b)=>{
+  return new Date(b.date||0)-new Date(a.date||0);
+ });
+
+ $("activityTable").innerHTML=list.slice(0,20).map(row=>`
   <tr>
-   <td>${escapeHTML(dateOnly(r.date))}</td>
-   <td>${escapeHTML(r.type)}</td>
-   <td>${escapeHTML(r.part||"-")}</td>
-   <td>${escapeHTML(r.detail||"-")}</td>
-   <td>${escapeHTML(r.person)}</td>
+   <td>${escapeHTML(dateOnly(row.date))}</td>
+   <td>${escapeHTML(row.type)}</td>
+   <td>${escapeHTML(row.part||"-")}</td>
+   <td>${escapeHTML(row.detail||"-")}</td>
+   <td>${escapeHTML(row.person)}</td>
   </tr>
- `).join("")||'<tr><td colspan="5" class="empty">ยังไม่มีข้อมูล</td></tr>';
+ `).join("")||
+ '<tr><td colspan="5" class="empty">ยังไม่มีข้อมูล</td></tr>';
 }
 
 /* LOW STOCK */
 function renderLowStock(rows){
  const list=[...rows].sort((a,b)=>{
-  const aOut=a.balance<=0?0:1,bOut=b.balance<=0?0:1;
+  const aOut=a.balance<=0?0:1;
+  const bOut=b.balance<=0?0:1;
+
   return aOut-bOut||a.balance-b.balance;
  });
- $("lowStockTable").innerHTML=list.slice(0,50).map(s=>{
-  const c=s.code,p=s.part||{},min=Number(c.min_qty)||0;
-  const status=getStockStatus(s);
-  const cls=status==="OUT OF STOCK"?"status-error":"status-warn";
+
+ $("lowStockTable").innerHTML=list.slice(0,50).map(row=>{
+  const code=row.code;
+  const part=row.part||{};
+  const min=Number(code.min_qty)||0;
+  const status=getStockStatus(row);
+
+  const cls=status==="OUT OF STOCK"
+   ?"status-error"
+   :"status-warn";
+
   return `<tr>
-   <td>${escapeHTML(p.part_no||"-")}</td>
-   <td>${escapeHTML(p.customer||"-")}</td>
-   <td>${escapeHTML(c.code||"-")}</td>
-   <td>${escapeHTML(c.part_name||"-")}</td>
-   <td>${number(s.balance)}</td>
+   <td>${escapeHTML(part.part_no||"-")}</td>
+   <td>${escapeHTML(part.customer||"-")}</td>
+   <td>${escapeHTML(code.code||"-")}</td>
+   <td>${escapeHTML(code.part_name||"-")}</td>
+   <td>${number(row.balance)}</td>
    <td>${number(min)}</td>
    <td><span class="status ${cls}">${status}</span></td>
   </tr>`;
- }).join("")||'<tr><td colspan="7" class="empty">ไม่มีรายการอะไหล่ต่ำกว่า Minimum</td></tr>';
+ }).join("")||
+ '<tr><td colspan="7" class="empty">ไม่มีรายการอะไหล่ต่ำกว่า Minimum</td></tr>';
 }
 
 /* BACKUP MONITOR
    Actual columns:
-   source, record_id, payload, status, created_at, sent_at, error_message
+   id, source, record_id, payload, status,
+   created_at, sent_at, error_message
 */
 function renderBackup(){
  const count=backupData.length;
- const getStatus=r=>normalized(r.status);
- const pending=backupData.filter(r=>["pending","queued","processing"].includes(getStatus(r))).length;
- const sent=backupData.filter(r=>["sent","success","completed"].includes(getStatus(r))).length;
- const failed=backupData.filter(r=>["failed","error"].includes(getStatus(r))).length;
+
+ const pending=backupData.filter(row=>{
+  return isPendingStatus(row.status);
+ }).length;
+
+ const sent=backupData.filter(row=>{
+  return isSentStatus(row.status);
+ }).length;
+
+ const failed=backupData.filter(row=>{
+  return isFailedStatus(row.status);
+ }).length;
+
  const unknown=count-pending-sent-failed;
 
- const latest=[...backupData].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
- const latestFailed=[...backupData].filter(r=>["failed","error"].includes(getStatus(r))).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
+ const latestCreated=[...backupData].sort((a,b)=>{
+  return new Date(b.created_at||0)-new Date(a.created_at||0);
+ })[0];
+
+ /*
+  * แก้จุดสำคัญ:
+  * เวลาส่งสำเร็จล่าสุดต้องหาแถวที่มี sent_at จริง
+  * ไม่ใช้ sent_at ของรายการที่ถูกสร้างล่าสุด
+  */
+ const latestSent=[...backupData]
+  .filter(row=>isSentStatus(row.status)&&row.sent_at)
+  .sort((a,b)=>{
+   return new Date(b.sent_at)-new Date(a.sent_at);
+  })[0];
+
+ const latestFailed=[...backupData]
+  .filter(row=>isFailedStatus(row.status))
+  .sort((a,b)=>{
+   return new Date(b.created_at||0)-new Date(a.created_at||0);
+  })[0];
 
  const sourceMap=new Map();
- backupData.forEach(r=>{
-  const source=String(r.source||"UNKNOWN");
-  if(!sourceMap.has(source))sourceMap.set(source,{total:0,sent:0,pending:0,failed:0});
+
+ backupData.forEach(row=>{
+  const source=String(row.source||"UNKNOWN");
+
+  if(!sourceMap.has(source)){
+   sourceMap.set(source,{
+    total:0,
+    sent:0,
+    pending:0,
+    failed:0
+   });
+  }
+
   const item=sourceMap.get(source);
   item.total++;
-  if(["sent","success","completed"].includes(getStatus(r)))item.sent++;
-  else if(["pending","queued","processing"].includes(getStatus(r)))item.pending++;
-  else if(["failed","error"].includes(getStatus(r)))item.failed++;
+
+  if(isSentStatus(row.status)){
+   item.sent++;
+  }else if(isPendingStatus(row.status)){
+   item.pending++;
+  }else if(isFailedStatus(row.status)){
+   item.failed++;
+  }
  });
 
- const sourceRows=[...sourceMap.entries()].sort((a,b)=>b[1].total-a[1].total).map(([source,v])=>{
-  const pct=v.total?Math.round(v.sent/v.total*100):0;
-  return `<div class="backup-source">
-   <div class="backup-source-head">
-    <strong>${escapeHTML(source)}</strong>
-    <span>${number(v.sent)} / ${number(v.total)} SENT · ${number(v.failed)} FAILED</span>
-   </div>
-   <div class="backup-source-bar"><span style="width:${pct}%"></span></div>
-  </div>`;
- }).join("");
+ const sourceRows=[...sourceMap.entries()]
+  .sort((a,b)=>b[1].total-a[1].total)
+  .map(([source,value])=>{
+   const pct=value.total
+    ?Math.round(value.sent/value.total*100)
+    :0;
+
+   return `<div class="backup-source">
+    <div class="backup-source-head">
+     <strong>${escapeHTML(source)}</strong>
+     <span>
+      ${number(value.sent)} / ${number(value.total)} SENT
+      · ${number(value.failed)} FAILED
+     </span>
+    </div>
+    <div class="backup-source-bar">
+     <span style="width:${pct}%"></span>
+    </div>
+   </div>`;
+  }).join("");
 
  $("backupMonitor").innerHTML=`
-  <div class="backup-row"><span>รายการทั้งหมดใน Queue</span><strong>${number(count)}</strong></div>
-  <div class="backup-row"><span>รอส่ง / กำลังทำงาน</span><strong style="color:#f0b44d">${number(pending)}</strong></div>
-  <div class="backup-row"><span>ส่งสำเร็จตามสถานะ Queue</span><strong style="color:#54d69b">${number(sent)}</strong></div>
-  <div class="backup-row"><span>ส่งไม่สำเร็จ</span><strong style="color:#ff8792">${number(failed)}</strong></div>
-  <div class="backup-row"><span>สถานะอื่น / ไม่ระบุ</span><strong>${number(unknown)}</strong></div>
-  <div class="backup-row"><span>รายการล่าสุดถูกสร้าง</span><span>${latest?.created_at?formatDate(latest.created_at):"ไม่มีข้อมูล"}</span></div>
-  <div class="backup-row"><span>ส่งสำเร็จล่าสุด</span><span>${latest?.sent_at?formatDate(latest.sent_at):"ไม่มีข้อมูล"}</span></div>
-  <div style="margin-top:15px;font-size:10px;color:#c3c6cb">BACKUP SOURCE BREAKDOWN</div>
+  <div class="backup-row">
+   <span>รายการทั้งหมดใน Queue</span>
+   <strong>${number(count)}</strong>
+  </div>
+
+  <div class="backup-row">
+   <span>รอส่ง / กำลังทำงาน</span>
+   <strong style="color:#f0b44d">${number(pending)}</strong>
+  </div>
+
+  <div class="backup-row">
+   <span>ส่งสำเร็จตามสถานะ Queue</span>
+   <strong style="color:#54d69b">${number(sent)}</strong>
+  </div>
+
+  <div class="backup-row">
+   <span>ส่งไม่สำเร็จ</span>
+   <strong style="color:#ff8792">${number(failed)}</strong>
+  </div>
+
+  <div class="backup-row">
+   <span>สถานะอื่น / ไม่ระบุ</span>
+   <strong>${number(unknown)}</strong>
+  </div>
+
+  <div class="backup-row">
+   <span>รายการล่าสุดถูกสร้าง</span>
+   <span>${latestCreated?.created_at?formatDate(latestCreated.created_at):"ไม่มีข้อมูล"}</span>
+  </div>
+
+  <div class="backup-row">
+   <span>ส่งสำเร็จล่าสุด</span>
+   <span>${latestSent?.sent_at?formatDate(latestSent.sent_at):"ไม่มีข้อมูล"}</span>
+  </div>
+
+  <div style="margin-top:15px;font-size:10px;color:#c3c6cb">
+   BACKUP SOURCE BREAKDOWN
+  </div>
+
   ${sourceRows||'<div class="empty">ยังไม่มีข้อมูล Backup Queue</div>'}
-  ${latestFailed?`<div class="backup-error"><strong>ERROR ล่าสุด · ${escapeHTML(latestFailed.source||"UNKNOWN")}</strong><br>${escapeHTML(latestFailed.error_message||"ไม่มีรายละเอียด Error")}<br><span style="color:#c78d94">${escapeHTML(formatDate(latestFailed.created_at))}</span></div>`:""}
+
+  ${latestFailed?`
+   <div class="backup-error">
+    <strong>ERROR ล่าสุด · ${escapeHTML(latestFailed.source||"UNKNOWN")}</strong>
+    <br>
+    ${escapeHTML(latestFailed.error_message||"ไม่มีรายละเอียด Error")}
+    <br>
+    <span style="color:#c78d94">
+     ${escapeHTML(formatDate(latestFailed.created_at))}
+    </span>
+   </div>
+  `:""}
  `;
 }
 
 /* EXCEL EXPORT */
 function exportAll(){
- if(!adminUser){openAdmin();return}
- if(!window.XLSX){showMessage("ไม่พบ Excel Library");return}
+ if(!adminUser){
+  openAdmin();
+  return;
+ }
+
+ if(!window.XLSX){
+  showMessage("ไม่พบ Excel Library");
+  return;
+ }
+
  try{
   const wb=XLSX.utils.book_new();
+
   const daily=filterByDate(dailyData,"report_date");
   const pm=filterByDate(pmData,"check_date");
   const moves=filterByDate(movementsData,"movement_date");
 
-  const totalIn=moves.filter(m=>["IN","รับเข้า"].includes(String(m.movement_type||"").trim().toUpperCase())).reduce((s,m)=>s+(Number(m.quantity)||0),0);
-  const totalOut=moves.filter(m=>["OUT","เบิกออก"].includes(String(m.movement_type||"").trim().toUpperCase())).reduce((s,m)=>s+(Number(m.quantity)||0),0);
+  const totalIn=moves
+   .filter(row=>isInMovement(row.movement_type))
+   .reduce((sum,row)=>sum+(Number(row.quantity)||0),0);
+
+  const totalOut=moves
+   .filter(row=>isOutMovement(row.movement_type))
+   .reduce((sum,row)=>sum+(Number(row.quantity)||0),0);
+
   const stock=getStockRows();
 
   const summary=[
@@ -819,28 +1291,42 @@ function exportAll(){
    ["Filter To",$("dateTo").value||"ALL"],
    ["Daily Reports",daily.length],
    ["PM Checklists",pm.length],
-   ["PM Defects",pm.reduce((s,r)=>s+(Number(r.defect_count)||0),0)],
+   ["PM Defects",pm.reduce((sum,row)=>sum+(Number(row.defect_count)||0),0)],
    ["Spare Parts",partsData.length],
    ["Spare Codes",codesData.length],
    ["Spare Processes",processesData.length],
    ["Stock IN",totalIn],
    ["Stock OUT",totalOut],
    ["Stock Balance Items",stock.length],
-   ["Low / Out of Stock",stock.filter(s=>getStockStatus(s)!=="NORMAL").length],
+   ["Low / Out of Stock",stock.filter(row=>getStockStatus(row)!=="NORMAL").length],
    ["Backup Queue Total",backupData.length],
-   ["Backup SENT",backupData.filter(r=>["sent","success","completed"].includes(normalized(r.status))).length],
-   ["Backup PENDING",backupData.filter(r=>["pending","queued","processing"].includes(normalized(r.status))).length],
-   ["Backup FAILED",backupData.filter(r=>["failed","error"].includes(normalized(r.status))).length]
+   ["Backup SENT",backupData.filter(row=>isSentStatus(row.status)).length],
+   ["Backup PENDING",backupData.filter(row=>isPendingStatus(row.status)).length],
+   ["Backup FAILED",backupData.filter(row=>isFailedStatus(row.status)).length]
   ];
 
   function addSheet(name,rows){
    const data=rows.length?rows:[{Info:"No data"}];
+
    const ws=XLSX.utils.json_to_sheet(data);
-   if(ws["!ref"])ws["!cols"]=Object.keys(data[0]).map(k=>({wch:Math.min(Math.max(k.length+5,14),35)}));
+
+   if(ws["!ref"]){
+    const keys=Object.keys(data[0]||{});
+
+    ws["!cols"]=keys.map(key=>({
+     wch:Math.min(Math.max(String(key).length+5,14),35)
+    }));
+   }
+
    XLSX.utils.book_append_sheet(wb,ws,name);
   }
 
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),"Summary");
+  XLSX.utils.book_append_sheet(
+   wb,
+   XLSX.utils.aoa_to_sheet(summary),
+   "Summary"
+  );
+
   addSheet("Daily Report",daily);
   addSheet("PM Checklist",pm);
   addSheet("Spare Parts",partsData);
@@ -848,21 +1334,26 @@ function exportAll(){
   addSheet("Spare Processes",processesData);
   addSheet("Stock Movements",moves);
 
-  const stockExport=stock.map(s=>({
-   part_no:s.part?.part_no||"",
-   customer:s.part?.customer||"",
-   code:s.code.code||"",
-   part_name:s.code.part_name||"",
-   balance:s.balance,
-   min_qty:s.code.min_qty||0,
-   status:getStockStatus(s)
+  const stockExport=stock.map(row=>({
+   part_no:row.part?.part_no||"",
+   customer:row.part?.customer||"",
+   code:row.code.code||"",
+   part_name:row.code.part_name||"",
+   balance:row.balance,
+   min_qty:row.code.min_qty||0,
+   status:getStockStatus(row)
   }));
+
   addSheet("Stock Balance",stockExport);
   addSheet("Backup Queue",backupData);
 
-  XLSX.writeFile(wb,"TNC_Master_Data_"+new Date().toISOString().slice(0,10)+".xlsx");
+  XLSX.writeFile(
+   wb,
+   "TNC_Master_Data_"+new Date().toISOString().slice(0,10)+".xlsx"
+  );
+
  }catch(error){
-  console.error(error);
+  console.error("Export error:",error);
   showMessage("Export ไม่สำเร็จ: "+error.message);
  }
 }
@@ -872,56 +1363,98 @@ function showPortal(){
  $("adminDashboard").classList.remove("show");
  $("portalSection").classList.remove("hidden");
  $("pageName").textContent="Application Portal";
+
  setActive(0);
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function goCategory(id,index){
  showPortal();
+
  const target=$(id);
- if(target)target.scrollIntoView({behavior:"smooth"});
+
+ if(target){
+  target.scrollIntoView({behavior:"smooth"});
+ }
+
  setActive(index);
 }
+
 function setActive(index){
- document.querySelectorAll(".nav-item").forEach((b,i)=>b.classList.toggle("active",i===index));
+ document.querySelectorAll(".nav-item").forEach((button,i)=>{
+  button.classList.toggle("active",i===index);
+ });
 }
+
 function searchApps(){
  const q=$("searchInput").value.trim().toLowerCase();
  let count=0;
+
  document.querySelectorAll(".app-card").forEach(card=>{
   const match=(card.dataset.name||card.innerText).toLowerCase().includes(q);
+
   card.classList.toggle("hidden",!match);
+
   if(match)count++;
  });
+
  document.querySelectorAll("#portalSection .section").forEach(section=>{
-  section.style.display=section.querySelectorAll(".app-card:not(.hidden)").length?"":"none";
+  const visible=section.querySelectorAll(".app-card:not(.hidden)").length>0;
+  section.style.display=visible?"":"none";
  });
+
  $("noResult").classList.toggle("hidden",count>0);
 }
 
 /* CLOCK */
 function updateClock(){
  const now=new Date();
- $("clock").textContent=now.toLocaleTimeString("th-TH",{hour12:false});
- $("today").textContent=now.toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+
+ $("clock").textContent=now.toLocaleTimeString("th-TH",{
+  hour12:false
+ });
+
+ $("today").textContent=now.toLocaleDateString("th-TH",{
+  weekday:"short",
+  day:"numeric",
+  month:"short",
+  year:"numeric"
+ });
 }
 
 /* EVENTS */
 $("loginForm").addEventListener("submit",loginAdmin);
-$("loginModal").addEventListener("click",e=>{if(e.target===$("loginModal"))closeLogin()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLogin()});
+
+$("loginModal").addEventListener("click",event=>{
+ if(event.target===$("loginModal")){
+  closeLogin();
+ }
+});
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  closeLogin();
+ }
+});
 
 /* INITIALIZE */
 async function init(){
  updateClock();
  setInterval(updateClock,1000);
+
  if(!db){
   console.error("TNC Supabase Client missing");
+
   $("loginButton").disabled=true;
   $("loginButton").textContent="DATABASE ERROR";
+
   return;
  }
+
  await restoreSession();
 }
+
 init();
 </script>
 </body>
