@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -15,8 +14,9 @@
 <script src="./assets/js/supabase.js"></script>
 <script src="./assets/js/tnc-daily-options.js"></script>
 
-<link rel="stylesheet" href="./assets/css/tnc-daily.css">
-<link rel="stylesheet" href="./assets/css/tnc-portal.css">
+<!-- Navigation first, page-specific stylesheet last -->
+<link rel="stylesheet" href="./assets/css/tnc-portal.css?v=4">
+<link rel="stylesheet" href="./assets/css/tnc-daily.css?v=4">
 </head>
 
 <body>
@@ -215,7 +215,6 @@ const CHECK_SVG =
 
 function localDate() {
   const d = new Date();
-
   return new Date(
     d.getTime() - d.getTimezoneOffset() * 60000
   ).toISOString().slice(0, 10);
@@ -275,7 +274,6 @@ function getGroupValues(group) {
     if (x.dataset.other) {
       return otherText ? x.value + ": " + otherText : x.value;
     }
-
     return x.value;
   });
 }
@@ -302,7 +300,6 @@ document.addEventListener("change", e => {
   }
 
   const otherOn = !!box.querySelector("input[data-other]:checked");
-
   $("other_" + group).classList.toggle("show", otherOn);
 
   if (otherOn) {
@@ -355,7 +352,6 @@ async function loadQrData() {
   setNotice("กำลังตรวจสอบ PART และ PROCESS จากฐานข้อมูลกลาง...");
 
   try {
-    // ค้นหา PART จากตารางเดิม
     const { data: part, error: pe } = await db
       .from("tnc_spare_parts")
       .select("id,customer,part_no")
@@ -370,7 +366,6 @@ async function loadQrData() {
       );
     }
 
-    // ดึง PROCESS ทั้งหมดของ PART จากตารางเดิม
     const { data: processes, error: xe } = await db
       .from("tnc_spare_part_processes")
       .select("id,process_name")
@@ -379,7 +374,6 @@ async function loadQrData() {
 
     if (xe) throw xe;
 
-    // เทียบชื่อ PROCESS โดยไม่ติดปัญหาช่องว่างเกิน
     const proc = (processes || []).find(item =>
       normalizeProcess(item.process_name) ===
       normalizeProcess(qrProcess)
@@ -420,11 +414,8 @@ async function loadQrData() {
 
   } catch (err) {
     console.error("QR verification error:", err);
-
     lockForm();
-
     $("tagCustomer").textContent = "-";
-
     setNotice(
       "ไม่สามารถใช้ QR นี้ได้: " + err.message,
       "err"
@@ -440,14 +431,12 @@ function normalizeTime(input) {
 
   if (raw.includes(":")) {
     const [h = "", m = ""] = raw.split(":", 2);
-
     out =
       h.replace(/\D/g, "").slice(0, 2) +
       ":" +
       m.replace(/\D/g, "").slice(0, 2);
   } else {
     const d = raw.replace(/\D/g, "").slice(0, 4);
-
     out = d.length > 2
       ? d.slice(0, 2) + ":" + d.slice(2)
       : d;
@@ -559,10 +548,8 @@ $("reportForm").addEventListener("reset", e => {
 
   setTimeout(() => {
     clearRepairData();
-
     $("report_date").value = localDate();
     $("technician").value = "";
-
     setMsg("");
   }, 0);
 });
@@ -594,10 +581,7 @@ $("reportForm").addEventListener("submit", async e => {
 
   const flag = (id, bad) => {
     $(id).classList.toggle("show", bad);
-
-    if (bad && !firstBad) {
-      firstBad = $(id);
-    }
+    if (bad && !firstBad) firstBad = $(id);
   };
 
   flag("err_tech", !tech);
@@ -606,12 +590,10 @@ $("reportForm").addEventListener("submit", async e => {
 
   if (firstBad) {
     setMsg("กรุณากรอกข้อมูลที่จำเป็นให้ครบ", "err");
-
     firstBad.scrollIntoView({
       behavior: "smooth",
       block: "center"
     });
-
     return;
   }
 
@@ -621,13 +603,11 @@ $("reportForm").addEventListener("submit", async e => {
   }
 
   const btn = $("saveButton");
-
   btn.disabled = true;
   btn.textContent = "กำลังบันทึก...";
   setMsg("");
 
   try {
-    // ตรวจ PROCESS ซ้ำด้วยตารางเดิมและเงื่อนไขเดิม
     const { data: processes, error: ce } = await db
       .from("tnc_spare_part_processes")
       .select("id,process_name")
@@ -678,7 +658,6 @@ $("reportForm").addEventListener("submit", async e => {
     if (error) throw error;
 
     setMsg("✓ บันทึกรายงานเรียบร้อยแล้ว", "ok");
-
     clearRepairData();
 
     $("report_date").value = localDate();
@@ -691,7 +670,6 @@ $("reportForm").addEventListener("submit", async e => {
 
   } catch (err) {
     console.error("Save report error:", err);
-
     setMsg(
       "บันทึกไม่สำเร็จ: " + err.message,
       "err"
@@ -706,10 +684,8 @@ $("reportForm").addEventListener("submit", async e => {
 /* ---------- เริ่มต้น ---------- */
 
 renderChips();
-
 $("report_date").value = localDate();
 $("report_date").max = localDate();
-
 loadQrData();
 </script>
 
