@@ -1026,13 +1026,15 @@ function woEvalAll(){
     if(woIsEmpty(d))html="";
     else if(!d.part_no)html=woBadge("low","ระบุ Part No");
     else if(!d.code&&!d.part_name)html=woBadge("low","ระบุ CODE หรือชื่ออะไหล่");
-    else if(code){
+    else if(code&&String(code.code||"").trim()){
+      // มี CODE จริงเท่านั้นที่ต้องตรวจยอดและตัดสต็อก
       const key=String(code.id),bal=(woBal.get(key)||0)-(used.get(key)||0);
       used.set(key,(used.get(key)||0)+(w>0?w:0));
-      html=w>bal?woBadge("out",`ยอดไม่พอ (เหลือ ${number(bal)})`):woBadge("normal",`มีในระบบ · เหลือ ${number(bal)}`);
+      html=w>bal?woBadge("out",`ยอดไม่พอ (เหลือ ${number(bal)})`):woBadge("normal",`มี CODE · คงเหลือ ${number(bal)}`);
     }else{
-      const what=part?"รายการใหม่":"PART ใหม่";
-      html=w>0?woBadge("out",what+" · ไม่มียอดให้เบิก"):woBadge("low",what+" · เพิ่มตอนบันทึก");
+      // ไม่มี CODE: อนุญาตให้เบิกได้โดยไม่ผูกกับยอดสต็อก
+      const what=part?"ไม่มี CODE":"PART ใหม่";
+      html=w>0?woBadge("normal",what+" · เบิกได้ ไม่ตัดสต็อก"):woBadge("low",what+" · ไม่ควบคุมสต็อก");
     }
     tr.querySelector(".st").innerHTML=html;
   });
@@ -1054,9 +1056,14 @@ function woCollect(){
     if(!part)newParts.add(d.part_no);
     if(!code)newCodes.add(d.part_no+"|"+(d.code?d.code.toLowerCase():"n:"+d.part_name.toLowerCase()));
     if(w>0){
-      const key=code?String(code.id):null,avail=code?(woBal.get(key)||0)-(used.get(key)||0):0;
-      if(w>avail)return fail(`ยอดคงเหลือไม่พอ (เหลือ ${number(avail)}, ขอเบิก ${number(w)})`);
-      used.set(key,(used.get(key)||0)+w);wRows++;
+      // ตรวจสต็อกเฉพาะรายการที่มี CODE จริง; ไม่มี CODE เบิกได้แม้ยอดเป็นศูนย์
+      const stockTracked=!!(code&&String(code.code||"").trim());
+      if(stockTracked){
+        const key=String(code.id),avail=(woBal.get(key)||0)-(used.get(key)||0);
+        if(w>avail)return fail(`ยอดคงเหลือไม่พอ (เหลือ ${number(avail)}, ขอเบิก ${number(w)})`);
+        used.set(key,(used.get(key)||0)+w);
+      }
+      wRows++;
     }
     if(o>0)oRows++;
     list.push({part_no:d.part_no,step:d.step,customer:d.customer,part_name:d.part_name,code:d.code,withdraw_qty:w,order_qty:o,remark:d.remark});
