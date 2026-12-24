@@ -1,20 +1,289 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2238">
+<meta name="theme-color" content="#081426">
 <title>Maintenance History | TNC</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="./assets/js/supabase.js"></script>
 <script src="./assets/js/tnc-daily-options.js"></script>
+
 <link rel="stylesheet" href="./assets/css/tnc-daily.css">
 <link rel="stylesheet" href="./assets/css/tnc-portal.css">
+
+<style>
+:root{
+  --bg:#081426;
+  --panel:#101f34;
+  --panel2:#142740;
+  --line:rgba(148,177,211,.13);
+  --text:#eaf3ff;
+  --muted:#8da4c0;
+  --blue:#398bff;
+  --cyan:#38d5ee;
+  --green:#35d49a;
+  --amber:#ffbd59;
+  --red:#ff6c7d;
+  --radius:20px;
+  --shadow:0 18px 45px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:'Kanit',sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(30,111,207,.18),transparent 36%),
+    radial-gradient(ellipse at 95% 20%,rgba(29,194,218,.09),transparent 32%),
+    var(--bg);
+}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+.tnc-head{
+  position:relative;
+  background:rgba(8,20,38,.86);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px);
+}
+.tnc-head-in{
+  max-width:1500px;
+  min-height:90px;
+  margin:auto;
+  padding:16px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+}
+.tnc-brand{display:flex;align-items:center;gap:15px}
+.tnc-mark{
+  width:54px;height:54px;border-radius:17px;
+  display:grid;place-items:center;
+  font-size:19px;font-weight:700;letter-spacing:1px;
+  color:white;
+  background:linear-gradient(145deg,#287fff,#23c9e5);
+  box-shadow:0 8px 25px rgba(40,127,255,.3);
+}
+.tnc-brand h1{margin:0;font-size:22px;font-weight:600}
+.tnc-brand p{margin:3px 0 0;color:var(--muted);font-size:12px;letter-spacing:.3px}
+.head-right{display:flex;align-items:center;gap:12px}
+.connection{
+  display:flex;align-items:center;gap:8px;
+  color:#9bb5d1;font-size:12px;
+  padding:9px 13px;border:1px solid var(--line);
+  background:rgba(255,255,255,.025);border-radius:30px;
+}
+.connection i{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 10px var(--green);
+}
+.wrap{max-width:1500px;margin:auto;padding:30px 28px 55px}
+.hero{
+  position:relative;overflow:hidden;
+  padding:30px 32px;margin-bottom:23px;
+  border:1px solid rgba(77,150,255,.2);
+  border-radius:24px;
+  background:linear-gradient(115deg,rgba(26,75,133,.48),rgba(15,39,65,.92) 55%,rgba(13,53,75,.7));
+  box-shadow:var(--shadow);
+}
+.hero:after{
+  content:"";position:absolute;width:300px;height:300px;
+  right:-80px;top:-160px;border-radius:50%;
+  background:rgba(49,157,255,.15);filter:blur(4px);
+}
+.hero-content{position:relative;z-index:1}
+.eyebrow{
+  display:flex;align-items:center;gap:9px;
+  color:#73d9f5;font-size:11px;font-weight:500;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.eyebrow:before{content:"";width:25px;height:2px;background:var(--cyan)}
+.hero h2{font-size:30px;line-height:1.3;margin:10px 0 5px;font-weight:600}
+.hero p{margin:0;color:#a9bfd8;font-size:13px}
+.hero-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{
+  border:1px solid transparent;border-radius:11px;
+  padding:10px 17px;font-size:13px;font-weight:500;
+  transition:.2s;display:inline-flex;align-items:center;
+  justify-content:center;gap:8px;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary{
+  color:white;background:linear-gradient(110deg,#287dff,#21bce0);
+  box-shadow:0 7px 20px rgba(40,125,255,.2);
+}
+.btn-outline{color:#c9dcf1;background:rgba(255,255,255,.045);border-color:var(--line)}
+.btn-green{color:#06271e;background:linear-gradient(110deg,#42dda7,#23b98d)}
+.btn-sm{padding:8px 13px;font-size:12px}
+.section-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:26px 2px 13px;
+}
+.section-heading h3{margin:0;font-size:16px;font-weight:500}
+.section-heading span{color:var(--muted);font-size:12px}
+.kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;margin-bottom:22px;
+}
+.kpi{
+  position:relative;overflow:hidden;
+  padding:20px 21px;border:1px solid var(--line);
+  border-radius:18px;background:linear-gradient(145deg,#142943,#0e1d31);
+  box-shadow:0 10px 28px rgba(0,0,0,.12);
+}
+.kpi:after{
+  content:"";position:absolute;width:100px;height:100px;
+  right:-35px;bottom:-55px;border-radius:50%;
+  background:var(--glow,rgba(57,139,255,.13));
+}
+.kpi-top{display:flex;justify-content:space-between;align-items:center}
+.kpi-label{color:#9db2cb;font-size:12px}
+.kpi-icon{
+  width:34px;height:34px;border-radius:11px;
+  display:grid;place-items:center;font-size:16px;
+  color:var(--accent,#6db2ff);
+  background:var(--iconbg,rgba(57,139,255,.12));
+}
+.kpi-number{font-size:31px;font-weight:600;line-height:1.25;margin-top:12px}
+.kpi-foot{color:#7891ad;font-size:11px;margin-top:4px}
+.kpi.blue{--accent:#65adff;--iconbg:rgba(57,139,255,.13);--glow:rgba(57,139,255,.16)}
+.kpi.green{--accent:#43d9a5;--iconbg:rgba(53,212,154,.12);--glow:rgba(53,212,154,.13)}
+.kpi.amber{--accent:#ffc66b;--iconbg:rgba(255,189,89,.12);--glow:rgba(255,189,89,.13)}
+.kpi.cyan{--accent:#42d9eb;--iconbg:rgba(56,213,238,.12);--glow:rgba(56,213,238,.13)}
+.panel{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(145deg,rgba(19,39,63,.97),rgba(13,29,48,.97));
+  box-shadow:var(--shadow);margin-bottom:20px;
+}
+.panel-head{
+  padding:20px 22px 15px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.panel-title{font-size:15px;font-weight:500}
+.panel-subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.filter-area{padding:20px 22px}
+.filters{
+  display:grid;grid-template-columns:minmax(230px,2fr) repeat(3,minmax(130px,1fr));
+  gap:13px;
+}
+.field label{display:block;color:#9db2cb;font-size:11px;margin:0 0 7px 2px}
+.inp{
+  width:100%;height:43px;padding:0 13px;
+  border:1px solid rgba(145,177,212,.17);
+  border-radius:10px;background:#0b1a2d;
+  color:#eaf3ff;font-size:12px;outline:none;
+  transition:.2s;
+}
+.inp:focus{border-color:#398bff;box-shadow:0 0 0 3px rgba(57,139,255,.12)}
+.inp::placeholder{color:#627d9b}
+.inp option{background:#10233a}
+.toolbar{
+  display:flex;align-items:center;gap:9px;
+  margin-top:17px;flex-wrap:wrap;
+}
+.toolbar .spacer{flex:1}
+.table-top{
+  padding:17px 22px;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;
+}
+.table-count{font-size:13px;font-weight:500}
+.table-note{font-size:11px;color:var(--muted)}
+.table-scroll{overflow:auto;border-top:1px solid var(--line)}
+table{width:100%;min-width:1450px;border-collapse:separate;border-spacing:0}
+thead th{
+  position:sticky;top:0;z-index:1;
+  padding:14px 13px;text-align:left;white-space:nowrap;
+  color:#8fb0d4;background:#10243c;
+  font-size:11px;font-weight:500;
+  border-bottom:1px solid var(--line);
+}
+tbody td{
+  padding:13px;border-bottom:1px solid rgba(148,177,211,.075);
+  color:#c8d8e9;font-size:12px;vertical-align:middle;
+}
+tbody tr{background:rgba(255,255,255,.008);transition:.15s}
+tbody tr:hover{background:rgba(52,130,220,.09)}
+.nw{white-space:nowrap}
+.part-no{color:#f1f7ff;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:5px;min-width:130px}
+.pill{
+  display:inline-flex;padding:4px 8px;border-radius:6px;
+  background:rgba(57,139,255,.11);border:1px solid rgba(57,139,255,.16);
+  color:#a9d0ff;font-size:10px;white-space:nowrap;
+}
+.location-tag{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 10px;border-radius:7px;
+  color:#7fe2f0;background:rgba(56,213,238,.1);
+  border:1px solid rgba(56,213,238,.18);
+  font-size:10px;font-weight:500;white-space:nowrap;
+}
+.location-tag.pa{color:#8fc1ff;background:rgba(57,139,255,.1)}
+.location-tag.pm{color:#61dfad;background:rgba(53,212,154,.1)}
+.location-tag.shop{color:#ffd18a;background:rgba(255,189,89,.1)}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  border-radius:20px;padding:5px 10px;font-size:10px;white-space:nowrap;
+}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.done{color:#53dca9;background:rgba(53,212,154,.1)}
+.badge.pending{color:#ffc66b;background:rgba(255,189,89,.1)}
+.empty{text-align:center!important;padding:45px!important;color:#7891ad!important}
+.pager{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;gap:12px;
+}
+#pageInfo{font-size:11px;color:var(--muted)}
+.pager-actions{display:flex;gap:8px}
+.footer-note{
+  text-align:center;color:#536b87;font-size:10px;
+  padding:12px 0 0;letter-spacing:.5px;
+}
+.loading-dot{
+  display:inline-block;width:7px;height:7px;
+  border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);margin-right:8px;
+}
+@media(max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .tnc-head-in{padding:13px 15px;min-height:76px}
+  .tnc-mark{width:44px;height:44px;border-radius:13px;font-size:16px}
+  .tnc-brand h1{font-size:16px}
+  .tnc-brand p{font-size:10px}
+  .connection{font-size:0;padding:10px}
+  .wrap{padding:18px 13px 35px}
+  .hero{padding:23px 20px;border-radius:18px}
+  .hero h2{font-size:23px}
+  .hero p{font-size:11px}
+  .kpis{gap:9px}
+  .kpi{padding:14px;border-radius:14px}
+  .kpi-number{font-size:25px}
+  .kpi-label{font-size:10px}
+  .kpi-foot{font-size:9px}
+  .kpi-icon{width:29px;height:29px}
+  .filters{grid-template-columns:1fr}
+  .filter-area{padding:16px}
+  .panel-head,.table-top{padding:15px 16px}
+  .table-note{display:none}
+  .toolbar .btn{flex:1}
+  .pager{padding:14px 16px}
+}
+</style>
 </head>
+
 <body>
 
 <header class="tnc-head">
@@ -23,92 +292,164 @@
       <div class="tnc-mark">TNC</div>
       <div>
         <h1>ประวัติการซ่อมแม่พิมพ์</h1>
-        <p>Maintenance History · Die Maintenance Department</p>
+        <p>MAINTENANCE HISTORY · DIE MAINTENANCE DEPARTMENT</p>
       </div>
     </div>
-    <div class="head-actions">
-      <span id="adminLabel" class="hidden" style="color:#9be3b4;font-size:13px">● ผู้ดูแลระบบ</span>
-      <button class="btn btn-ghost btn-sm hidden" id="logoutButton" onclick="logout()">ออกจากระบบ</button>
+    <div class="head-right">
+      <div class="connection"><i></i> SYSTEM ONLINE</div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
 
-  <!-- เข้าสู่ระบบ -->
-  <section class="card auth" id="loginSection">
-    <h2>เข้าสู่ระบบผู้ดูแล</h2>
-    <p>ใช้บัญชีผู้ดูแล TNC เพื่อดูและ Export ประวัติการซ่อม</p>
-    <form id="loginForm">
-      <label class="l" for="email">อีเมล</label>
-      <input class="inp" type="email" id="email" autocomplete="username" placeholder="name@company.com" required>
-      <label class="l" for="password" style="margin-top:14px">รหัสผ่าน</label>
-      <input class="inp" type="password" id="password" autocomplete="current-password" placeholder="รหัสผ่าน" required>
-      <button type="submit" class="btn btn-primary" id="loginButton">เข้าสู่ระบบ</button>
-    </form>
-    <div class="amsg" id="authMessage"></div>
+  <section class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">TNC Maintenance System</div>
+      <h2>Maintenance History</h2>
+      <p>ศูนย์รวมข้อมูลประวัติการซ่อมและติดตามสถานะงานบำรุงรักษาแม่พิมพ์</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="location.href='./Daily%20Report.html'">
+          ＋ เพิ่มรายงานการซ่อม
+        </button>
+        <button class="btn btn-outline" onclick="loadHistory()">
+          ↻ รีเฟรชข้อมูล
+        </button>
+        <button class="btn btn-green" id="exportButton" onclick="exportExcel()">
+          ↓ Export Excel
+        </button>
+      </div>
+    </div>
   </section>
 
-  <section class="card auth hidden" id="deniedSection">
-    <h2>บัญชีนี้ไม่มีสิทธิ์เข้าถึง</h2>
-    <p>เข้าสู่ระบบสำเร็จ แต่บัญชีนี้ยังไม่ได้รับอนุญาตให้ดูประวัติการซ่อม ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์</p>
-    <button class="btn btn-danger" onclick="logout()">ออกจากระบบ</button>
-  </section>
+  <div class="section-heading">
+    <h3>ภาพรวมการซ่อมบำรุง</h3>
+    <span>SUMMARY OVERVIEW</span>
+  </div>
 
-  <section class="card auth hidden" id="loadingSection" style="text-align:center">
-    <h2 style="justify-content:center">กำลังตรวจสอบสิทธิ์...</h2>
-    <p style="margin:0">กรุณารอสักครู่</p>
-  </section>
-
-  <!-- เนื้อหาหลัก -->
-  <div id="appContent" class="hidden">
-
-    <div class="kpis">
-      <div class="kpi"><div class="k">รายการตามตัวกรอง</div><div class="n" id="kTotal">0</div></div>
-      <div class="kpi"><div class="k">งานที่เสร็จแล้ว</div><div class="n" id="kDone">0</div></div>
-      <div class="kpi"><div class="k">ยังไม่เสร็จ</div><div class="n" id="kPending">0</div></div>
-      <div class="kpi"><div class="k">เวลาซ่อมรวม</div><div class="n" id="kHours">0<small>ชม.</small></div></div>
+  <section class="kpis">
+    <div class="kpi blue">
+      <div class="kpi-top">
+        <span class="kpi-label">รายการตามตัวกรอง</span>
+        <span class="kpi-icon">▤</span>
+      </div>
+      <div class="kpi-number" id="kTotal">0</div>
+      <div class="kpi-foot">TOTAL REPORTS</div>
     </div>
 
-    <section class="card">
-      <div class="filters">
-        <div class="wide"><label class="l" for="search">ค้นหา</label>
-          <input class="inp" id="search" placeholder="Part No. / Customer / Process / ผู้ซ่อม / หมายเหตุ"></div>
-        <div><label class="l" for="dateFrom">ตั้งแต่วันที่</label><input class="inp" type="date" id="dateFrom"></div>
-        <div><label class="l" for="dateTo">ถึงวันที่</label><input class="inp" type="date" id="dateTo"></div>
-        <div><label class="l" for="statusFilter">สถานะ</label>
-          <select class="inp" id="statusFilter"><option value="">ทั้งหมด</option><option value="done">เสร็จ</option><option value="pending">ยังไม่เสร็จ</option></select></div>
+    <div class="kpi green">
+      <div class="kpi-top">
+        <span class="kpi-label">งานที่เสร็จแล้ว</span>
+        <span class="kpi-icon">✓</span>
       </div>
-      <div class="toolbar">
-        <button class="btn btn-soft" onclick="clearFilters()">ล้างตัวกรอง</button>
-        <button class="btn btn-soft" onclick="loadHistory()">รีเฟรชข้อมูล</button>
-        <span class="sp"></span>
-        <button class="btn btn-soft" onclick="location.href='./Daily%20Report.html'">เพิ่มรายงาน</button>
-        <button class="btn btn-green" id="exportButton" onclick="exportExcel()">Export Excel</button>
-      </div>
-    </section>
+      <div class="kpi-number" id="kDone">0</div>
+      <div class="kpi-foot">COMPLETED JOBS</div>
+    </div>
 
-    <section class="card table-card">
-      <div class="table-top"><strong id="total">กำลังโหลดข้อมูล...</strong><span style="color:var(--muted);font-size:13px">Export จะได้ตามตัวกรองที่เลือกอยู่ ทุกหน้า</span></div>
-      <div class="scroll">
-        <table>
-          <thead><tr>
-            <th>วันที่</th><th>Customer</th><th>Part No.</th><th>Process</th>
-            <th>สาเหตุการซ่อม</th><th>สาเหตุการเกิดปัญหา</th><th>รายละเอียดการซ่อม</th>
-            <th>ผู้ซ่อม</th><th>เวลาเริ่ม</th><th>เวลาเสร็จ</th><th>รวมเวลา</th><th>สถานะ</th><th>หมายเหตุ</th>
-          </tr></thead>
-          <tbody id="historyBody"><tr><td colspan="13" class="empty">กรุณาเข้าสู่ระบบ</td></tr></tbody>
-        </table>
+    <div class="kpi amber">
+      <div class="kpi-top">
+        <span class="kpi-label">งานที่ยังไม่เสร็จ</span>
+        <span class="kpi-icon">◷</span>
       </div>
-      <div class="pager">
-        <span id="pageInfo">-</span>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-soft btn-sm" id="prevBtn" onclick="changePage(-1)">ก่อนหน้า</button>
-          <button class="btn btn-soft btn-sm" id="nextBtn" onclick="changePage(1)">ถัดไป</button>
+      <div class="kpi-number" id="kPending">0</div>
+      <div class="kpi-foot">PENDING JOBS</div>
+    </div>
+
+    <div class="kpi cyan">
+      <div class="kpi-top">
+        <span class="kpi-label">เวลาซ่อมรวม</span>
+        <span class="kpi-icon">◴</span>
+      </div>
+      <div class="kpi-number" id="kHours">0<small style="font-size:13px"> ชม.</small></div>
+      <div class="kpi-foot">TOTAL REPAIR HOURS</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">ค้นหาและกรองข้อมูล</div>
+        <div class="panel-subtitle">SEARCH & FILTER MAINTENANCE RECORDS</div>
+      </div>
+    </div>
+
+    <div class="filter-area">
+      <div class="filters">
+        <div class="field">
+          <label for="search">ค้นหาข้อมูล</label>
+          <input class="inp" id="search" placeholder="Part No. / Customer / Process / ผู้ซ่อม / สถานที่ซ่อม">
+        </div>
+        <div class="field">
+          <label for="dateFrom">ตั้งแต่วันที่</label>
+          <input class="inp" type="date" id="dateFrom">
+        </div>
+        <div class="field">
+          <label for="dateTo">ถึงวันที่</label>
+          <input class="inp" type="date" id="dateTo">
+        </div>
+        <div class="field">
+          <label for="statusFilter">สถานะงาน</label>
+          <select class="inp" id="statusFilter">
+            <option value="">ทั้งหมด</option>
+            <option value="done">เสร็จแล้ว</option>
+            <option value="pending">ยังไม่เสร็จ</option>
+          </select>
         </div>
       </div>
-    </section>
-  </div>
+
+      <div class="toolbar">
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()">ล้างตัวกรอง</button>
+        <span class="spacer"></span>
+        <span style="color:var(--muted);font-size:11px">Export ตามข้อมูลที่กรองอยู่</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="table-top">
+      <div>
+        <div class="table-count" id="total">กำลังโหลดข้อมูล...</div>
+        <div class="panel-subtitle">MAINTENANCE RECORDS</div>
+      </div>
+      <div class="table-note">แสดงข้อมูลสูงสุด 50 รายการต่อหน้า</div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>วันที่</th>
+            <th>สถานที่ซ่อม</th>
+            <th>Customer</th>
+            <th>Part No.</th>
+            <th>Process</th>
+            <th>สาเหตุการซ่อม</th>
+            <th>สาเหตุการเกิดปัญหา</th>
+            <th>รายละเอียดการซ่อม</th>
+            <th>ผู้ซ่อม</th>
+            <th>เวลาเริ่ม</th>
+            <th>เวลาเสร็จ</th>
+            <th>รวมเวลา</th>
+            <th>สถานะ</th>
+            <th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="14" class="empty"><span class="loading-dot"></span>กำลังโหลดข้อมูล...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <span id="pageInfo">-</span>
+      <div class="pager-actions">
+        <button class="btn btn-outline btn-sm" id="prevBtn" onclick="changePage(-1)">← ก่อนหน้า</button>
+        <button class="btn btn-outline btn-sm" id="nextBtn" onclick="changePage(1)">ถัดไป →</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">TNC · DIE MAINTENANCE DEPARTMENT · MAINTENANCE HISTORY SYSTEM</div>
 </main>
 
 <script>
@@ -117,183 +458,239 @@ const CFG = window.TNC_DAILY;
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 50;
 
-let allRecords = [], filtered = [], page = 1;
-let isAdminVerified = false, authCheckToken = 0;
+let allRecords = [];
+let filtered = [];
+let page = 1;
+let loading = false;
 
-function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
-function fmtDate(v){ if(!v) return "-"; const [y,m,d]=String(v).slice(0,10).split("-"); return `${d}/${m}/${y}`; }
-function fmtTime(v){ return v ? String(v).slice(0,5) : "-"; }
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+
+function fmtDate(v){
+  if(!v) return "-";
+  const [y,m,d] = String(v).slice(0,10).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function fmtTime(v){
+  return v ? String(v).slice(0,5) : "-";
+}
+
 function pills(group, arr){
-  const l = CFG.labels(group, arr);
-  return l.length ? `<div class="pills">${l.map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div>` : "-";
+  const labels = CFG.labels(group, arr);
+  return labels.length
+    ? `<div class="pills">${labels.map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div>`
+    : "-";
 }
 
-/* ---------- แสดงหน้าจอตามสถานะ ---------- */
-function view(name){
-  ["loginSection","deniedSection","loadingSection","appContent"].forEach(id=>$(id).classList.add("hidden"));
-  ({login:"loginSection",denied:"deniedSection",loading:"loadingSection",app:"appContent"})[name] && $(({login:"loginSection",denied:"deniedSection",loading:"loadingSection",app:"appContent"})[name]).classList.remove("hidden");
-  $("logoutButton").classList.toggle("hidden", !(name==="app"||name==="denied"));
-  $("adminLabel").classList.toggle("hidden", name!=="app");
-}
-function authMsg(text,type="error"){ const b=$("authMessage"); b.textContent=text; b.className="amsg "+type; }
-function authClear(){ const b=$("authMessage"); b.textContent=""; b.className="amsg"; }
-function showLogin(){ view("login"); isAdminVerified=false; allRecords=[]; filtered=[]; }
-
-/* ---------- สิทธิ์ผู้ดูแล (ใช้ระบบเดิม is_tnc_admin) ---------- */
-async function verifyAdmin(session){
-  const token=++authCheckToken;
-  if(!session?.user){ showLogin(); return false; }
-  view("loading");
-  if(!db){ showLogin(); authMsg("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js"); return false; }
-  try{
-    const {data,error}=await db.rpc("is_tnc_admin");
-    if(token!==authCheckToken) return false;
-    if(error){ showLogin(); authMsg("ตรวจสอบสิทธิ์ไม่สำเร็จ: "+error.message); return false; }
-    if(data!==true){ view("denied"); isAdminVerified=false; return false; }
-    isAdminVerified=true; view("app");
-    await loadHistory();
-    return true;
-  }catch(err){
-    console.error(err);
-    if(token===authCheckToken){ showLogin(); authMsg("เกิดข้อผิดพลาดในการตรวจสอบสิทธิ์: "+err.message); }
-    return false;
-  }
-}
-$("loginForm").addEventListener("submit", async e=>{
-  e.preventDefault();
-  if(!db){ authMsg("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js"); return; }
-  const btn=$("loginButton"); btn.disabled=true; btn.textContent="กำลังเข้าสู่ระบบ..."; authClear();
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-    if(error) throw error;
-    if(!data.session) throw new Error("ไม่พบ Session หลังเข้าสู่ระบบ");
-    await verifyAdmin(data.session);
-  }catch(err){ showLogin(); authMsg("เข้าสู่ระบบไม่สำเร็จ: "+err.message); }
-  finally{ btn.disabled=false; btn.textContent="เข้าสู่ระบบ"; }
-});
-async function logout(){
-  if(!db) return;
-  authCheckToken++; showLogin(); $("email").value=""; $("password").value=""; authClear();
-  try{ const {error}=await db.auth.signOut(); if(error) authMsg("ออกจากระบบไม่สำเร็จ: "+error.message); }
-  catch(err){ console.error(err); }
-}
-function initAuth(){
-  if(!db){ showLogin(); authMsg("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js"); return; }
-  view("loading");
-  db.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_OUT"){ authCheckToken++; showLogin(); return; }
-    if(["SIGNED_IN","INITIAL_SESSION","TOKEN_REFRESHED","USER_UPDATED"].includes(event)) verifyAdmin(session);
-  });
+function locationTag(value){
+  if(!value) return "-";
+  let cls = "shop";
+  if(value === "PA") cls = "pa";
+  if(value === "PM") cls = "pm";
+  return `<span class="location-tag ${cls}">${esc(value)}</span>`;
 }
 
-/* ---------- โหลดข้อมูล (ดึงครบทุกแถว ครั้งละ 1,000) ---------- */
+/* โหลดข้อมูลจาก Supabase */
 async function loadHistory(){
-  if(!isAdminVerified) return;
-  $("historyBody").innerHTML='<tr><td colspan="13" class="empty">กำลังโหลดข้อมูล...</td></tr>';
+  if(loading) return;
+  if(!db){
+    $("historyBody").innerHTML =
+      '<tr><td colspan="14" class="empty">ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบไฟล์ supabase.js</td></tr>';
+    $("total").textContent = "เชื่อมต่อฐานข้อมูลไม่สำเร็จ";
+    return;
+  }
+
+  loading = true;
+  $("historyBody").innerHTML =
+    '<tr><td colspan="14" class="empty"><span class="loading-dot"></span>กำลังโหลดข้อมูล...</td></tr>';
+
   try{
-    const rows=[], STEP=1000, MAX=20000;
+    const rows = [];
+    const STEP = 1000;
+    const MAX = 20000;
+
     for(let from=0; from<MAX; from+=STEP){
-      const {data,error}=await db.from("die_maintenance_reports").select("*")
-        .order("report_date",{ascending:false}).order("created_at",{ascending:false})
-        .range(from, from+STEP-1);
+      const {data,error} = await db
+        .from("die_maintenance_reports")
+        .select("*")
+        .order("report_date",{ascending:false})
+        .order("created_at",{ascending:false})
+        .range(from,from+STEP-1);
+
       if(error) throw error;
-      rows.push(...(data||[]));
-      if(!data || data.length<STEP) break;
+
+      rows.push(...(data || []));
+      if(!data || data.length < STEP) break;
     }
-    if(!isAdminVerified) return;
-    allRecords=rows; page=1; applyFilters();
+
+    allRecords = rows;
+    page = 1;
+    applyFilters();
+
   }catch(err){
     console.error(err);
-    if(!isAdminVerified) return;
-    $("historyBody").innerHTML=`<tr><td colspan="13" class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(err.message)}</td></tr>`;
-    $("total").textContent="เกิดข้อผิดพลาด";
+    $("historyBody").innerHTML =
+      `<tr><td colspan="14" class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(err.message)}</td></tr>`;
+    $("total").textContent = "เกิดข้อผิดพลาดในการโหลดข้อมูล";
+  }finally{
+    loading = false;
   }
 }
 
-/* ---------- กรอง / แสดงผล ---------- */
+/* ค้นหาและกรอง */
 function applyFilters(){
-  if(!isAdminVerified) return;
-  const kw=$("search").value.trim().toLowerCase(), from=$("dateFrom").value, to=$("dateTo").value, st=$("statusFilter").value;
-  filtered=allRecords.filter(r=>{
-    const hay=[r.customer,r.part_no,r.process,r.technician,r.remarks,
-      ...CFG.labels("repair_types",r.repair_types),...CFG.labels("problem_causes",r.problem_causes),...CFG.labels("repair_actions",r.repair_actions)
+  const kw = $("search").value.trim().toLowerCase();
+  const from = $("dateFrom").value;
+  const to = $("dateTo").value;
+  const status = $("statusFilter").value;
+
+  filtered = allRecords.filter(r=>{
+    const hay = [
+      r.customer,
+      r.part_no,
+      r.process,
+      r.technician,
+      r.remarks,
+      r.repair_location,
+      ...CFG.labels("repair_types",r.repair_types),
+      ...CFG.labels("problem_causes",r.problem_causes),
+      ...CFG.labels("repair_actions",r.repair_actions)
     ].join(" ").toLowerCase();
+
     if(kw && !hay.includes(kw)) return false;
-    if(from && r.report_date<from) return false;
-    if(to && r.report_date>to) return false;
-    if(st==="done" && !r.is_completed) return false;
-    if(st==="pending" && r.is_completed) return false;
+    if(from && r.report_date < from) return false;
+    if(to && r.report_date > to) return false;
+    if(status === "done" && !r.is_completed) return false;
+    if(status === "pending" && r.is_completed) return false;
+
     return true;
   });
-  page=1; render();
-}
-function render(){
-  const done=filtered.filter(r=>r.is_completed).length;
-  const mins=filtered.reduce((a,r)=>a+Number(r.duration_minutes||0),0);
-  $("kTotal").textContent=filtered.length.toLocaleString("en-US");
-  $("kDone").textContent=done.toLocaleString("en-US");
-  $("kPending").textContent=(filtered.length-done).toLocaleString("en-US");
-  $("kHours").innerHTML=(mins/60).toLocaleString("en-US",{maximumFractionDigits:1})+"<small>ชม.</small>";
-  $("total").textContent=`พบข้อมูลทั้งหมด ${filtered.length.toLocaleString("en-US")} รายการ`;
 
-  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)); if(page>pages) page=pages;
-  const rows=filtered.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+  page = 1;
+  render();
+}
+
+/* แสดงข้อมูล */
+function render(){
+  const done = filtered.filter(r=>r.is_completed).length;
+  const mins = filtered.reduce((sum,r)=>sum+Number(r.duration_minutes || 0),0);
+
+  $("kTotal").textContent = filtered.length.toLocaleString("en-US");
+  $("kDone").textContent = done.toLocaleString("en-US");
+  $("kPending").textContent = (filtered.length-done).toLocaleString("en-US");
+  $("kHours").innerHTML =
+    (mins/60).toLocaleString("en-US",{maximumFractionDigits:1}) +
+    '<small style="font-size:13px"> ชม.</small>';
+
+  $("total").textContent =
+    `พบข้อมูลทั้งหมด ${filtered.length.toLocaleString("en-US")} รายการ`;
+
+  const pages = Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+  if(page > pages) page = pages;
+
+  const rows = filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+
   $("historyBody").innerHTML = rows.length ? rows.map(r=>`
     <tr>
       <td class="nw">${fmtDate(r.report_date)}</td>
-      <td>${esc(r.customer||"-")}</td>
-      <td class="nw"><strong>${esc(r.part_no||"-")}</strong></td>
-      <td class="nw">${esc(r.process||"-")}</td>
+      <td>${locationTag(r.repair_location)}</td>
+      <td>${esc(r.customer || "-")}</td>
+      <td class="nw"><strong class="part-no">${esc(r.part_no || "-")}</strong></td>
+      <td class="nw">${esc(r.process || "-")}</td>
       <td>${pills("repair_types",r.repair_types)}</td>
       <td>${pills("problem_causes",r.problem_causes)}</td>
       <td>${pills("repair_actions",r.repair_actions)}</td>
-      <td class="nw">${esc(r.technician||"-")}</td>
+      <td class="nw">${esc(r.technician || "-")}</td>
       <td class="nw">${fmtTime(r.start_time)}</td>
       <td class="nw">${fmtTime(r.end_time)}</td>
-      <td class="nw">${Number(r.duration_minutes||0)} นาที</td>
-      <td><span class="badge ${r.is_completed?"done":"pending"}">${r.is_completed?"เสร็จ":"ยังไม่เสร็จ"}</span></td>
-      <td style="min-width:180px">${esc(r.remarks||"-")}</td>
-    </tr>`).join("") : '<tr><td colspan="13" class="empty">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
-  $("pageInfo").textContent=`หน้า ${page} / ${pages}`;
-  $("prevBtn").disabled=page<=1; $("nextBtn").disabled=page>=pages;
+      <td class="nw">${Number(r.duration_minutes || 0)} นาที</td>
+      <td>
+        <span class="badge ${r.is_completed ? "done" : "pending"}">
+          ${r.is_completed ? "เสร็จ" : "ยังไม่เสร็จ"}
+        </span>
+      </td>
+      <td style="min-width:180px">${esc(r.remarks || "-")}</td>
+    </tr>
+  `).join("") :
+  '<tr><td colspan="14" class="empty">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
+
+  $("pageInfo").textContent = `หน้า ${page} / ${pages}`;
+  $("prevBtn").disabled = page <= 1;
+  $("nextBtn").disabled = page >= pages;
 }
-function changePage(n){ page+=n; render(); document.querySelector(".scroll").scrollTop=0; }
+
+function changePage(n){
+  const pages = Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+  page = Math.min(pages,Math.max(1,page+n));
+  render();
+  document.querySelector(".table-scroll").scrollTop = 0;
+}
+
 function clearFilters(){
   ["search","dateFrom","dateTo","statusFilter"].forEach(id=>$(id).value="");
   applyFilters();
 }
 
-/* ---------- Export Excel (คอลัมน์เหมือนตาราง และตามตัวกรองปัจจุบัน) ---------- */
+/* Export Excel ตามตัวกรอง */
 function exportExcel(){
-  if(!isAdminVerified) return;
-  if(!filtered.length){ alert("ไม่มีข้อมูลสำหรับ Export"); return; }
-  if(typeof XLSX==="undefined"){ alert("โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"); return; }
-  const data=filtered.map(r=>({
+  if(!filtered.length){
+    alert("ไม่มีข้อมูลสำหรับ Export");
+    return;
+  }
+
+  if(typeof XLSX === "undefined"){
+    alert("โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+    return;
+  }
+
+  const data = filtered.map(r=>({
     "วันที่":fmtDate(r.report_date),
-    "Customer":r.customer||"",
-    "Part No.":r.part_no||"",
-    "Process":r.process||"",
+    "สถานที่ซ่อม":r.repair_location || "",
+    "Customer":r.customer || "",
+    "Part No.":r.part_no || "",
+    "Process":r.process || "",
     "สาเหตุการซ่อม":CFG.labels("repair_types",r.repair_types).join(", "),
     "สาเหตุการเกิดปัญหา":CFG.labels("problem_causes",r.problem_causes).join(", "),
     "รายละเอียดการซ่อม":CFG.labels("repair_actions",r.repair_actions).join(", "),
-    "ผู้ซ่อม":r.technician||"",
-    "เวลาเริ่ม":r.start_time?fmtTime(r.start_time):"",
-    "เวลาเสร็จ":r.end_time?fmtTime(r.end_time):"",
-    "รวมเวลา (นาที)":Number(r.duration_minutes||0),
-    "สถานะ":r.is_completed?"เสร็จ":"ยังไม่เสร็จ",
-    "หมายเหตุ":r.remarks||""
+    "ผู้ซ่อม":r.technician || "",
+    "เวลาเริ่ม":r.start_time ? fmtTime(r.start_time) : "",
+    "เวลาเสร็จ":r.end_time ? fmtTime(r.end_time) : "",
+    "รวมเวลา (นาที)":Number(r.duration_minutes || 0),
+    "สถานะ":r.is_completed ? "เสร็จ" : "ยังไม่เสร็จ",
+    "หมายเหตุ":r.remarks || ""
   }));
-  const ws=XLSX.utils.json_to_sheet(data);
-  ws["!cols"]=[{wch:12},{wch:16},{wch:16},{wch:10},{wch:30},{wch:30},{wch:30},{wch:18},{wch:10},{wch:10},{wch:14},{wch:12},{wch:34}];
-  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Daily Report");
-  const d=new Date(), ymd=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10).replaceAll("-","");
-  XLSX.writeFile(wb,`TNC_Daily_Maintenance_${ymd}.xlsx`);
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws["!cols"] = [
+    {wch:12},{wch:18},{wch:16},{wch:18},{wch:12},
+    {wch:30},{wch:30},{wch:30},{wch:18},
+    {wch:12},{wch:12},{wch:15},{wch:14},{wch:35}
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Maintenance History");
+
+  const d = new Date();
+  const ymd = new Date(d.getTime()-d.getTimezoneOffset()*60000)
+    .toISOString().slice(0,10).replaceAll("-","");
+
+  XLSX.writeFile(wb,`TNC_Maintenance_History_${ymd}.xlsx`);
 }
 
-["search"].forEach(id=>$(id).addEventListener("input",applyFilters));
-["dateFrom","dateTo","statusFilter"].forEach(id=>$(id).addEventListener("change",applyFilters));
-initAuth();
+$("search").addEventListener("input",applyFilters);
+["dateFrom","dateTo","statusFilter"].forEach(id=>{
+  $(id).addEventListener("change",applyFilters);
+});
+
+/* เปิดหน้าแล้วโหลดข้อมูลทันที ไม่ใช้ระบบ Admin */
+loadHistory();
 </script>
+
 <script src="./assets/js/tnc-portal.js"></script>
 </body>
 </html>
+```
