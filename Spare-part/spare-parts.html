@@ -806,7 +806,7 @@ async function saveMovement(){
   if(!r)return toast("ไม่พบรายการอะไหล่ กรุณาเลือก Part Name หรือ CODE");
   if(!Number.isInteger(qty)||qty<=0)return toast("กรุณาระบุจำนวนให้ถูกต้อง");
   if(!date)return toast("กรุณาเลือกวันที่");
-  if(movementType==="OUT"&&qty>r.balance)return toast("ยอดคงเหลือไม่เพียงพอ (คงเหลือ "+number(r.balance)+")");
+  if(movementType==="OUT"&&String(r.code||"").trim()&&qty>r.balance)return toast("ยอดคงเหลือไม่เพียงพอ (คงเหลือ "+number(r.balance)+")");
   const b=$("saveMovementBtn");b.disabled=true;b.textContent="กำลังบันทึก...";
   try{
     const {error}=await db.from(TABLES.movements).insert({code_id:codeId,movement_type:movementType,quantity:qty,movement_date:date,remark:remark||null});
