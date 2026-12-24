@@ -591,7 +591,7 @@ function buildInventory(){
   });
   const rows=[];
   parts.forEach(p=>{
-    const partCodes=codes.filter(c=>same(c.part_id,p.id));
+    const partCodes=codes.filter(c=>same(c.part_id,p.id)&&String(c.code||"").trim());
     if(!partCodes.length){rows.push({part_id:p.id,code_id:null,customer:p.customer||"",part_no:p.part_no||"",code:"",part_name:"",standard:"",min_qty:0,in_qty:0,out_qty:0,balance:0,status:"NO CODE"});return}
     partCodes.forEach(c=>{
       const t=totals.get(String(c.id))||{in_qty:0,out_qty:0},balance=t.in_qty-t.out_qty,min=Number(c.min_qty||0);
@@ -647,19 +647,19 @@ function confirmSelectPart(){
 /* Dashboard */
 function renderDashboard(){
   $("statParts").textContent=number(parts.length);
-  $("statBalance").textContent=number(inventory.filter(r=>r.code_id!==null&&r.code_id!==undefined).reduce((s,r)=>s+r.balance,0));
-  $("statLow").textContent=number(inventory.filter(r=>r.status==="LOW STOCK").length);
-  $("statOut").textContent=number(inventory.filter(r=>r.status==="OUT OF STOCK").length);
+  $("statBalance").textContent=number(inventory.filter(r=>String(r.code||"").trim()).reduce((s,r)=>s+r.balance,0));
+  $("statLow").textContent=number(inventory.filter(r=>String(r.code||"").trim()&&r.status==="LOW STOCK").length);
+  $("statOut").textContent=number(inventory.filter(r=>String(r.code||"").trim()&&r.status==="OUT OF STOCK").length);
   const priority={"OUT OF STOCK":0,"LOW STOCK":1,"NO CODE":2,"NORMAL":3};
   const a=inventory.filter(r=>r.status!=="NORMAL").sort((x,y)=>(priority[x.status]??4)-(priority[y.status]??4));
   $("alertTable").innerHTML=a.map(r=>`<tr>
     <td>${escapeHTML(r.customer)}</td>
     <td><button class="part-link" onclick="openPart('${escapeHTML(r.part_id)}')">${escapeHTML(r.part_no)}</button></td>
     <td>${r.code?escapeHTML(r.code):'<span class="badge nocode">NO CODE</span>'}</td>
-    <td>${escapeHTML(r.part_name||"-")}</td><td class="num">${r.code_id===null||r.code_id===undefined?"":number(r.balance)}</td><td class="num">${number(r.min_qty)}</td>
+    <td>${escapeHTML(r.part_name||"-")}</td><td class="num">${!String(r.code||"").trim()?"":number(r.balance)}</td><td class="num">${number(r.min_qty)}</td>
     <td><span class="badge ${statusClass(r.status)}">${r.status}</span></td></tr>`).join("");
   $("alertEmpty").style.display=a.length?"none":"block";
-  $("alertBalanceHead").style.display=a.length&&a.every(r=>r.code_id===null||r.code_id===undefined)?"none":"";
+  $("alertBalanceHead").style.display=a.length&&a.every(r=>!String(r.code||"").trim())?"none":"";
   $("recentTable").innerHTML=movements.slice(0,10).map(m=>{const {c,p}=joined(m);
     return `<tr><td class="nw">${movementDateTime(m)}</td><td>${escapeHTML(p?.part_no||"-")}</td><td>${escapeHTML(c?.code||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num">${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`}).join("");
 }
@@ -675,11 +675,11 @@ function renderInventory(){
     <td><button class="part-link" onclick="openPart('${escapeHTML(r.part_id)}')">${escapeHTML(r.part_no)}</button></td>
     <td>${r.code?`<strong>${escapeHTML(r.code)}</strong>`:'<span class="badge nocode">NO CODE</span>'}</td>
     <td>${escapeHTML(r.part_name||"-")}</td><td>${escapeHTML(r.standard||"-")}</td>
-    <td class="num">${number(r.in_qty)}</td><td class="num">${number(r.out_qty)}</td><td class="num"><strong>${r.code_id===null||r.code_id===undefined?"":number(r.balance)}</strong></td>
+    <td class="num">${number(r.in_qty)}</td><td class="num">${number(r.out_qty)}</td><td class="num"><strong>${!String(r.code||"").trim()?"":number(r.balance)}</strong></td>
     <td class="num">${number(r.min_qty)}</td><td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
     <td><button class="btn btn-soft btn-sm" onclick="openPart('${escapeHTML(r.part_id)}')">จัดการ</button></td></tr>`).join("");
   $("inventoryEmpty").style.display=rows.length?"none":"block";
-  $("invBalanceHead").style.display=rows.length&&rows.every(r=>r.code_id===null||r.code_id===undefined)?"none":"";
+  $("invBalanceHead").style.display=rows.length&&rows.every(r=>!String(r.code||"").trim())?"none":"";
   $("invCount").textContent=`พบ ${number(invFiltered.length)} รายการ`;
   $("invPageInfo").textContent=`หน้า ${invPage} / ${pages}`;$("invPrev").disabled=invPage<=1;$("invNext").disabled=invPage>=pages;
 }
@@ -692,7 +692,7 @@ function openPart(id){
   if(!p)return toast("ไม่พบข้อมูล PART");
   currentPart=p;
   // รายการใน codes table ใช้เป็นตัวอ้างอิงสต็อก แม้ CODE จะเป็น NULL
-  const list=inventory.filter(r=>same(r.part_id,id)&&r.code_id!==null&&r.code_id!==undefined);
+  const list=inventory.filter(r=>same(r.part_id,id)&&String(r.code||"").trim());
   $("detailPartNo").textContent=p.part_no;
   $("detailCustomer").textContent="Customer: "+(p.customer||"-");
   $("detailCodeSelect").innerHTML=list.length
@@ -791,7 +791,7 @@ async function saveNewCode(){
 /* IN / OUT */
 function openMovement(type){
   if(!currentPart)return toast("กรุณาเลือก PART ก่อน");
-  const list=inventory.filter(r=>same(r.part_id,currentPart.id)&&r.code_id!==null&&r.code_id!==undefined);
+  const list=inventory.filter(r=>same(r.part_id,currentPart.id)&&String(r.code||"").trim());
   if(!list.length)return toast("กรุณาเพิ่ม Part Name หรือ CODE ก่อนทำ IN/OUT");
   $("movementCode").innerHTML=list.map(r=>`<option value="${escapeHTML(r.code_id)}">${escapeHTML(r.code||"NO CODE")} - ${escapeHTML(r.part_name||"ไม่ระบุชื่อ")}</option>`).join("");
   $("movementCode").value=currentCode?String(currentCode.code_id):String(list[0].code_id);
@@ -875,7 +875,7 @@ function downloadExcel(data,name,sheet,cols){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);XLSX.writeFile(wb,name);
 }
 function exportInventory(){
-  downloadExcel(invFiltered.map((r,i)=>({No:i+1,Customer:r.customer,"Part No":r.part_no,CODE:r.code||"NO CODE","Part Name":r.part_name,Standard:r.standard,In:r.in_qty,Out:r.out_qty,Balance:r.code_id===null||r.code_id===undefined?"":r.balance,Min:r.min_qty,Status:r.status})),"TNC_Spare_Parts_Inventory.xlsx","Inventory",[6,16,18,16,28,16,8,8,10,8,14]);
+  downloadExcel(invFiltered.map((r,i)=>({No:i+1,Customer:r.customer,"Part No":r.part_no,CODE:r.code||"NO CODE","Part Name":r.part_name,Standard:r.standard,In:r.in_qty,Out:r.out_qty,Balance:!String(r.code||"").trim()?"":r.balance,Min:r.min_qty,Status:r.status})),"TNC_Spare_Parts_Inventory.xlsx","Inventory",[6,16,18,16,28,16,8,8,10,8,14]);
 }
 function exportHistory(){
   downloadExcel(histFiltered.map(({m,c,p},i)=>({No:i+1,Date:movementDateTime(m,true),Customer:p?.customer||"","Part No":p?.part_no||"",CODE:c?.code||"","Part Name":c?.part_name||"",Type:m.movement_type,Quantity:Number(m.quantity||0),Remark:m.remark||""})),"TNC_Spare_Parts_History.xlsx","History",[6,12,16,18,16,28,8,10,30]);
