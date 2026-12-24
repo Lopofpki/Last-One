@@ -591,11 +591,13 @@ function buildInventory(){
   });
   const rows=[];
   parts.forEach(p=>{
-    const partCodes=codes.filter(c=>same(c.part_id,p.id)&&String(c.code||"").trim());
+    // Keep no-CODE catalog rows so their Part Name remains visible.
+    const partCodes=codes.filter(c=>same(c.part_id,p.id));
     if(!partCodes.length){rows.push({part_id:p.id,code_id:null,customer:p.customer||"",part_no:p.part_no||"",code:"",part_name:"",standard:"",min_qty:0,in_qty:0,out_qty:0,balance:0,status:"NO CODE"});return}
     partCodes.forEach(c=>{
-      const t=totals.get(String(c.id))||{in_qty:0,out_qty:0},balance=t.in_qty-t.out_qty,min=Number(c.min_qty||0);
-      rows.push({part_id:p.id,code_id:c.id,customer:p.customer||"",part_no:p.part_no||"",code:c.code||"",part_name:c.part_name||"",standard:c.standard||"",min_qty:min,in_qty:t.in_qty,out_qty:t.out_qty,balance,status:statusFor(balance,min)});
+      const t=totals.get(String(c.id))||{in_qty:0,out_qty:0},balance=t.in_qty-t.out_qty,min=String(c.code||"").trim()?Number(c.min_qty||0):0;
+      const hasCode=!!String(c.code||"").trim();
+      rows.push({part_id:p.id,code_id:c.id,customer:p.customer||"",part_no:p.part_no||"",code:c.code||"",part_name:c.part_name||"",standard:c.standard||"",min_qty:min,in_qty:hasCode?t.in_qty:0,out_qty:hasCode?t.out_qty:0,balance:hasCode?balance:0,status:hasCode?statusFor(balance,min):"NO CODE"});
     });
   });
   inventory=rows;
@@ -676,10 +678,12 @@ function renderInventory(){
     <td>${r.code?`<strong>${escapeHTML(r.code)}</strong>`:'<span class="badge nocode">NO CODE</span>'}</td>
     <td>${escapeHTML(r.part_name||"-")}</td><td>${escapeHTML(r.standard||"-")}</td>
     <td class="num">${number(r.in_qty)}</td><td class="num">${number(r.out_qty)}</td><td class="num"><strong>${!String(r.code||"").trim()?"":number(r.balance)}</strong></td>
-    <td class="num">${number(r.min_qty)}</td><td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
+    <td class="num">${String(r.code||"").trim()?number(r.min_qty):""}</td><td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
     <td><button class="btn btn-soft btn-sm" onclick="openPart('${escapeHTML(r.part_id)}')">จัดการ</button></td></tr>`).join("");
   $("inventoryEmpty").style.display=rows.length?"none":"block";
   $("invBalanceHead").style.display=rows.length&&rows.every(r=>!String(r.code||"").trim())?"none":"";
+  const minHead=$("inventoryTable")?.closest("table")?.querySelector("thead th:nth-child(10)");
+  if(minHead)minHead.style.display=rows.length&&rows.every(r=>!String(r.code||"").trim())?"none":"";
   $("invCount").textContent=`พบ ${number(invFiltered.length)} รายการ`;
   $("invPageInfo").textContent=`หน้า ${invPage} / ${pages}`;$("invPrev").disabled=invPage<=1;$("invNext").disabled=invPage>=pages;
 }
