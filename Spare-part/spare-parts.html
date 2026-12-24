@@ -535,6 +535,15 @@ const $=id=>document.getElementById(id);
 const same=(a,b)=>String(a??"")===String(b??"");
 
 function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function movementDateTime(m,excel=false){
+  const date=String(m?.movement_date||m?.created_at||"").slice(0,10)||"-";
+  const raw=m?.created_at;
+  if(!raw)return date;
+  const dt=new Date(raw);
+  if(Number.isNaN(dt.getTime()))return date;
+  const time=new Intl.DateTimeFormat("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(dt);
+  return excel?`${date} ${time}`:`${escapeHTML(date)}<br><small class="muted">${escapeHTML(time)}</small>`;
+}
 function number(v){return Number(v||0).toLocaleString("en-US")}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),4000)}
@@ -651,7 +660,7 @@ function renderDashboard(){
     <td><span class="badge ${statusClass(r.status)}">${r.status}</span></td></tr>`).join("");
   $("alertEmpty").style.display=a.length?"none":"block";
   $("recentTable").innerHTML=movements.slice(0,10).map(m=>{const {c,p}=joined(m);
-    return `<tr><td class="nw">${escapeHTML(m.movement_date||"-")}</td><td>${escapeHTML(p?.part_no||"-")}</td><td>${escapeHTML(c?.code||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num">${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`}).join("");
+    return `<tr><td class="nw">${movementDateTime(m)}</td><td>${escapeHTML(p?.part_no||"-")}</td><td>${escapeHTML(c?.code||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num">${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`}).join("");
 }
 
 /* Inventory */
@@ -721,7 +730,7 @@ function selectDetailCode(){
   $("detailOut").textContent=number(currentCode.out_qty);$("detailBalance").textContent=number(currentCode.balance);$("detailBalanceKpi").style.display="";
   $("detailStatus").innerHTML=`<span class="badge ${statusClass(currentCode.status)}">${currentCode.status}</span>`;
   const rows=movements.filter(m=>same(m.code_id,currentCode.code_id));
-  $("detailHistoryTable").innerHTML=rows.map(m=>`<tr><td class="nw">${escapeHTML(m.movement_date||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num">${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`).join("");
+  $("detailHistoryTable").innerHTML=rows.map(m=>`<tr><td class="nw">${movementDateTime(m)}</td><td>${typeBadge(m.movement_type)}</td><td class="num">${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`).join("");
   $("detailHistoryEmpty").style.display=rows.length?"none":"block";
 }
 function showPartHistory(){
@@ -844,7 +853,7 @@ function renderHistory(){
   const pages=Math.max(1,Math.ceil(histFiltered.length/PAGE_SIZE));if(histPage>pages)histPage=pages;
   const start=(histPage-1)*PAGE_SIZE,rows=histFiltered.slice(start,start+PAGE_SIZE);
   $("historyTable").innerHTML=rows.map(({m,c,p},i)=>{const isIn=String(m.movement_type).toUpperCase()==="IN";
-    return `<tr><td>${start+i+1}</td><td class="nw">${escapeHTML(m.movement_date||"-")}</td><td>${escapeHTML(p?.customer||"-")}</td><td class="nw"><strong>${escapeHTML(p?.part_no||"-")}</strong></td><td>${escapeHTML(c?.code||"-")}</td><td>${escapeHTML(c?.part_name||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num ${isIn?"qty-in":"qty-out"}">${isIn?"+":"−"}${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`}).join("");
+    return `<tr><td>${start+i+1}</td><td class="nw">${movementDateTime(m)}</td><td>${escapeHTML(p?.customer||"-")}</td><td class="nw"><strong>${escapeHTML(p?.part_no||"-")}</strong></td><td>${escapeHTML(c?.code||"-")}</td><td>${escapeHTML(c?.part_name||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num ${isIn?"qty-in":"qty-out"}">${isIn?"+":"−"}${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`}).join("");
   $("historyEmpty").style.display=rows.length?"none":"block";
   $("histCount").textContent=`พบ ${number(histFiltered.length)} รายการ`;
   $("histPageInfo").textContent=`หน้า ${histPage} / ${pages}`;$("histPrev").disabled=histPage<=1;$("histNext").disabled=histPage>=pages;
@@ -867,7 +876,7 @@ function exportInventory(){
   downloadExcel(invFiltered.map((r,i)=>({No:i+1,Customer:r.customer,"Part No":r.part_no,CODE:r.code||"NO CODE","Part Name":r.part_name,Standard:r.standard,In:r.in_qty,Out:r.out_qty,Balance:r.code_id===null||r.code_id===undefined?"":r.balance,Min:r.min_qty,Status:r.status})),"TNC_Spare_Parts_Inventory.xlsx","Inventory",[6,16,18,16,28,16,8,8,10,8,14]);
 }
 function exportHistory(){
-  downloadExcel(histFiltered.map(({m,c,p},i)=>({No:i+1,Date:m.movement_date,Customer:p?.customer||"","Part No":p?.part_no||"",CODE:c?.code||"","Part Name":c?.part_name||"",Type:m.movement_type,Quantity:Number(m.quantity||0),Remark:m.remark||""})),"TNC_Spare_Parts_History.xlsx","History",[6,12,16,18,16,28,8,10,30]);
+  downloadExcel(histFiltered.map(({m,c,p},i)=>({No:i+1,Date:movementDateTime(m,true),Customer:p?.customer||"","Part No":p?.part_no||"",CODE:c?.code||"","Part Name":c?.part_name||"",Type:m.movement_type,Quantity:Number(m.quantity||0),Remark:m.remark||""})),"TNC_Spare_Parts_History.xlsx","History",[6,12,16,18,16,28,8,10,30]);
 }
 function parseImportDate(raw){
   if(raw instanceof Date)return new Date(raw.getTime()+12*3600*1000).toISOString().slice(0,10); // กันวันเพี้ยนจากเขตเวลา
