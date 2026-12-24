@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2238">
+<meta name="theme-color" content="#171C25">
 <title>Spare Parts Inventory | TNC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,20 +15,241 @@
 <link rel="stylesheet" href="../assets/css/tnc-daily.css">
 <link rel="stylesheet" href="../assets/css/tnc-spare.css">
 <link rel="stylesheet" href="../assets/css/tnc-portal.css">
-</head>
-<body>
+<style>
+/* =====================================================================
+   TNC Spare Parts — Premium Enterprise (dark) theme
+   ทุกกฎขึ้นต้นด้วย body.tnc-pro เพื่อทับ CSS เดิมโดยไม่ต้องแก้ไฟล์ CSS เดิม
+   (ลบ class "tnc-pro" ออกจาก <body> = กลับไปใช้หน้าตาเดิม)
+   ===================================================================== */
+body.tnc-pro{
+  --bg:#171C25;--side:#1D2633;--card:#222B39;--surf:#293548;--line:#354154;
+  --pri:#3B82F6;--pri-h:#2563EB;--tx:#F8FAFC;--tx2:#AAB7CA;
+  --ok:#22C55E;--warn:#F59E0B;--bad:#EF4444;
+  --muted:#AAB7CA;--red:#EF4444;--red-l:rgba(239,68,68,.15);
+  margin:0;background:var(--bg);color:var(--tx);
+  font-family:"Kanit",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body.tnc-pro *{box-sizing:border-box}
+body.tnc-pro [hidden]{display:none!important}
+body.tnc-pro ::-webkit-scrollbar{width:10px;height:10px}
+body.tnc-pro ::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+body.tnc-pro ::-webkit-scrollbar-track{background:transparent}
 
+/* ---------- Layout: sidebar + topbar ---------- */
+body.tnc-pro .app{display:flex;min-height:100vh}
+body.tnc-pro .side{width:248px;flex:none;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;transition:width .2s ease;z-index:50;overflow:hidden}
+body.tnc-pro .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+body.tnc-pro .brand-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#3B82F6,#2563EB);display:grid;place-items:center;font-weight:600;letter-spacing:.5px;color:#fff;flex:none;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+body.tnc-pro .brand-t strong{display:block;font-size:15px;font-weight:600;color:var(--tx);line-height:1.25}
+body.tnc-pro .brand-t small{color:var(--tx2);font-size:12px}
+body.tnc-pro .snav{display:flex;flex-direction:column;gap:4px}
+body.tnc-pro .snav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:var(--tx2);font:inherit;font-weight:500;cursor:pointer;text-align:left;position:relative;white-space:nowrap;transition:background .15s,color .15s}
+body.tnc-pro .snav button svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tnc-pro .snav button:hover{background:var(--surf);color:var(--tx)}
+body.tnc-pro .snav button.on{background:rgba(59,130,246,.16);color:#fff;box-shadow:inset 3px 0 0 var(--pri)}
+body.tnc-pro .snav .cnt{margin-left:auto;background:var(--warn);color:#1b1305;border-radius:999px;font-size:12px;font-weight:600;padding:0 8px;min-width:22px;text-align:center;line-height:20px}
+body.tnc-pro .snav .cnt:empty{display:none}
+body.tnc-pro .side-foot{margin-top:auto;color:var(--tx2);font-size:12px;padding:12px 8px 0;border-top:1px solid var(--line)}
+body.tnc-pro .main-col{flex:1;min-width:0}
+body.tnc-pro .scrim{display:none}
+
+body.tnc-pro .tnc-head{position:sticky;top:0;z-index:30;background:rgba(23,28,37,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:0;border-bottom:1px solid var(--line);box-shadow:none;padding:0;margin:0;color:var(--tx)}
+body.tnc-pro .tnc-head-in{max-width:none;width:auto;margin:0;display:flex;align-items:center;gap:14px;padding:12px 28px}
+body.tnc-pro .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;cursor:pointer;flex:none}
+body.tnc-pro .icon-btn:hover{background:var(--surf)}
+body.tnc-pro .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+body.tnc-pro .crumb small{display:block;color:var(--tx2);font-size:12px;line-height:1.2}
+body.tnc-pro .crumb strong{font-size:17px;font-weight:600;line-height:1.3}
+body.tnc-pro .head-sp{flex:1}
+
+body.tnc-pro .wrap{max-width:1500px;width:auto;margin:0 auto;padding:24px 28px 48px;background:transparent}
+body.tnc-pro .view{display:none}
+body.tnc-pro .view.active{display:block;animation:tncFade .22s ease}
+@keyframes tncFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media(min-width:901px){
+  body.tnc-pro .app.collapsed .side{width:76px}
+  body.tnc-pro .app.collapsed .brand-t,
+  body.tnc-pro .app.collapsed .snav .lbl,
+  body.tnc-pro .app.collapsed .side-foot{display:none}
+  body.tnc-pro .app.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+  body.tnc-pro .app.collapsed .snav button{justify-content:center;padding-left:0;padding-right:0}
+  body.tnc-pro .app.collapsed .snav .cnt{position:absolute;top:3px;right:8px;min-width:16px;line-height:16px;font-size:10px;padding:0 4px}
+}
+@media(max-width:900px){
+  body.tnc-pro .side{position:fixed;left:0;top:0;transform:translateX(-102%);width:264px;transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  body.tnc-pro .app.open .side{transform:none}
+  body.tnc-pro .app.open .scrim{display:block;position:fixed;inset:0;background:rgba(5,8,12,.62);z-index:40}
+  body.tnc-pro .tnc-head-in{padding:10px 14px}
+  body.tnc-pro .wrap{padding:16px 14px 40px}
+}
+
+/* ---------- Cards / headings ---------- */
+body.tnc-pro .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 1px 0 rgba(255,255,255,.02) inset;color:var(--tx)}
+body.tnc-pro .card.flush{padding:0;overflow:hidden}
+body.tnc-pro .card>h2{font-size:16px;font-weight:600;margin:0 0 14px;color:var(--tx)}
+body.tnc-pro .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:transparent}
+body.tnc-pro .card-head h3{margin:0;font-size:15px;font-weight:600;color:var(--tx)}
+body.tnc-pro .page-title{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px}
+body.tnc-pro .page-title h2{margin:0;font-size:24px;font-weight:600;color:var(--tx)}
+body.tnc-pro .page-title p{margin:2px 0 0;color:var(--tx2);font-size:14px}
+body.tnc-pro .page-tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- KPI ---------- */
+body.tnc-pro .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px}
+body.tnc-pro .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 22px;position:relative;overflow:hidden}
+body.tnc-pro .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pri)}
+body.tnc-pro .kpi .k{color:var(--tx2);font-size:13px}
+body.tnc-pro .kpi .n{font-size:30px;font-weight:600;line-height:1.2;margin-top:4px;color:var(--tx);font-variant-numeric:tabular-nums}
+body.tnc-pro #dashboardView .kpi:nth-child(3)::before{background:var(--warn)}
+body.tnc-pro #dashboardView .kpi:nth-child(4)::before{background:var(--bad)}
+body.tnc-pro #partView .kpi:nth-child(1)::before{background:var(--ok)}
+body.tnc-pro #partView .kpi:nth-child(2)::before{background:var(--bad)}
+@media(max-width:900px){body.tnc-pro .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}body.tnc-pro .kpi .n{font-size:25px}}
+
+/* ---------- Tables ---------- */
+body.tnc-pro .scroll{overflow:auto;-webkit-overflow-scrolling:touch}
+body.tnc-pro table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;color:var(--tx);background:transparent}
+body.tnc-pro th{background:var(--surf);color:var(--tx2);font-weight:500;font-size:13px;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+body.tnc-pro td{padding:11px 14px;border:0;border-bottom:1px solid rgba(53,65,84,.55);color:var(--tx);vertical-align:middle;background:transparent}
+body.tnc-pro tbody tr:hover td{background:rgba(59,130,246,.08)}
+body.tnc-pro tbody tr:last-child td{border-bottom:0}
+body.tnc-pro table.compact th,body.tnc-pro table.compact td{padding:8px 12px;font-size:13px}
+body.tnc-pro th.num,body.tnc-pro td.num{text-align:right;font-variant-numeric:tabular-nums}
+body.tnc-pro .nw{white-space:nowrap}
+body.tnc-pro .qty-in{color:#4ade80;font-weight:500}
+body.tnc-pro .qty-out{color:#f87171;font-weight:500}
+body.tnc-pro .part-link{background:none;border:0;padding:0;color:#7db3ff;font:inherit;font-weight:500;cursor:pointer}
+body.tnc-pro .part-link:hover{color:#a9ccff;text-decoration:underline}
+body.tnc-pro .empty{padding:34px 18px;text-align:center;color:var(--tx2);background:transparent}
+body.tnc-pro .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line);color:var(--tx2);font-size:13px;background:transparent}
+
+/* ---------- Badges ---------- */
+body.tnc-pro .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid transparent;white-space:nowrap;line-height:1.5}
+body.tnc-pro .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+body.tnc-pro .badge.normal{color:#4ade80;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.3)}
+body.tnc-pro .badge.low{color:#fbbf24;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.3)}
+body.tnc-pro .badge.out{color:#f87171;background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.3)}
+body.tnc-pro .badge.nocode{color:var(--tx2);background:rgba(170,183,202,.12);border-color:rgba(170,183,202,.25)}
+
+/* ---------- Buttons ---------- */
+body.tnc-pro .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,transform .05s;white-space:nowrap;text-decoration:none;line-height:1.4}
+body.tnc-pro .btn:active{transform:translateY(1px)}
+body.tnc-pro .btn:disabled{opacity:.5;cursor:not-allowed}
+body.tnc-pro .btn-sm{padding:5px 11px;font-size:13px;border-radius:8px}
+body.tnc-pro .btn-primary{background:var(--pri);color:#fff}
+body.tnc-pro .btn-primary:hover:not(:disabled){background:var(--pri-h)}
+body.tnc-pro .btn-green{background:#16A34A;color:#fff}
+body.tnc-pro .btn-green:hover:not(:disabled){background:#15803D}
+body.tnc-pro .btn-red{background:#DC2626;color:#fff}
+body.tnc-pro .btn-red:hover:not(:disabled){background:#B91C1C}
+body.tnc-pro .btn-soft{background:var(--surf);color:var(--tx);border-color:var(--line)}
+body.tnc-pro .btn-soft:hover:not(:disabled){background:#33425a}
+body.tnc-pro .btn-ghost{background:transparent;color:var(--tx2);border-color:var(--line)}
+body.tnc-pro .btn-ghost:hover:not(:disabled){background:var(--surf);color:var(--tx)}
+
+/* ---------- Forms ---------- */
+body.tnc-pro .l{display:block;color:var(--tx2);font-size:13px;margin:0 0 6px;font-weight:400}
+body.tnc-pro .field{margin:0 0 14px}
+body.tnc-pro .inp,body.tnc-pro select.inp,body.tnc-pro textarea.inp{width:100%;background:var(--side);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;color-scheme:dark;min-height:0;height:auto}
+body.tnc-pro .inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+body.tnc-pro .inp::placeholder{color:#7d8ba1}
+body.tnc-pro .inp:disabled{opacity:.55}
+body.tnc-pro textarea.inp{resize:vertical}
+body.tnc-pro .filters{display:grid;gap:14px;align-items:end}
+body.tnc-pro .filters.f3{grid-template-columns:2fr 1fr auto}
+body.tnc-pro .filters.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.tnc-pro .filters.f5 .wide{grid-column:span 2}
+body.tnc-pro .filters>div{min-width:0}
+body.tnc-pro .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:900px){
+  body.tnc-pro .filters.f3,body.tnc-pro .filters.f5{grid-template-columns:1fr}
+  body.tnc-pro .filters.f5 .wide{grid-column:auto}
+}
+body.tnc-pro .notice{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);color:#cfe0ff;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+body.tnc-pro .type-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+body.tnc-pro .type-btn{padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--tx2);font:inherit;font-weight:500;cursor:pointer}
+body.tnc-pro .type-btn.in-type.active{background:rgba(34,197,94,.18);border-color:var(--ok);color:#4ade80}
+body.tnc-pro .type-btn.out-type.active{background:rgba(239,68,68,.18);border-color:var(--bad);color:#f87171}
+
+/* ---------- Part detail ---------- */
+body.tnc-pro .back-link{background:none;border:0;color:var(--tx2);font:inherit;cursor:pointer;padding:4px 0;margin:0 0 12px}
+body.tnc-pro .back-link:hover{color:var(--tx)}
+body.tnc-pro .detail-head{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+body.tnc-pro .detail-head h2{margin:0;font-size:24px;font-weight:600;color:var(--tx)}
+body.tnc-pro .detail-head .meta{color:var(--tx2)}
+body.tnc-pro .detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+body.tnc-pro .info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px}
+body.tnc-pro .info-box{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+body.tnc-pro .info-box small{display:block;color:var(--tx2);font-size:12px;margin-bottom:2px}
+body.tnc-pro .info-box strong{font-size:16px;font-weight:600;color:var(--tx);word-break:break-word}
+@media(max-width:900px){body.tnc-pro .info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Modals / toast ---------- */
+body.tnc-pro .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,11,16,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:100}
+body.tnc-pro .modal.show{display:flex}
+body.tnc-pro .modal-box{width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;color:var(--tx)}
+body.tnc-pro .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:transparent}
+body.tnc-pro .modal-head h3{margin:0;font-size:17px;font-weight:600;color:var(--tx)}
+body.tnc-pro .modal-close{width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--tx2);font-size:22px;line-height:1;cursor:pointer}
+body.tnc-pro .modal-close:hover{background:var(--surf);color:var(--tx)}
+body.tnc-pro .modal-body{padding:18px 20px;overflow:auto}
+body.tnc-pro .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.14)}
+body.tnc-pro .modal-box.wo-wide{max-width:1040px}
+body.tnc-pro .qr-title{text-align:center;font-size:20px;font-weight:600}
+body.tnc-pro .qr-sub{text-align:center;color:var(--tx2);font-size:13px;margin:4px 0 10px}
+body.tnc-pro #qrBox{display:flex;justify-content:center;width:max-content;margin:12px auto;padding:14px;background:#fff;border-radius:12px}
+body.tnc-pro .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);color:var(--tx);padding:12px 18px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:200;max-width:min(560px,92vw);transition:opacity .25s,transform .25s;font-size:14px}
+body.tnc-pro .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- ใบสั่งทำ/เบิก (FM-DIM-016) ---------- */
+body.tnc-pro .wo-sub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+body.tnc-pro .wo-head-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body.tnc-pro .wo-head-grid .full{grid-column:1/-1}
+@media(max-width:860px){body.tnc-pro .wo-head-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.tnc-pro .wo-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.tnc-pro .wo-table{min-width:1280px;table-layout:fixed;width:100%}
+body.tnc-pro .wo-table td{padding:6px;vertical-align:top}
+body.tnc-pro .wo-table th{position:static}
+body.tnc-pro .wo-table .inp{padding:8px 10px;font-size:14px;min-width:0}
+body.tnc-pro .wo-table .inp[readonly]{background:rgba(255,255,255,.04);color:var(--tx2)}
+body.tnc-pro .wo-table .item-no{text-align:center;padding-top:14px;font-weight:500;color:var(--tx2)}
+body.tnc-pro .wo-table .st{padding-top:10px;font-size:13px}
+body.tnc-pro .wo-table tbody tr:hover td{background:transparent}
+body.tnc-pro .wo-table tr.row-err td{background:rgba(239,68,68,.16)}
+body.tnc-pro .wo-actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;align-items:center}
+body.tnc-pro .wo-actions .sp{flex:1}
+body.tnc-pro .wo-sum{margin:8px 0 0;padding-left:20px;line-height:1.9}
+body.tnc-pro .wo-muted{color:var(--tx2);font-size:13px}
+body.tnc-pro #woSetupNotice{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4);color:#fde8b0}
+</style>
+</head>
+<body class="tnc-pro">
+<div class="app" id="app">
+
+<aside class="side" id="side" aria-label="เมนูหลัก">
+  <div class="brand">
+    <div class="brand-mark">TNC</div>
+    <div class="brand-t"><strong>คลังอะไหล่แม่พิมพ์</strong><small>Die Maintenance Dept.</small></div>
+  </div>
+  <nav class="snav" aria-label="เมนูคลังอะไหล่">
+    <button data-tab="dashboardView" class="on" onclick="showView('dashboardView')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">ภาพรวม</span></button>
+    <button data-tab="inventoryView" onclick="showView('inventoryView')"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="lbl">คลังอะไหล่</span></button>
+    <button data-tab="woView" onclick="showView('woView')"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span class="lbl">ใบสั่งทำ/เบิก</span><span class="cnt" id="woPendingCount"></span></button>
+    <button data-tab="historyView" onclick="showView('historyView')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">ประวัติ IN/OUT</span></button>
+  </nav>
+  <div class="side-foot">TNC · Spare Parts Inventory System</div>
+</aside>
+<div class="scrim" onclick="toggleSide()"></div>
+
+<div class="main-col">
 <header class="tnc-head">
   <div class="tnc-head-in">
-    <div class="tnc-brand">
-      <div class="tnc-mark">TNC</div>
-      <div><h1>คลังอะไหล่แม่พิมพ์</h1><p>Spare Parts Inventory · Die Maintenance Department</p></div>
-    </div>
-    <nav class="seg" aria-label="เมนูคลังอะไหล่">
-      <button data-tab="dashboardView" class="on" onclick="showView('dashboardView')">ภาพรวม</button>
-      <button data-tab="inventoryView" onclick="showView('inventoryView')">คลังอะไหล่</button>
-      <button data-tab="historyView" onclick="showView('historyView')">ประวัติ IN/OUT</button>
-    </nav>
+    <button class="icon-btn" onclick="toggleSide()" aria-label="ย่อ/ขยายเมนู"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="crumb"><small>Spare Parts Inventory</small><strong id="crumb">ภาพรวม</strong></div>
+    <span class="head-sp"></span>
+    <button class="btn btn-ghost btn-sm" onclick="refreshAll()">รีเฟรชข้อมูล</button>
   </div>
 </header>
 
@@ -113,6 +334,83 @@
   </div>
 </section>
 
+<!-- ใบสั่งทำ / เบิก Spare part (FM-DIM-016) -->
+<section id="woView" class="view">
+  <div class="page-title"><div><h2>ใบสั่งทำ / เบิก Spare part</h2><p>FM-DIM-016 · เบิก = ตัดสต็อก (OUT) ทันที · สั่งทำ = รอรับเข้า แล้วบันทึก IN ตอนของเข้า</p></div>
+    <div class="page-tools"><button class="btn btn-ghost" onclick="refreshAll()">รีเฟรช</button></div></div>
+  <div id="woSetupNotice" class="notice" style="display:none"></div>
+  <div class="wo-sub">
+    <button class="btn btn-primary" data-wo="woFormPanel" onclick="woPanel('woFormPanel')">สร้างใบ</button>
+    <button class="btn btn-soft" data-wo="woPendingPanel" onclick="woPanel('woPendingPanel')">รอรับเข้า <span id="woPendingCount2"></span></button>
+    <button class="btn btn-soft" data-wo="woListPanel" onclick="woPanel('woListPanel')">ใบทั้งหมด</button>
+  </div>
+
+  <!-- สร้างใบ -->
+  <div id="woFormPanel" class="wo-panel">
+    <div class="card">
+      <h2>ข้อมูลใบ</h2>
+      <div class="wo-head-grid">
+        <div><label class="l" for="woOrderDate">วันที่สั่งทำ *</label><input id="woOrderDate" type="date" class="inp"></div>
+        <div><label class="l" for="woQuoteDate">วันที่ขอราคา</label><input id="woQuoteDate" type="date" class="inp"></div>
+        <div><label class="l" for="woPrDate">วันที่เปิด PR</label><input id="woPrDate" type="date" class="inp"></div>
+        <div><label class="l" for="woBy">ผู้จัดทำ (Technician)</label><input id="woBy" class="inp" placeholder="ชื่อผู้จัดทำ"></div>
+        <div class="full"><label class="l" for="woNote">หมายเหตุของใบ</label><input id="woNote" class="inp" placeholder="ไม่บังคับ"></div>
+      </div>
+    </div>
+    <div class="card flush">
+      <div class="card-head"><h3>รายการอะไหล่</h3></div>
+      <div class="wo-scroll">
+        <table class="wo-table">
+          <colgroup><col style="width:46px"><col style="width:150px"><col style="width:76px"><col style="width:110px"><col style="width:170px"><col style="width:170px"><col style="width:90px"><col style="width:90px"><col style="width:160px"><col style="width:200px"><col style="width:46px"></colgroup>
+          <thead><tr>
+            <th>Item</th><th>Part No</th><th>Step</th><th>ลูกค้า</th><th>ชื่ออะไหล่</th><th>ขนาด/CODE อะไหล่</th>
+            <th class="num">เบิก (จำนวน)</th><th class="num">สั่งทำ (จำนวน)</th><th>Remark / หน่วย</th><th>สถานะ</th><th></th>
+          </tr></thead>
+          <tbody id="woBody"></tbody>
+        </table>
+      </div>
+      <datalist id="woPartList"></datalist>
+      <div class="wo-actions">
+        <button type="button" class="btn btn-soft" onclick="woAddRow(true)">＋ เพิ่มรายการ</button>
+        <button type="button" class="btn btn-ghost" onclick="woReset(true)">ล้างฟอร์ม</button>
+        <span class="sp"></span>
+        <button type="button" class="btn btn-primary" id="woSaveBtn" onclick="woReview()">ตรวจสอบและบันทึกใบ</button>
+      </div>
+      <div class="notice" style="margin:0 18px 18px">
+        ระบุ CODE หรือชื่ออะไหล่อย่างใดอย่างหนึ่งก็ได้ · Part No / CODE ใหม่ที่พิมพ์ลงในฟอร์มจะถูกเพิ่มเข้าฐานข้อมูลตอนบันทึก (ระบบตรวจรายการซ้ำให้) ·
+        ถ้าใส่หน่วยเป็นกล่อง/ชุด ให้ใส่เฉพาะตัวเลขในช่องจำนวน แล้วเขียนหน่วยไว้ที่ Remark ·
+        วันที่อะไหล่เข้าบันทึกในแท็บ “รอรับเข้า”
+      </div>
+    </div>
+  </div>
+
+  <!-- รอรับเข้า -->
+  <div id="woPendingPanel" class="wo-panel" style="display:none">
+    <div class="card flush">
+      <div class="card-head"><h3 id="woPendingLabel">-</h3></div>
+      <div class="scroll"><table><thead><tr><th>เลขที่ใบ</th><th>วันที่สั่งทำ</th><th>Part No</th><th>CODE</th><th>ชื่ออะไหล่</th><th class="num">สั่งทำ</th><th class="num">รับแล้ว</th><th class="num">ค้างรับ</th><th>Remark</th><th></th></tr></thead><tbody id="woPendingTable"></tbody></table></div>
+      <div id="woPendingEmpty" class="empty" style="display:none">ไม่มีรายการรอรับเข้า</div>
+    </div>
+  </div>
+
+  <!-- ใบทั้งหมด -->
+  <div id="woListPanel" class="wo-panel" style="display:none">
+    <div class="card">
+      <div class="filters f3">
+        <div><label class="l" for="woSearch">ค้นหา</label><input id="woSearch" class="inp" placeholder="เลขที่ใบ / ผู้จัดทำ / Part No / CODE / ชื่ออะไหล่"></div>
+        <div><label class="l" for="woStatus">สถานะ</label><select id="woStatus" class="inp"><option value="">ทุกสถานะ</option><option value="OPEN">รอรับเข้า</option><option value="DONE">เสร็จสิ้น</option></select></div>
+        <div style="align-self:end"><button class="btn btn-soft" onclick="woClearFilters()">ล้างตัวกรอง</button></div>
+      </div>
+    </div>
+    <div class="card flush">
+      <div class="card-head"><h3 id="woOrderCount">-</h3></div>
+      <div class="scroll"><table><thead><tr><th>เลขที่ใบ</th><th>วันที่สั่งทำ</th><th>ผู้จัดทำ</th><th class="num">รายการ</th><th class="num">เบิกรวม</th><th class="num">สั่งทำรวม</th><th class="num">รับเข้าแล้ว</th><th>สถานะ</th><th></th></tr></thead><tbody id="woOrderTable"></tbody></table></div>
+      <div id="woOrderEmpty" class="empty" style="display:none">ไม่พบใบ</div>
+      <div class="pager"><span id="woOrderPageInfo">-</span><div style="display:flex;gap:8px"><button class="btn btn-soft btn-sm" id="woOrderPrev" onclick="woPageOrders(-1)">ก่อนหน้า</button><button class="btn btn-soft btn-sm" id="woOrderNext" onclick="woPageOrders(1)">ถัดไป</button></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- HISTORY -->
 <section id="historyView" class="view">
   <div class="page-title"><div><h2>ประวัติรับเข้า–เบิกออก</h2><p>Stock Movement History</p></div>
@@ -139,8 +437,9 @@
   </div>
 </section>
 
-<div class="foot">TNC · Spare Parts Inventory System</div>
 </main>
+</div><!-- /main-col -->
+</div><!-- /app -->
 
 <!-- MODALS -->
 <div class="modal" id="selectPartModal"><div class="modal-box">
@@ -184,12 +483,51 @@
   <div class="modal-body"><div class="qr-title" id="qrPartNo"></div><div class="qr-sub" id="qrCustomer"></div><div id="qrBox"></div><div class="qr-sub">สแกนเพื่อเปิดรายละเอียด PART</div></div>
   <div class="modal-foot"><button class="btn btn-soft" onclick="closeModal('qrModal')">ปิด</button><button class="btn btn-primary" onclick="printQR()">พิมพ์ QR</button></div>
 </div></div>
+
+<!-- MODALS: ใบสั่งทำ/เบิก -->
+<div class="modal" id="woDetailModal"><div class="modal-box wo-wide">
+  <div class="modal-head"><h3 id="woDetailTitle">รายละเอียดใบ</h3><button class="modal-close" onclick="woCloseDetail()" aria-label="ปิด">×</button></div>
+  <div class="modal-body">
+    <div class="notice" id="woDetailInfo"></div>
+    <div class="scroll"><table class="compact"><thead><tr><th>Item</th><th>Part No</th><th>CODE</th><th>ชื่ออะไหล่</th><th>ลูกค้า</th><th>Step</th><th class="num">เบิก</th><th class="num">สั่งทำ</th><th class="num">รับแล้ว</th><th>วันที่อะไหล่เข้า</th><th>สถานะ</th><th>Remark</th><th></th></tr></thead><tbody id="woDetailItems"></tbody></table></div>
+  </div>
+  <div class="modal-foot"><button class="btn btn-soft" onclick="woCloseDetail()">ปิด</button></div>
+</div></div>
+
+<div class="modal" id="woConfirmModal"><div class="modal-box">
+  <div class="modal-head"><h3>ยืนยันบันทึกใบ</h3><button class="modal-close" onclick="closeModal('woConfirmModal')" aria-label="ปิด">×</button></div>
+  <div class="modal-body"><div id="woConfirmBody"></div></div>
+  <div class="modal-foot"><button class="btn btn-soft" onclick="closeModal('woConfirmModal')">กลับไปแก้ไข</button><button class="btn btn-primary" id="woConfirmBtn" onclick="woSave()">ยืนยันบันทึกใบ</button></div>
+</div></div>
+
+<div class="modal" id="woReceiveModal"><div class="modal-box">
+  <div class="modal-head"><h3>รับอะไหล่เข้า (IN)</h3><button class="modal-close" onclick="closeModal('woReceiveModal')" aria-label="ปิด">×</button></div>
+  <div class="modal-body">
+    <div class="notice" id="woRecvInfo"></div>
+    <div class="field"><label class="l" for="woRecvQty">จำนวนที่รับเข้า *</label><input id="woRecvQty" type="number" min="1" step="1" inputmode="numeric" class="inp"></div>
+    <div class="field"><label class="l" for="woRecvDate">วันที่อะไหล่เข้า *</label><input id="woRecvDate" type="date" class="inp"></div>
+    <div class="field"><label class="l" for="woRecvRemark">หมายเหตุ</label><input id="woRecvRemark" class="inp" placeholder="ไม่บังคับ"></div>
+  </div>
+  <div class="modal-foot"><button class="btn btn-soft" onclick="closeModal('woReceiveModal')">ยกเลิก</button><button class="btn btn-green" id="woRecvBtn" onclick="woSaveReceive()">บันทึกรับเข้า</button></div>
+</div></div>
+
+<div class="modal" id="woCancelModal"><div class="modal-box">
+  <div class="modal-head"><h3>ยกเลิกยอดค้างรับ</h3><button class="modal-close" onclick="closeModal('woCancelModal')" aria-label="ปิด">×</button></div>
+  <div class="modal-body">
+    <div class="notice" id="woCancelInfo"></div>
+    <div class="field"><label class="l" for="woCancelReason">เหตุผล *</label><input id="woCancelReason" class="inp" placeholder="เช่น ยกเลิกการสั่งทำ"></div>
+    <div class="wo-muted">การยกเลิกไม่เปลี่ยนสต็อก และเก็บประวัติของรายการไว้ครบ</div>
+  </div>
+  <div class="modal-foot"><button class="btn btn-soft" onclick="closeModal('woCancelModal')">ไม่ยกเลิก</button><button class="btn btn-red" id="woCancelBtn" onclick="woSaveCancel()">ยืนยันยกเลิกยอดค้างรับ</button></div>
+</div></div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const db=window.TNC?.db;
-const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",movements:"tnc_spare_stock_movements"};
+const TABLES={parts:"tnc_spare_parts",codes:"tnc_spare_part_codes",movements:"tnc_spare_stock_movements",wo:"tnc_spare_work_orders",woItems:"tnc_spare_work_order_items"};
 const PAGE_SIZE=50;
+const VIEW_TITLE={dashboardView:"ภาพรวม",inventoryView:"คลังอะไหล่",partView:"รายละเอียด PART",woView:"ใบสั่งทำ / เบิก",historyView:"ประวัติ IN/OUT"};
 
 let parts=[],codes=[],inventory=[],movements=[],currentPart=null,currentCode=null,movementType="IN",qrCurrentPart=null,busy=false;
 let invFiltered=[],histFiltered=[],invPage=1,histPage=1;
@@ -202,10 +540,19 @@ function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),4000)}
 function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");
-  document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id||(id==="partView"&&b.dataset.tab==="inventoryView")));
+  document.querySelectorAll(".snav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id||(id==="partView"&&b.dataset.tab==="inventoryView")));
+  $("crumb").textContent=VIEW_TITLE[id]||"";$("app").classList.remove("open");
   if(id==="historyView")renderHistory();if(id==="inventoryView")renderInventory();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+/* Sidebar: จอใหญ่ = ย่อ/ขยาย (จำค่าไว้) · จอเล็ก = เลื่อนเปิด/ปิด */
+function toggleSide(){
+  const app=$("app");
+  if(window.matchMedia("(max-width:900px)").matches){app.classList.toggle("open");return}
+  app.classList.toggle("collapsed");
+  try{localStorage.setItem("tncSideCollapsed",app.classList.contains("collapsed")?"1":"0")}catch(e){}
+}
+try{if(localStorage.getItem("tncSideCollapsed")==="1")$("app").classList.add("collapsed")}catch(e){}
 function closeModal(id){$(id).classList.remove("show")}
 function openModal(id){$(id).classList.add("show")}
 function statusFor(balance,min){if(balance<=0)return"OUT OF STOCK";if(min>0&&balance<=min)return"LOW STOCK";return"NORMAL"}
@@ -250,16 +597,19 @@ async function refreshAll(){
   if(!db){toast("ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบ assets/js/supabase.js");return}
   busy=true;
   try{
-    const [pr,cr,mr]=await Promise.all([
+    const [pr,cr,mr,wr,ir]=await Promise.all([
       fetchAll(()=>db.from(TABLES.parts).select("*").order("customer").order("part_no").order("id")),
       fetchAll(()=>db.from(TABLES.codes).select("*").order("created_at").order("id")),
-      fetchAll(()=>db.from(TABLES.movements).select("*").order("movement_date",{ascending:false}).order("created_at",{ascending:false}))
+      fetchAll(()=>db.from(TABLES.movements).select("*").order("movement_date",{ascending:false}).order("created_at",{ascending:false})),
+      fetchAll(()=>db.from(TABLES.wo).select("*").order("created_at",{ascending:false}).order("id")),
+      fetchAll(()=>db.from(TABLES.woItems).select("*").order("work_order_id").order("line_no"))
     ]);
     if(pr.error)throw new Error("ตาราง "+TABLES.parts+": "+pr.error.message);
     if(cr.error)throw new Error("ตาราง "+TABLES.codes+": "+cr.error.message);
     if(mr.error)throw new Error("ตาราง "+TABLES.movements+": "+mr.error.message);
     parts=pr.data;codes=cr.data;movements=mr.data;
     buildInventory();renderDashboard();renderInventory();renderHistory();
+    woAfterLoad(wr,ir);
 
     const param=new URLSearchParams(location.search).get("p");
     if(param&&!window.__paramHandled){
@@ -572,8 +922,278 @@ async function importHistory(ev){
   }
 }
 
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"))});
-document.addEventListener("DOMContentLoaded",refreshAll);
+/* =====================================================================
+   ใบสั่งทำ Spare part / เบิก Spare part (FM-DIM-016)
+   - เบิก  = OUT ทันทีตอนบันทึก (ตรวจยอดคงเหลือในฐานข้อมูลด้วย)
+   - สั่งทำ = ยังไม่เปลี่ยนสต็อก รอรับเข้า แล้วบันทึก IN ตอนของเข้า
+   - ระบุ CODE หรือชื่ออะไหล่อย่างใดอย่างหนึ่งก็ได้ (CODE เว้นว่างได้เหมือนหน้าคลังอะไหล่)
+   - ต้องรัน spare-work-order.sql ใน Supabase ก่อน
+   ===================================================================== */
+const WO_FIELDS=["part_no","step","customer","part_name","code","withdraw_qty","order_qty","remark"];
+const WO_START_ROWS=8;
+let woOrders=[],woItems=[],woPartByNo=new Map(),woCodesByPart=new Map(),woBal=new Map(),woItemsByWo=new Map();
+let woReady=false,woSaving=false,woReceiving=false,woCancelling=false;
+let woRowSeq=0,woToken=woNewToken(),woPayload=null,woRecvItem=null,woCancelItem=null,woDetailId=null,woOrderPage=1,woOrderFiltered=[];
+
+function woNewToken(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"t"+Date.now()+Math.random().toString(16).slice(2)}
+const woBadge=(cls,t)=>`<span class="badge ${cls}">${escapeHTML(t)}</span>`;
+function woErr(e){
+  const m=(e&&e.message)||String(e||"ไม่ทราบสาเหตุ");
+  if(e&&(e.code==="PGRST202"||/Could not find the function/i.test(m)))return"ยังไม่ได้ติดตั้งฟังก์ชันใน Supabase — รันไฟล์ spare-work-order.sql ก่อน";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return"เชื่อมต่อ Supabase ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่";
+  return m;
+}
+function woPanel(id){
+  document.querySelectorAll(".wo-panel").forEach(p=>p.style.display=p.id===id?"":"none");
+  document.querySelectorAll(".wo-sub button").forEach(b=>{const on=b.dataset.wo===id;b.classList.toggle("btn-primary",on);b.classList.toggle("btn-soft",!on)});
+}
+
+/* เรียกหลังโหลดข้อมูลทุกครั้ง (จาก refreshAll) */
+function woAfterLoad(wr,ir){
+  woReady=!wr.error&&!ir.error;
+  woOrders=woReady?wr.data:[];woItems=woReady?ir.data:[];
+  const nt=$("woSetupNotice");
+  if(!woReady){nt.style.display="block";nt.textContent="ยังไม่ได้ติดตั้งตารางใบสั่งทำ/เบิก ("+woErr(wr.error||ir.error)+") — รันไฟล์ spare-work-order.sql ใน Supabase SQL Editor แล้วกดรีเฟรช"}
+  else nt.style.display="none";
+  woIndex();woEvalAll();woPendingRender();woOrdersRender();
+  if(woDetailId&&$("woDetailModal").classList.contains("show"))woRenderDetail(woDetailId);
+}
+function woIndex(){
+  woPartByNo=new Map();parts.forEach(p=>{const k=String(p.part_no??"").trim();if(k&&!woPartByNo.has(k))woPartByNo.set(k,p)});
+  woCodesByPart=new Map();codes.forEach(c=>{const k=String(c.part_id);if(!woCodesByPart.has(k))woCodesByPart.set(k,[]);woCodesByPart.get(k).push(c)});
+  woBal=new Map(inventory.filter(r=>r.code_id!==null).map(r=>[String(r.code_id),r.balance]));
+  woItemsByWo=new Map();woItems.forEach(i=>{const k=String(i.work_order_id);if(!woItemsByWo.has(k))woItemsByWo.set(k,[]);woItemsByWo.get(k).push(i)});
+  $("woPartList").innerHTML=parts.map(p=>`<option value="${escapeHTML(p.part_no)}">${escapeHTML(p.customer||"")}</option>`).join("");
+}
+function woFindPart(pn){pn=String(pn||"").trim();return pn?(woPartByNo.get(pn)||null):null}
+/* มี CODE → หาจาก CODE · ไม่มี CODE → หารายการที่ไม่มี CODE และชื่อตรงกัน */
+function woFindCode(partId,code,name){
+  const c=String(code||"").trim().toLowerCase(),n=String(name||"").trim().toLowerCase();
+  const list=woCodesByPart.get(String(partId))||[];
+  if(c)return list.find(x=>String(x.code||"").trim().toLowerCase()===c)||null;
+  if(n)return list.find(x=>!String(x.code||"").trim()&&String(x.part_name||"").trim().toLowerCase()===n)||null;
+  return null;
+}
+
+/* ---------- ฟอร์ม ---------- */
+function woAddRow(focus){
+  const id=++woRowSeq,tr=document.createElement("tr");
+  tr.innerHTML=`<td class="item-no"></td>
+    <td><input class="inp" data-f="part_no" list="woPartList" placeholder="Part No" autocomplete="off"></td>
+    <td><input class="inp" data-f="step" placeholder="Step"></td>
+    <td><input class="inp" data-f="customer" placeholder="ลูกค้า"></td>
+    <td><input class="inp" data-f="part_name" placeholder="ชื่ออะไหล่"></td>
+    <td><input class="inp" data-f="code" list="woCl_${id}" placeholder="ขนาด / CODE" autocomplete="off"><datalist id="woCl_${id}"></datalist></td>
+    <td><input class="inp num" data-f="withdraw_qty" type="number" min="0" step="1" inputmode="numeric" placeholder="-"></td>
+    <td><input class="inp num" data-f="order_qty" type="number" min="0" step="1" inputmode="numeric" placeholder="-"></td>
+    <td><input class="inp" data-f="remark" placeholder="Remark / หน่วย"></td>
+    <td class="st"></td>
+    <td><button type="button" class="btn btn-soft btn-sm" onclick="woRemoveRow(this)" aria-label="ลบรายการ">×</button></td>`;
+  tr.addEventListener("input",()=>{tr.classList.remove("row-err");woEvalAll()});
+  $("woBody").appendChild(tr);woEvalAll();
+  if(focus){tr.querySelector('[data-f="part_no"]').focus();tr.scrollIntoView({behavior:"smooth",block:"center"})}
+}
+function woRemoveRow(btn){
+  const tbody=$("woBody"),tr=btn.closest("tr");
+  if(tbody.rows.length<=1){tr.querySelectorAll("input").forEach(i=>{i.value="";i.readOnly=false;i.dataset.auto=""})}
+  else tr.remove();
+  woEvalAll();
+}
+function woReset(ask){
+  if(ask&&[...$("woBody").rows].some(r=>WO_FIELDS.some(f=>r.querySelector(`[data-f="${f}"]`).value.trim()))&&!confirm("ล้างข้อมูลที่กรอกไว้ทั้งหมด?"))return;
+  $("woOrderDate").value=today();["woQuoteDate","woPrDate","woBy","woNote"].forEach(id=>$(id).value="");
+  $("woBody").innerHTML="";for(let i=0;i<WO_START_ROWS;i++)woAddRow(false);
+  woEvalAll();
+}
+function woRowData(tr){const o={};WO_FIELDS.forEach(f=>o[f]=tr.querySelector(`[data-f="${f}"]`).value.trim());return o}
+const woIsEmpty=d=>!WO_FIELDS.some(f=>d[f]);
+function woSetAuto(inp,val,lock){
+  if(lock){inp.value=val;inp.readOnly=true;inp.dataset.auto="1"}
+  else if(inp.dataset.auto==="1"){inp.value="";inp.readOnly=false;inp.dataset.auto=""}
+}
+/* อัปเดตเลข Item, auto-fill จากฐานข้อมูล และสถานะของทุกแถว (คำนวณยอดเบิกสะสมในใบเดียวกัน) */
+function woEvalAll(){
+  const used=new Map();let n=0;
+  [...$("woBody").rows].forEach(tr=>{
+    n++;tr.querySelector(".item-no").textContent=n;
+    const d=woRowData(tr),part=woFindPart(d.part_no),code=part?woFindCode(part.id,d.code,d.part_name):null;
+    const f=name=>tr.querySelector(`[data-f="${name}"]`);
+    tr.querySelector("datalist").innerHTML=part?(woCodesByPart.get(String(part.id))||[]).filter(c=>String(c.code||"").trim()).map(c=>`<option value="${escapeHTML(c.code)}">${escapeHTML(c.part_name||"")}</option>`).join(""):"";
+    woSetAuto(f("customer"),part?(part.customer||""):"",!!part);
+    const byCode=!!(code&&d.code);   // ล็อกชื่ออะไหล่เฉพาะกรณีจับคู่ด้วย CODE (ไม่ให้ล็อกระหว่างพิมพ์ชื่อ)
+    woSetAuto(f("part_name"),byCode?(code.part_name||""):"",byCode);
+    const w=Number(d.withdraw_qty||0);let html="";
+    if(woIsEmpty(d))html="";
+    else if(!d.part_no)html=woBadge("low","ระบุ Part No");
+    else if(!d.code&&!d.part_name)html=woBadge("low","ระบุ CODE หรือชื่ออะไหล่");
+    else if(code){
+      const key=String(code.id),bal=(woBal.get(key)||0)-(used.get(key)||0);
+      used.set(key,(used.get(key)||0)+(w>0?w:0));
+      html=w>bal?woBadge("out",`ยอดไม่พอ (เหลือ ${number(bal)})`):woBadge("normal",`มีในระบบ · เหลือ ${number(bal)}`);
+    }else{
+      const what=part?"รายการใหม่":"PART ใหม่";
+      html=w>0?woBadge("out",what+" · ไม่มียอดให้เบิก"):woBadge("low",what+" · เพิ่มตอนบันทึก");
+    }
+    tr.querySelector(".st").innerHTML=html;
+  });
+}
+function woCollect(){
+  const orderDate=$("woOrderDate").value;
+  if(!orderDate){toast("กรุณาระบุวันที่สั่งทำ");$("woOrderDate").focus();return null}
+  const used=new Map(),newParts=new Set(),newCodes=new Set(),list=[];let n=0,wRows=0,oRows=0;
+  document.querySelectorAll("#woBody tr.row-err").forEach(r=>r.classList.remove("row-err"));
+  for(const tr of [...$("woBody").rows]){
+    n++;const d=woRowData(tr);if(woIsEmpty(d))continue;
+    const fail=m=>{tr.classList.add("row-err");tr.scrollIntoView({behavior:"smooth",block:"center"});toast(`รายการที่ ${n}: ${m}`);return null};
+    if(!d.part_no)return fail("กรุณาระบุ Part No (ถ้าในใบไม่มี Part No ให้กำหนดรหัสที่ทีมตกลงใช้ก่อน)");
+    if(!d.code&&!d.part_name)return fail("กรุณาระบุ ขนาด/CODE หรือ ชื่ออะไหล่ อย่างน้อยหนึ่งอย่าง");
+    const w=d.withdraw_qty===""?0:Number(d.withdraw_qty),o=d.order_qty===""?0:Number(d.order_qty);
+    if(!Number.isInteger(w)||w<0||!Number.isInteger(o)||o<0)return fail("จำนวนต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
+    if(w===0&&o===0)return fail("ต้องระบุจำนวนเบิกหรือสั่งทำอย่างน้อยหนึ่งอย่าง");
+    const part=woFindPart(d.part_no),code=part?woFindCode(part.id,d.code,d.part_name):null;
+    if(!part)newParts.add(d.part_no);
+    if(!code)newCodes.add(d.part_no+"|"+(d.code?d.code.toLowerCase():"n:"+d.part_name.toLowerCase()));
+    if(w>0){
+      const key=code?String(code.id):null,avail=code?(woBal.get(key)||0)-(used.get(key)||0):0;
+      if(w>avail)return fail(`ยอดคงเหลือไม่พอ (เหลือ ${number(avail)}, ขอเบิก ${number(w)})`);
+      used.set(key,(used.get(key)||0)+w);wRows++;
+    }
+    if(o>0)oRows++;
+    list.push({part_no:d.part_no,step:d.step,customer:d.customer,part_name:d.part_name,code:d.code,withdraw_qty:w,order_qty:o,remark:d.remark});
+  }
+  if(!list.length){toast("ยังไม่มีรายการในใบ");return null}
+  return{
+    payload:{client_token:woToken,order_date:orderDate,quote_date:$("woQuoteDate").value||null,pr_date:$("woPrDate").value||null,created_by:$("woBy").value.trim(),note:$("woNote").value.trim(),items:list},
+    sum:{rows:list.length,wRows,oRows,newParts:newParts.size,newCodes:newCodes.size}
+  };
+}
+function woReview(){
+  if(woSaving)return;
+  if(!woReady)return toast("ยังไม่ได้ติดตั้งตารางใบสั่งทำ/เบิก — รันไฟล์ spare-work-order.sql ก่อน");
+  if(!db)return toast("ไม่พบการเชื่อมต่อ Supabase");
+  const r=woCollect();if(!r)return;
+  woPayload=r.payload;const s=r.sum;
+  $("woConfirmBody").innerHTML=`<div>ใบวันที่ <strong>${escapeHTML(r.payload.order_date)}</strong> · ทั้งหมด <strong>${s.rows}</strong> รายการ</div>
+    <ul class="wo-sum">
+      <li>เบิกออก (OUT ตัดสต็อกทันที): <strong>${s.wRows}</strong> รายการ</li>
+      <li>สั่งทำ (รอรับเข้า ยังไม่เปลี่ยนสต็อก): <strong>${s.oRows}</strong> รายการ</li>
+      <li>เพิ่ม PART ใหม่: <strong>${s.newParts}</strong> · เพิ่มรายการอะไหล่ใหม่ (CODE/ชื่อ): <strong>${s.newCodes}</strong></li>
+    </ul>
+    <div class="wo-muted" style="margin-top:10px">หลังบันทึกแล้ว การแก้ไขต้องทำผ่านรายการปรับยอด (IN/OUT) เพื่อให้ตรวจย้อนหลังได้</div>`;
+  openModal("woConfirmModal");
+}
+async function woSave(){
+  if(woSaving||!woPayload)return;
+  woSaving=true;const b=$("woConfirmBtn"),sb=$("woSaveBtn");b.disabled=true;sb.disabled=true;b.textContent="กำลังบันทึก...";
+  try{
+    const {data,error}=await db.rpc("tnc_spare_save_work_order",{p:woPayload});
+    if(error)throw error;
+    closeModal("woConfirmModal");
+    toast(data&&data.duplicate?`ใบนี้บันทึกไปแล้ว (${data.wo_no})`:`บันทึกใบ ${data.wo_no} เรียบร้อย`);
+    woToken=woNewToken();woPayload=null;woReset(false);
+    await refreshAll();woPanel("woListPanel");if(data&&data.wo_id)woOpenDetail(data.wo_id);
+  }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+woErr(e));closeModal("woConfirmModal")}
+  finally{woSaving=false;b.disabled=false;sb.disabled=false;b.textContent="ยืนยันบันทึกใบ"}
+}
+
+/* ---------- รอรับเข้า ---------- */
+const woOrder=id=>woOrders.find(o=>same(o.id,id));
+function woItemBadge(i){
+  if(i.status==="CANCELLED")return woBadge("out","ยกเลิกค้างรับ");
+  if(i.status==="OPEN")return woBadge("low","รอรับเข้า");
+  return woBadge("normal",Number(i.order_qty)>0?"รับครบ":"เบิกแล้ว");
+}
+function woPendingRender(){
+  const open=woItems.filter(i=>i.status==="OPEN").map(i=>({i,wo:woOrder(i.work_order_id)}))
+    .sort((a,b)=>String(a.wo?.order_date||"").localeCompare(String(b.wo?.order_date||""))||(a.i.line_no-b.i.line_no));
+  $("woPendingCount").textContent=open.length?String(open.length):"";
+  $("woPendingCount2").textContent=open.length?`(${open.length})`:"";
+  $("woPendingLabel").textContent=`ค้างรับ ${number(open.length)} รายการ`;
+  $("woPendingTable").innerHTML=open.map(({i,wo})=>{const pend=Number(i.order_qty)-Number(i.received_qty);
+    return `<tr><td class="nw"><button class="part-link" onclick="woOpenDetail('${escapeHTML(i.work_order_id)}')">${escapeHTML(wo?.wo_no||"-")}</button></td>
+      <td class="nw">${escapeHTML(wo?.order_date||"-")}</td><td class="nw"><strong>${escapeHTML(i.part_no)}</strong></td><td>${escapeHTML(i.code||"-")}</td><td>${escapeHTML(i.part_name||"-")}</td>
+      <td class="num">${number(i.order_qty)}</td><td class="num">${number(i.received_qty)}</td><td class="num"><strong>${number(pend)}</strong></td><td>${escapeHTML(i.remark||"-")}</td>
+      <td class="nw"><button class="btn btn-green btn-sm" onclick="woOpenReceive('${escapeHTML(i.id)}')">รับเข้า</button> <button class="btn btn-soft btn-sm" onclick="woOpenCancel('${escapeHTML(i.id)}')">ยกเลิกค้างรับ</button></td></tr>`}).join("");
+  $("woPendingEmpty").style.display=open.length?"none":"block";
+}
+function woOpenReceive(id){
+  const it=woItems.find(x=>same(x.id,id));if(!it)return toast("ไม่พบรายการ กรุณากดรีเฟรช");
+  woRecvItem=it;const wo=woOrder(it.work_order_id),pend=Number(it.order_qty)-Number(it.received_qty);
+  $("woRecvInfo").innerHTML=`<strong>${escapeHTML(it.part_no)}</strong> · CODE: ${escapeHTML(it.code||"-")}<br>${escapeHTML(it.part_name||"-")}<br>ใบ ${escapeHTML(wo?.wo_no||"-")} · สั่งทำ ${number(it.order_qty)} · รับแล้ว ${number(it.received_qty)} · <strong>ค้างรับ ${number(pend)}</strong>`;
+  $("woRecvQty").value=pend;$("woRecvQty").max=pend;$("woRecvDate").value=today();$("woRecvRemark").value="";openModal("woReceiveModal");
+}
+async function woSaveReceive(){
+  if(woReceiving||!woRecvItem)return;
+  const qty=Number($("woRecvQty").value),date=$("woRecvDate").value,pend=Number(woRecvItem.order_qty)-Number(woRecvItem.received_qty);
+  if(!Number.isInteger(qty)||qty<=0)return toast("กรุณาระบุจำนวนรับเข้าให้ถูกต้อง");
+  if(qty>pend)return toast(`จำนวนรับเข้าเกินยอดค้างรับ (ค้างรับ ${number(pend)})`);
+  if(!date)return toast("กรุณาระบุวันที่อะไหล่เข้า");
+  woReceiving=true;const b=$("woRecvBtn");b.disabled=true;b.textContent="กำลังบันทึก...";
+  try{
+    const {error}=await db.rpc("tnc_spare_receive_work_order_item",{p_item_id:woRecvItem.id,p_qty:qty,p_date:date,p_remark:$("woRecvRemark").value.trim()||null});
+    if(error)throw error;
+    closeModal("woReceiveModal");toast("บันทึกรับเข้าเรียบร้อย");await refreshAll();
+  }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ: "+woErr(e))}
+  finally{woReceiving=false;b.disabled=false;b.textContent="บันทึกรับเข้า"}
+}
+function woOpenCancel(id){
+  const it=woItems.find(x=>same(x.id,id));if(!it)return toast("ไม่พบรายการ กรุณากดรีเฟรช");
+  woCancelItem=it;const pend=Number(it.order_qty)-Number(it.received_qty);
+  $("woCancelInfo").innerHTML=`<strong>${escapeHTML(it.part_no)}</strong> · CODE: ${escapeHTML(it.code||"-")}<br>ยอดค้างรับ ${number(pend)} จะถูกปิดโดยไม่เข้าสต็อก`;
+  $("woCancelReason").value="";openModal("woCancelModal");
+}
+async function woSaveCancel(){
+  if(woCancelling||!woCancelItem)return;
+  const reason=$("woCancelReason").value.trim();if(!reason)return toast("กรุณาระบุเหตุผลที่ยกเลิก");
+  woCancelling=true;const b=$("woCancelBtn");b.disabled=true;b.textContent="กำลังบันทึก...";
+  try{
+    const {error}=await db.rpc("tnc_spare_cancel_work_order_item",{p_item_id:woCancelItem.id,p_reason:reason});
+    if(error)throw error;
+    closeModal("woCancelModal");toast("ยกเลิกยอดค้างรับเรียบร้อย");await refreshAll();
+  }catch(e){console.error(e);toast("ยกเลิกไม่สำเร็จ: "+woErr(e))}
+  finally{woCancelling=false;b.disabled=false;b.textContent="ยืนยันยกเลิกยอดค้างรับ"}
+}
+
+/* ---------- ใบทั้งหมด ---------- */
+function woOrdersRender(){
+  const s=($("woSearch")?.value||"").toLowerCase().trim(),st=$("woStatus")?.value||"";
+  woOrderFiltered=woOrders.filter(o=>{
+    if(st&&o.status!==st)return false;if(!s)return true;
+    const its=woItemsByWo.get(String(o.id))||[];
+    return[o.wo_no,o.created_by,o.note].concat(its.map(i=>[i.part_no,i.code,i.part_name].join(" "))).join(" ").toLowerCase().includes(s);
+  });
+  const pages=Math.max(1,Math.ceil(woOrderFiltered.length/PAGE_SIZE));if(woOrderPage>pages)woOrderPage=pages;
+  const start=(woOrderPage-1)*PAGE_SIZE,rows=woOrderFiltered.slice(start,start+PAGE_SIZE);
+  $("woOrderTable").innerHTML=rows.map(o=>{
+    const its=woItemsByWo.get(String(o.id))||[],sum=f=>its.reduce((a,i)=>a+Number(i[f]||0),0);
+    return `<tr><td class="nw"><strong>${escapeHTML(o.wo_no)}</strong></td><td class="nw">${escapeHTML(o.order_date||"-")}</td><td>${escapeHTML(o.created_by||"-")}</td>
+      <td class="num">${number(its.length)}</td><td class="num">${number(sum("withdraw_qty"))}</td><td class="num">${number(sum("order_qty"))}</td><td class="num">${number(sum("received_qty"))}</td>
+      <td>${o.status==="OPEN"?woBadge("low","รอรับเข้า"):woBadge("normal","เสร็จสิ้น")}</td>
+      <td><button class="btn btn-soft btn-sm" onclick="woOpenDetail('${escapeHTML(o.id)}')">ดู</button></td></tr>`}).join("");
+  $("woOrderEmpty").style.display=rows.length?"none":"block";
+  $("woOrderCount").textContent=`พบ ${number(woOrderFiltered.length)} ใบ`;
+  $("woOrderPageInfo").textContent=`หน้า ${woOrderPage} / ${pages}`;$("woOrderPrev").disabled=woOrderPage<=1;$("woOrderNext").disabled=woOrderPage>=pages;
+}
+function woPageOrders(n){woOrderPage+=n;woOrdersRender();window.scrollTo({top:0,behavior:"smooth"})}
+function woClearFilters(){$("woSearch").value="";$("woStatus").value="";woOrderPage=1;woOrdersRender()}
+$("woSearch").addEventListener("input",()=>{woOrderPage=1;woOrdersRender()});
+$("woStatus").addEventListener("change",()=>{woOrderPage=1;woOrdersRender()});
+
+function woOpenDetail(woId){woDetailId=woId;woRenderDetail(woId);openModal("woDetailModal")}
+function woCloseDetail(){woDetailId=null;closeModal("woDetailModal")}
+function woRenderDetail(woId){
+  const o=woOrder(woId);if(!o){woCloseDetail();return}
+  const its=woItemsByWo.get(String(o.id))||[];
+  $("woDetailTitle").textContent="ใบ "+o.wo_no;
+  $("woDetailInfo").innerHTML=`วันที่สั่งทำ: <strong>${escapeHTML(o.order_date||"-")}</strong> · วันที่ขอราคา: ${escapeHTML(o.quote_date||"-")} · วันที่เปิด PR: ${escapeHTML(o.pr_date||"-")} · ผู้จัดทำ: ${escapeHTML(o.created_by||"-")}${o.note?"<br>หมายเหตุ: "+escapeHTML(o.note):""}`;
+  $("woDetailItems").innerHTML=its.map(i=>`<tr><td>${i.line_no}</td><td class="nw"><strong>${escapeHTML(i.part_no)}</strong></td><td>${escapeHTML(i.code||"-")}</td><td>${escapeHTML(i.part_name||"-")}</td><td>${escapeHTML(i.customer||"-")}</td><td>${escapeHTML(i.step||"-")}</td>
+    <td class="num">${number(i.withdraw_qty)}</td><td class="num">${number(i.order_qty)}</td><td class="num">${number(i.received_qty)}</td><td class="nw">${escapeHTML(i.received_date||"-")}</td>
+    <td>${woItemBadge(i)}${i.cancel_reason?`<div class="wo-muted">${escapeHTML(i.cancel_reason)}</div>`:""}</td><td>${escapeHTML(i.remark||"-")}</td>
+    <td class="nw">${i.status==="OPEN"?`<button class="btn btn-green btn-sm" onclick="woOpenReceive('${escapeHTML(i.id)}')">รับเข้า</button> <button class="btn btn-soft btn-sm" onclick="woOpenCancel('${escapeHTML(i.id)}')">ยกเลิกค้างรับ</button>`:""}</td></tr>`).join("");
+}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"));$("app").classList.remove("open")}});
+document.addEventListener("DOMContentLoaded",()=>{woReset(false);refreshAll()});
 </script>
 <script src="../assets/js/tnc-portal.js"></script>
 </body>
