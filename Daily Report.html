@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -14,9 +15,59 @@
 <script src="./assets/js/supabase.js"></script>
 <script src="./assets/js/tnc-daily-options.js"></script>
 
-<!-- Navigation first, page-specific stylesheet last -->
 <link rel="stylesheet" href="./assets/css/tnc-portal.css?v=4">
 <link rel="stylesheet" href="./assets/css/tnc-daily.css?v=4">
+
+<style>
+/* Repair location checkbox */
+.repair-location-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.repair-location-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 17px;
+  min-height: 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  user-select: none;
+  transition: .2s ease;
+}
+
+.repair-location-option:has(input:checked) {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 500;
+}
+
+.repair-location-option input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.repair-location-error {
+  display: none;
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.repair-location-error.show {
+  display: block;
+}
+</style>
 </head>
 
 <body>
@@ -131,6 +182,38 @@
     <section class="card">
       <h2><span class="step">5</span>เวลาและสถานะงาน</h2>
 
+      <!-- สถานที่ซ่อม: เลือกได้เพียง 1 รายการ -->
+      <div style="margin-bottom:18px">
+        <label class="l">สถานที่ซ่อม (Repair Location)</label>
+
+        <div class="repair-location-options">
+          <label class="repair-location-option">
+            <input type="checkbox"
+              name="repair_location"
+              value="PA">
+            <span>PA</span>
+          </label>
+
+          <label class="repair-location-option">
+            <input type="checkbox"
+              name="repair_location"
+              value="PM">
+            <span>PM</span>
+          </label>
+
+          <label class="repair-location-option">
+            <input type="checkbox"
+              name="repair_location"
+              value="SHOPDIEMNT">
+            <span>SHOPDIEMNT</span>
+          </label>
+        </div>
+
+        <div class="repair-location-error" id="err_repair_location">
+          กรุณาเลือกสถานที่ซ่อม 1 รายการ
+        </div>
+      </div>
+
       <div class="grid">
         <div>
           <label class="l" for="start_time">เวลาเริ่ม (24 ชม.)</label>
@@ -241,6 +324,30 @@ function esc(v) {
     "'": "&#39;"
   }[c]));
 }
+
+/* ---------- สถานที่ซ่อม: เลือกได้ครั้งละ 1 ---------- */
+
+function getRepairLocation() {
+  return document.querySelector(
+    'input[name="repair_location"]:checked'
+  )?.value || "";
+}
+
+document.querySelectorAll(
+  'input[name="repair_location"]'
+).forEach(input => {
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      document.querySelectorAll(
+        'input[name="repair_location"]'
+      ).forEach(other => {
+        if (other !== input) other.checked = false;
+      });
+    }
+
+    $("err_repair_location").classList.remove("show");
+  });
+});
 
 /* ---------- วาดตัวเลือก ---------- */
 
@@ -538,6 +645,14 @@ function clearRepairData() {
   document.querySelectorAll(".group-err").forEach(x => {
     x.classList.remove("show");
   });
+
+  document.querySelectorAll(
+    'input[name="repair_location"]'
+  ).forEach(x => {
+    x.checked = false;
+  });
+
+  $("err_repair_location").classList.remove("show");
 }
 
 $("reportForm").addEventListener("reset", e => {
@@ -570,6 +685,20 @@ $("reportForm").addEventListener("submit", async e => {
       "QR Code ยังไม่ได้รับการตรวจสอบ ไม่สามารถบันทึกได้",
       "err"
     );
+    return;
+  }
+
+  const repairLocation = getRepairLocation();
+
+  if (!repairLocation) {
+    $("err_repair_location").classList.add("show");
+    setMsg("กรุณาเลือกสถานที่ซ่อมก่อนบันทึก", "err");
+    document.querySelector(
+      ".repair-location-options"
+    ).scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
     return;
   }
 
@@ -632,6 +761,8 @@ $("reportForm").addEventListener("submit", async e => {
       customer: $("customer").value.trim(),
       part_no: $("part_no").value.trim(),
       process: verifiedProcess,
+
+      repair_location: repairLocation,
 
       repair_types: types,
       problem_causes: getGroupValues("problem_causes"),
