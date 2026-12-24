@@ -265,7 +265,7 @@ body.tnc-pro #woSetupNotice{background:rgba(245,158,11,.12);border-color:rgba(24
   </div>
   <div class="card flush">
     <div class="card-head"><h3>รายการที่ต้องตรวจสอบ</h3><button class="btn btn-soft btn-sm" onclick="showView('inventoryView')">ดูทั้งหมด</button></div>
-    <div class="scroll" style="max-height:50vh"><table class="compact"><thead><tr><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th class="num">Balance</th><th class="num">Min</th><th>สถานะ</th></tr></thead><tbody id="alertTable"></tbody></table></div>
+    <div class="scroll" style="max-height:50vh"><table class="compact"><thead><tr><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th class="num" id="alertBalanceHead">Balance</th><th class="num">Min</th><th>สถานะ</th></tr></thead><tbody id="alertTable"></tbody></table></div>
     <div id="alertEmpty" class="empty" style="display:none">ไม่มีรายการที่ต้องตรวจสอบ</div>
   </div>
   <div class="card flush">
@@ -291,7 +291,7 @@ body.tnc-pro #woSetupNotice{background:rgba(245,158,11,.12);border-color:rgba(24
   </div>
   <div class="card flush">
     <div class="card-head"><h3 id="invCount">-</h3><span style="color:var(--muted);font-size:13px">Export ได้ตามตัวกรอง ทุกหน้า</span></div>
-    <div class="scroll"><table><thead><tr><th>No</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Standard</th><th class="num">In</th><th class="num">Out</th><th class="num">Balance</th><th class="num">Min</th><th>สถานะ</th><th></th></tr></thead><tbody id="inventoryTable"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>No</th><th>Customer</th><th>Part No</th><th>CODE</th><th>Part Name</th><th>Standard</th><th class="num">In</th><th class="num">Out</th><th class="num" id="invBalanceHead">Balance</th><th class="num">Min</th><th>สถานะ</th><th></th></tr></thead><tbody id="inventoryTable"></tbody></table></div>
     <div id="inventoryEmpty" class="empty" style="display:none">ไม่พบข้อมูลอะไหล่</div>
     <div class="pager"><span id="invPageInfo">-</span><div style="display:flex;gap:8px"><button class="btn btn-soft btn-sm" id="invPrev" onclick="pageInv(-1)">ก่อนหน้า</button><button class="btn btn-soft btn-sm" id="invNext" onclick="pageInv(1)">ถัดไป</button></div></div>
   </div>
@@ -656,9 +656,10 @@ function renderDashboard(){
     <td>${escapeHTML(r.customer)}</td>
     <td><button class="part-link" onclick="openPart('${escapeHTML(r.part_id)}')">${escapeHTML(r.part_no)}</button></td>
     <td>${r.code?escapeHTML(r.code):'<span class="badge nocode">NO CODE</span>'}</td>
-    <td>${escapeHTML(r.part_name||"-")}</td><td class="num">${r.code_id===null||r.code_id===undefined?"—":number(r.balance)}</td><td class="num">${number(r.min_qty)}</td>
+    <td>${escapeHTML(r.part_name||"-")}</td><td class="num">${r.code_id===null||r.code_id===undefined?"":number(r.balance)}</td><td class="num">${number(r.min_qty)}</td>
     <td><span class="badge ${statusClass(r.status)}">${r.status}</span></td></tr>`).join("");
   $("alertEmpty").style.display=a.length?"none":"block";
+  $("alertBalanceHead").style.display=a.length&&a.every(r=>r.code_id===null||r.code_id===undefined)?"none":"";
   $("recentTable").innerHTML=movements.slice(0,10).map(m=>{const {c,p}=joined(m);
     return `<tr><td class="nw">${movementDateTime(m)}</td><td>${escapeHTML(p?.part_no||"-")}</td><td>${escapeHTML(c?.code||"-")}</td><td>${typeBadge(m.movement_type)}</td><td class="num">${number(m.quantity)}</td><td>${escapeHTML(m.remark||"-")}</td></tr>`}).join("");
 }
@@ -674,10 +675,11 @@ function renderInventory(){
     <td><button class="part-link" onclick="openPart('${escapeHTML(r.part_id)}')">${escapeHTML(r.part_no)}</button></td>
     <td>${r.code?`<strong>${escapeHTML(r.code)}</strong>`:'<span class="badge nocode">NO CODE</span>'}</td>
     <td>${escapeHTML(r.part_name||"-")}</td><td>${escapeHTML(r.standard||"-")}</td>
-    <td class="num">${number(r.in_qty)}</td><td class="num">${number(r.out_qty)}</td><td class="num"><strong>${r.code_id===null||r.code_id===undefined?"—":number(r.balance)}</strong></td>
+    <td class="num">${number(r.in_qty)}</td><td class="num">${number(r.out_qty)}</td><td class="num"><strong>${r.code_id===null||r.code_id===undefined?"":number(r.balance)}</strong></td>
     <td class="num">${number(r.min_qty)}</td><td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
     <td><button class="btn btn-soft btn-sm" onclick="openPart('${escapeHTML(r.part_id)}')">จัดการ</button></td></tr>`).join("");
   $("inventoryEmpty").style.display=rows.length?"none":"block";
+  $("invBalanceHead").style.display=rows.length&&rows.every(r=>r.code_id===null||r.code_id===undefined)?"none":"";
   $("invCount").textContent=`พบ ${number(invFiltered.length)} รายการ`;
   $("invPageInfo").textContent=`หน้า ${invPage} / ${pages}`;$("invPrev").disabled=invPage<=1;$("invNext").disabled=invPage>=pages;
 }
